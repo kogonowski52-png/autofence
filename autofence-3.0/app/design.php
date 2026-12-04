@@ -77,6 +77,13 @@ function normalizeDesign(array $input, array $c, array $p): ?array
             if ($d['intercom']&&!isset($joniec['intercom'])) $joniec['intercom']=1;
             $c['joniec']=normalizeJoniec($joniec,$p['joniec']);
         }
+        if (hasComb($c)) {
+            $comb=[];
+            foreach (combDefaults($p,$c['model']) as $field=>$value) {
+                if (isset($input['c_'.$field])) $comb[$field]=$input['c_'.$field];
+            }
+            $c['comb']=normalizeComb($comb,$p,$c['model']);
+        }
         $project=studioProperty($c,$p);
         plannerRuns($project,$p);
     } catch (DomainException) { return null; }
@@ -132,6 +139,8 @@ function studioProperty(array $c,array $p): array
         if ($i===0&&$d['intercom']&&$c['type']!=='joniec') $equipment[]=['kind'=>'intercom','offset'=>$openings[0]['offset']??0];
         $edges[]=array_replace(plannerSideDefaults(),array_intersect_key($c+$d,plannerSideDefaults()),
             ['labor'=>(bool)$c['labor'],'openings'=>$openings,'equipment'=>$equipment,'profile'=>$d['profile'],'spacing'=>$d['spacing']]);
+        if (isset($c['catalog_ref'])) $edges[$i]['catalog_ref']=$c['catalog_ref'];
+        if (isset($c['comb'])) $edges[$i]['comb']=$c['comb'];
         if (isset($c['joniec'])) {
             $edges[$i]['joniec']=$c['joniec'];
             if ($i!==0 && !$openings) $edges[$i]['joniec']=array_replace($c['joniec'],['intercom'=>0,'letterbox'=>0,'lighting'=>0]);
@@ -160,7 +169,7 @@ function detailedEstimate(array $c, array $p): array
         'fence'=>$g['materials'],'foundation'=>$g['foundation'],'access'=>$g['access']+$g['equipment'],'motor'=>$g['motor'],
         'materials'=>$g['materials']+$g['foundation']+$g['access']+$g['motor']+$g['equipment'],
         'labor'=>$g['labor']+$g['prep']+$g['transport'],
-        'net'=>$estimate['net'],'vat'=>$estimate['vat'],'total'=>$estimate['total'],'items'=>$estimate['items'],'vat_rate'=>$estimate['vat_rate'],
+        'net'=>$estimate['net'],'vat'=>$estimate['vat'],'total'=>$estimate['total'],'pending'=>$estimate['pending'],'items'=>$estimate['items'],'vat_rate'=>$estimate['vat_rate'],
         'posts'=>array_sum(array_intersect_key($stats,array_flip(['start','end','corner','intermediate','gate']))),
         'spans'=>$stats['spans']??0,'warnings'=>$estimate['layout']['warnings'],
     ];

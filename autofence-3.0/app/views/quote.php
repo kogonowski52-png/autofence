@@ -27,6 +27,7 @@ $quoteErrors = $quote['errors'];
                             <input type="hidden" name="config" value="1">
                             <?php foreach (fenceFields($quote['fence']) as $field => $value): ?><input type="hidden" name="<?= e($field) ?>" value="<?= e($value) ?>"><?php endforeach; ?>
                         <?php endif; ?>
+                        <?php if ($quote['basket']): ?><input type="hidden" name="basket_json" value="<?= e(json_encode($quote['basket']['snapshot'],JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) ?>"><?php endif; ?>
                         <?php if ($quote['planner']): ?>
                             <input type="hidden" name="planner_project" value="<?= e(json_encode($quote['planner']['project'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE)) ?>">
                         <?php endif; ?>
@@ -54,8 +55,8 @@ $quoteErrors = $quote['errors'];
                                     <?php if (isset($quoteErrors['project_type'])): ?><p class="field-error" id="error-project"><?= e($quoteErrors['project_type']) ?></p><?php endif; ?>
                                 </div>
                                 <div class="form-field full-field">
-                                    <label for="quote-message">Opis projektu<?= ($quote['fence']||$quote['planner']) ? ' (opcjonalnie)' : '' ?></label>
-                                    <textarea id="quote-message" name="message" rows="5" maxlength="2000" <?= ($quote['fence']||$quote['planner']) ? '' : 'required minlength="10"' ?>
+                                    <label for="quote-message">Opis projektu<?= ($quote['fence']||$quote['planner']||$quote['basket']) ? ' (opcjonalnie)' : '' ?></label>
+                                    <textarea id="quote-message" name="message" rows="5" maxlength="2000" <?= ($quote['fence']||$quote['planner']||$quote['basket']) ? '' : 'required minlength="10"' ?>
                                         placeholder="Podaj wymiary, termin lub informacje o terenie." <?= isset($quoteErrors['message']) ? 'aria-invalid="true" aria-describedby="error-message"' : '' ?>><?= e($quoteFields['message'] ?? '') ?></textarea>
                                     <?php if (isset($quoteErrors['message'])): ?><p class="field-error" id="error-message"><?= e($quoteErrors['message']) ?></p><?php endif; ?>
                                 </div>
@@ -67,8 +68,13 @@ $quoteErrors = $quote['errors'];
                     </form>
                 </section>
                 <aside class="tool-card summary-card" aria-labelledby="quote-summary-title">
-                    <h2 id="quote-summary-title"><?= $quote['planner']?'Dołączony projekt działki':($quote['fence']?'Dołączona konfiguracja':'Przygotuj dobre zapytanie') ?></h2>
-                    <?php if ($quote['planner']): $plan=$quote['planner']; ?>
+                    <h2 id="quote-summary-title"><?= $quote['basket']?'Dołączony koszyk wyceny':($quote['planner']?'Dołączony projekt działki':($quote['fence']?'Dołączona konfiguracja':'Przygotuj dobre zapytanie')) ?></h2>
+                    <?php if ($quote['basket']): $basket=$quote['basket']; ?>
+                        <ul><?php foreach ($basket['items'] as $entry): ?><li><?= e($entry['label'].' · '.$entry['qty'].' '.$entry['unit']) ?></li><?php endforeach; ?></ul>
+                        <div class="cost-total"><span><?= $basket['pending']?'Suma pozycji wycenionych':'Suma brutto' ?></span><strong><?= e(money($basket['total'])) ?></strong></div>
+                        <?php if ($basket['pending']): ?><p>Pozycje wymagające indywidualnej wyceny: <?= $basket['pending'] ?>.</p><?php endif; ?>
+                        <a class="text-link" href="/koszyk-wyceny">Wróć do koszyka <?= icon('arrow') ?></a>
+                    <?php elseif ($quote['planner']): $plan=$quote['planner']; ?>
                         <p><?= e($plan['project']['name']) ?></p>
                         <dl class="cost-lines">
                             <div><dt>Długość ogrodzenia</dt><dd><?= e(meters($plan['fence_cm'])) ?></dd></div>

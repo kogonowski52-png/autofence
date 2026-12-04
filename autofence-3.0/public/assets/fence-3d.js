@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import {OrbitControls} from './orbit-controls.js';
-import {addEnvironment, boxBatch, paintBox, sceneResources} from './fence-mesh.js?v=joniec';
-import {buildJoniecShell, paintMountedJoniecDevice} from './joniec-mesh.js?v=joniec';
+import {addEnvironment, boxBatch, paintBox, sceneResources} from './fence-mesh.js?v=1005';
+import {buildJoniecShell, paintMountedJoniecDevice} from './joniec-mesh.js?v=1005';
 
 const vector=([x,z])=>new T.Vector3(x/100,0,z/100);
 const centimeters=new Intl.NumberFormat('pl-PL',{maximumFractionDigits:2});
@@ -72,9 +72,11 @@ function makeOpening(run, parent, fixedBox, p, bay, detail) {
         const box=batch.box;
         const style=run.joniec?.gate??(run.style.style==='concrete'
             ? {...run.style,style:'horizontal',density:10}:run.style);
-        paintBox(box,p,start,width,.104,h-.121,style,detail);
-        for(const s of [start,start+width])box(p.steel,s,h/2+.033,0,.043,h-.046,.063);
-        for(const y of [.098,h+.017])box(p.steel,start+width/2,y,0,width+.04,.05,.077);
+        paintBox(box,p,start,width,.104,h-.121,style,detail,null,true);
+        if(style.style!=='comb'){
+            for(const s of [start,start+width])box(p.steel,s,h/2+.033,0,.043,h-.046,.063);
+            for(const y of [.098,h+.017])box(p.steel,start+width/2,y,0,width+.04,.05,.077);
+        }
         if(bay.kind==='wicket'){
             const y=Math.min(.99,h*.71),x=start+width-.067;
             box(p.hardware,x+.049,y,0,.077,.131,.068);
@@ -173,14 +175,14 @@ function buildRun(root, run, resources, detail, motions) {
         if(bay.kind==='span'){
             if(run.joniec)continue;
             const first=trimBay(run,bay.offset,1),last=trimBay(run,bay.offset+bay.cm,-1);
-            const a=bay.offset/100+first,w=bay.cm/100-first-last;
+            const a=bay.offset/100+(bay.comb?bay.comb.left_mm/1000:first),w=bay.comb?bay.comb.width_mm/1000:bay.cm/100-first-last;
             if(w<.025)continue;
             if(base){
                 box(palette.base,a+w/2,base/2,0,w,base,.151);
                 box(palette.base,a+w/2,base+.009,0,w,.018,.172);
             }
-            paintBox(box,palette,a,w,base+.027,h,run.style,detail);
-            if(detail>0&&run.style.style!=='concrete'){
+            paintBox(box,palette,a,w,base+.027,h,run.style,detail,bay.comb);
+            if(detail>0&&!['concrete','comb'].includes(run.style.style)){
                 const levels=run.style.style.startsWith('mesh')?[.21,.51,.81]:[.16,.83];
                 for(const level of levels)for(const edge of [a,a+w]){
                     box(palette.cap,edge,base+h*level,0,.039,.037,.067);

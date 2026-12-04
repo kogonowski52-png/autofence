@@ -4,7 +4,12 @@
         <?php if ($page['view'] === 'project'): ?>
             <article class="project-detail tool-card">
                 <?= realPhoto($project, '(max-width: 760px) 92vw, 1000px') ?>
-                <p>Na zdjęciu <?= e(lcfirst($project['title'])) ?>. Przygotuj własny wariant tego typu ogrodzenia, dobierając wymiary, kolor i elementy wjazdu.</p>
+                <?php if (!empty($project['description'])): ?><p class="catalog-copy"><?= e($project['description']) ?></p><?php else: ?>
+                    <p>Na zdjęciu <?= e(lcfirst($project['title'])) ?>. Przygotuj własny wariant tego typu ogrodzenia, dobierając wymiary, kolor i elementy wjazdu.</p>
+                <?php endif; ?>
+                <?php if (!empty($project['photos'])): ?><div class="product-detail-thumbs"><?php foreach ($project['photos'] as $photo): if (!catalogImage($photo)) continue; ?>
+                    <a href="<?= e($photo) ?>"><img src="<?= e($photo) ?>" alt="<?= e(catalogMediaAlt($catalog,$photo,$project['title'])) ?>" width="120" height="80" loading="lazy"></a>
+                <?php endforeach; ?></div><?php endif; ?>
                 <div class="studio-toolbar">
                     <a class="button" href="/konfigurator?type=<?= e($project['kind']) ?>">Zaprojektuj podobne ogrodzenie <?= icon('arrow') ?></a>
                     <a class="button outline" href="/wycena?realizacja=<?= e($project['slug']) ?>">Zapytaj o podobną realizację</a>
@@ -22,7 +27,7 @@
             <div class="project-grid">
                 <?php foreach ($visibleProjects as $item): ?>
                     <article class="tool-card">
-                        <a href="/assets/real-<?= e($item['slug']) ?>-1200.webp" data-project-image data-caption="<?= e($item['title']) ?>"><?= realPhoto($item) ?></a>
+                        <a href="<?= e(catalogImage($item['photos'][0]??null)?:'/assets/real-'.$item['slug'].'-1200.webp') ?>" data-project-image data-caption="<?= e($item['title']) ?>"><?= realPhoto($item) ?></a>
                         <h2><?= e($item['title']) ?></h2>
                         <a class="text-link" href="/realizacje/<?= e($item['slug']) ?>">Zobacz realizację <?= icon('arrow') ?></a>
                     </article>
@@ -39,6 +44,6 @@
                 <p id="project-caption" class="field-hint" aria-live="polite"></p>
             </dialog>
         <?php endif; ?>
-        <p class="section-note">Zdjęcia udostępnione przez właściciela galerii <a class="text-link" href="https://bramtex.pl/naszerealizacje">Bramtex</a>.</p>
+        <p class="section-note">Wybrane zdjęcia udostępnione przez właściciela galerii <a class="text-link" href="https://bramtex.pl/naszerealizacje">Bramtex</a>.</p>
     </div>
 </main>

@@ -16,11 +16,29 @@ require __DIR__ . '/app/planner-api.php';
 require __DIR__ . '/app/calculators.php';
 require __DIR__ . '/app/fence-scene.php';
 require __DIR__ . '/app/quotes.php';
+require __DIR__ . '/app/catalog.php';
+require __DIR__ . '/app/catalog-tools.php';
+require __DIR__ . '/app/catalog-pages.php';
+require __DIR__ . '/app/catalog-cart.php';
+require __DIR__ . '/app/catalog-admin.php';
+require __DIR__ . '/app/catalog-media.php';
 require __DIR__ . '/app/install.php';
 require __DIR__ . '/app/views/components.php';
 
 $path = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/') ?: '/';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$catalogSettings=require __DIR__.'/config/catalog.php';
+$catalog=CatalogStore::connect($config);
+if ($catalog) {
+    $pricing=catalogApplyRates($pricing,$catalog->rates());
+    $pricing['catalog_store']=$catalog;
+    $catalogOptions=$catalog->options();
+    $settings=$catalogOptions['site:settings']??[];
+    foreach (['phone','email'] as $setting) if (!empty($settings[$setting])) $config[$setting]=$settings[$setting];
+    foreach ($catalogOptions as $key=>$option) {
+        if (str_starts_with($key,'site:seo:')) $config['seo'][substr($key,9)]=$option;
+    }
+}
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
@@ -30,6 +48,19 @@ if (!$config['index']) {
 
 if (in_array($path,['/api/planer','/api/planer/warianty','/api/planer/udostepnij'],true)) {
     handlePlannerAPI($path,$method,$config,$pricing);
+    return;
+}
+
+if (in_array($path,['/api/katalog/podpowiedzi','/api/katalog/produkty'],true)) {
+    catalogPublicApi($catalog,$pricing,$method,$path);
+    return;
+}
+if ($path==='/api/koszyk') {
+    catalogCartApi($pricing,$method);
+    return;
+}
+if (str_starts_with($path,'/media/')) {
+    catalogServeMedia($catalog,$path,$method);
     return;
 }
 
@@ -67,9 +98,10 @@ if ($path === '/api/konfigurator') {
 
 $base = rtrim($config['url'], '/');
 $projects = array_column(json_decode(file_get_contents(__DIR__ . '/app/projects.json'), true, 512, JSON_THROW_ON_ERROR),null,'slug');
+if ($catalog) $projects=catalogMergeProjects($catalog,$projects);
 $projectCategories=['palisadowe'=>'Palisadowe','zaluzjowe'=>'Żaluzjowe','murowane'=>'Murowane i mieszane'];
 $projectServices=['ogrodzenie'=>'Ogrodzenia','brama'=>'Bramy','furtka'=>'Furtki','wideodomofon'=>'Wideodomofony'];
-$publicPaths = ['/', '/konfigurator', '/planer-ogrodzenia', '/kalkulatory', '/poradniki', '/realizacje'];
+$publicPaths = ['/', '/ogrodzenia-grzebieniowe', '/katalog', '/konfigurator', '/planer-ogrodzenia', '/kalkulatory', '/poradniki', '/realizacje'];
 foreach ($projects as $slug=>$project) $publicPaths[]='/realizacje/'.$slug;
 foreach (array_keys($calculators) as $slug) {
     $publicPaths[] = '/kalkulatory/' . $slug;
@@ -86,6 +118,8 @@ if ($path === '/robots.txt') {
 if ($path === '/sitemap.xml' && $config['index']) {
     header('Content-Type: application/xml; charset=UTF-8');
     echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+    if ($catalog) $publicPaths=[...$publicPaths,...$catalog->indexPaths()];
+    if (!$catalog?->availability(true)) $publicPaths=array_diff($publicPaths,['/katalog']);
     foreach ($publicPaths as $route) {
         if (!isset($config['redirects'][$route]) && !in_array($route, $config['gone'], true)) {
             echo '<url><loc>', htmlspecialchars($base . $route, ENT_XML1, 'UTF-8'), '</loc></url>';
@@ -122,12 +156,18 @@ if ($redirectedGone) {
     $configurationError = $configuration === null;
     $configuration ??= fenceConfiguration(['advanced'=>'1','length'=>'16'], $pricing);
     $estimate = estimateFence($configuration, $pricing);
+    $selectedCatalogProduct=isset($configuration['catalog_ref'])?catalogSelected($pricing,$configuration['catalog_ref']):null;
 } elseif ($path === '/planer-ogrodzenia') {
     $page=array_replace($page, ['view'=>'planner','title'=>'Planer ogrodzenia działki 2D i 3D',
         'heading'=>'AutoFence Smart Property Planner',
         'description'=>'Zaprojektuj ogrodzenie całej działki online. Narysuj obwód, rozplanuj bramy i furtki, zobacz model 3D i oblicz koszt materiałów oraz montażu.',
         'lead'=>'Narysuj działkę, zaplanuj wjazd i policz koszt ogrodzenia dla każdego boku.',
         'crumbs'=>[['Planer ogrodzenia działki',$path]]]);
+    $planCatalogChoice=null;
+    if (isset($_GET['produkt'])) {
+        $product=catalogResolve($pricing,$_GET['produkt'],$_GET['wariant']??'');
+        $planCatalogChoice=$product?catalogPlannerChoice($product,$pricing):null;
+    }
     $sharedProject=null;
     $sharedError=false;
     if ($_GET) header('X-Robots-Tag: noindex, follow');
@@ -140,6 +180,29 @@ if ($redirectedGone) {
         } catch (Throwable $e) { error_log('AutoFence shared plan could not be loaded'); }
         if (!$sharedProject) { http_response_code(404); $sharedError=true; }
     }
+} elseif ($path==='/ogrodzenia-grzebieniowe') {
+    $page=array_replace($page,['view'=>'comb-landing','title'=>'Ogrodzenia grzebieniowe bez górnej poprzeczki','heading'=>'Ogrodzenia grzebieniowe',
+        'description'=>'Dobierz profile, prześwit i dolne mocowanie ogrodzenia grzebieniowego. Sprawdź wariant ze słupkiem murowanym JONIEC i bramą.',
+        'image'=>'real-pionowe-profile-wjazdu-640','crumbs'=>[['Ogrodzenia grzebieniowe',$path]]]);
+} elseif ($path==='/katalog'||str_starts_with($path,'/katalog/')) {
+    $page=array_replace($page,catalogPage($catalog,$path,$pricing));
+    if ($page['view']==='error') http_response_code(404);
+    if ($page['view']==='catalog-product'&&($page['product']['spec']['tool']??'')==='studio') {
+        $params=catalogFenceParameters($page['product']);
+        $params['length']=(string)(($params['module']??250)/100);
+        if (!empty($params['sliding'])||!empty($params['swing'])||!empty($params['wicket'])) $params['length']='8';
+        $drawingConfig=fenceConfiguration($params+['advanced'=>'1'],$pricing);
+        if ($drawingConfig) $page['technical_svg']=fenceElevation(fenceScene($drawingConfig,$pricing),$drawingConfig['type']);
+    }
+} elseif ($path==='/porownywarka'||$path==='/koszyk-wyceny') {
+    $cart=$path==='/koszyk-wyceny';
+    $title=$cart?'Koszyk wyceny':'Porównywarka produktów';
+    $page=array_replace($page,['view'=>$cart?'catalog-cart':'catalog-compare','title'=>$title,'description'=>'Przygotuj zestawienie do indywidualnej oferty AutoFence.','crumbs'=>[[$title,$path]]]);
+    if ($cart&&isset($_GET['zestaw'])) {
+        $kit=catalogResolve($pricing,$_GET['zestaw']);
+        if (($kit['spec']['tool']??'')==='basket') $page['kit']=$kit;
+    }
+    header('X-Robots-Tag: noindex, nofollow');
 } elseif ($path === '/kalkulatory') {
     $page = array_replace($page, ['view' => 'calculators', 'title' => 'Kalkulatory kosztów i materiałów', 'description' => 'Oblicz koszt ogrodzenia, bramy i automatyki, oszacuj robociznę lub policz panele i słupki.', 'crumbs' => [['Kalkulatory', $path]]]);
 } elseif (str_starts_with($path, '/kalkulatory/') && isset($calculators[substr($path, strlen('/kalkulatory/'))])) {
@@ -173,8 +236,12 @@ if ($redirectedGone) {
         $page=array_replace($page,['view'=>'install','title'=>'Instalator AutoFence','lead'=>'Sprawdź PHP, połącz bazę danych i utwórz konto administratora.','crumbs'=>[['Instalator',$path]]]);
         $install=installer($config,$method);
     } else {
-        $page=array_replace($page,['view'=>'admin','title'=>'Administracja AutoFence','lead'=>'Bezpieczny dostęp do aktualizacji bazy danych.','crumbs'=>[['Administracja',$path]]]);
+        $page=array_replace($page,['view'=>'admin','title'=>'Administracja AutoFence','lead'=>'Zarządzaj ofertą, cenami, zdjęciami i aktualizacjami bazy.','crumbs'=>[['Administracja',$path]]]);
         $admin=adminPanel($config,$method);
+        if ($admin['authorized']&&in_array('1005',$admin['versions'],true)) {
+            $catalogAdmin=catalogAdmin($catalog??new CatalogStore(quoteConnection($config['database']),true),$pricing,$projects,$config,$method);
+            if ($catalogAdmin['responded']) return;
+        }
     }
 } elseif ($path === '/wycena') {
     $page = array_replace($page, ['view' => 'quote', 'title' => 'Zamów wycenę ogrodzenia', 'description' => 'Przekaż wymiary, opisz inwestycję lub dołącz konfigurację ogrodzenia do indywidualnej wyceny.', 'crumbs' => [['Zamów wycenę', $path]]]);

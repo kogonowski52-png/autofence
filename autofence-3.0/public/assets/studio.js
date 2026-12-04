@@ -1,4 +1,6 @@
-import {download, pdfLibrary, saveFile} from './planner-documents.js?v=joniec';
+import {addCart,editingCart} from './sales-state.js?v=1005';
+import {download, pdfLibrary, saveFile} from './planner-documents.js?v=1005';
+import {combEditor} from './comb-controls.js?v=1005';
 import {initJoniecEditor} from './joniec-controls.js?v=joniec';
 
 const form = document.querySelector('#fence-configurator');
@@ -8,6 +10,20 @@ let viewer;
 let visible = false;
 const variants = [];
 const sceneCard = document.querySelector('.scene-card');
+const basketButton=byId('studio-add-basket');
+const basketEdit=editingCart('design');
+if(basketEdit)basketButton.textContent='Zapisz zmiany w koszyku';
+basketButton.onclick=()=>{
+    if(chosen()&&addCart({kind:'design',fields:current.fields},{editing:basketEdit?.id??''})){
+        report(basketEdit?'Zapisano zmiany w koszyku wyceny.':'Zapisano konfigurację w koszyku wyceny.');
+    }
+};
+const detach=byId('catalog-detach');
+if(detach)detach.onclick=()=>{
+    form.elements.produkt.remove();form.elements.wariant.remove();
+    byId('catalog-bound').remove();
+    form.dispatchEvent(new Event('change',{bubbles:true}));
+};
 const amount = value => new Intl.NumberFormat('pl-PL', {style:'currency',currency:'PLN'}).format(value/100);
 const report = message => { byId('document-status').textContent=message; };
 const chosen = () => !byId('configuration-transfer').disabled;
@@ -23,7 +39,9 @@ function row(container, values, tag='td') {
 function refresh() {
     const body=byId('material-rows');
     body.replaceChildren();
-    for(const item of costs().items) row(body,[item.label,item.quantity,item.unit,amount(item.price),amount(item.amount)]);
+    for(const item of costs().items) row(body,[item.label,item.quantity,item.unit,
+        item.unpriced?'Do wyceny':item.included?'W cenie':amount(item.price),item.unpriced||item.included?'—':amount(item.amount)]);
+    byId('studio-price-pending').hidden=!costs().pending;
     byId('document-totals').replaceChildren(...summarize().map(text=>Object.assign(document.createElement('strong'),{textContent:text})));
     const openingLabel={sliding:'Brama przesuwna',swing:'Brama dwuskrzydłowa',wicket:'Furtka'};
     const openings=model().runs.flatMap(run=>run.bays.filter(bay=>openingLabel[bay.kind]));
@@ -57,7 +75,7 @@ byId('show-3d').addEventListener('click',async()=>{
     byId('studio-status').hidden=true;
     try{
         if(!viewer){
-            const {createViewer}=await import('./fence-3d.js?v=joniec');
+            const {createViewer}=await import('./fence-3d.js?v=1005');
             viewer=createViewer(byId('fence-webgl'));
         }
         mode(true);
@@ -117,6 +135,16 @@ const familySelect=byId('fence-type');
 const joniecData=JSON.parse(byId('joniec-catalog').textContent);
 const joniecEditor=initJoniecEditor(form.querySelector('[data-joniec-editor]'),joniecData.catalog,joniecData.defaults);
 joniecEditor.load(joniecData.initial);
+const comb=combEditor(form.querySelector('[data-comb-editor]'),JSON.parse(byId('comb-models').textContent));
+function syncComb(){
+    const masonry=familySelect.value==='joniec';
+    const j=joniecEditor.read();
+    comb.show(familySelect.value==='grzebieniowe'||(masonry&&(j.infill==='comb'||(['wall','none'].includes(j.infill)&&j.gate_infill==='comb'))),masonry);
+}
+familySelect.addEventListener('change',()=>{comb.load(comb.defaults('standard'));syncComb();});
+byId('fence-model').addEventListener('change',event=>{if(familySelect.value==='grzebieniowe')comb.load(comb.defaults(event.target.value));});
+form.querySelector('[data-joniec-editor]').addEventListener('change',syncComb);
+syncComb();
 function syncJoniec(){
     const active=familySelect.value==='joniec';
     form.toggleAttribute('data-joniec-active',active);
@@ -265,8 +293,8 @@ byId('download-pdf').onclick=guard(async()=>{
             if(y>270){doc.addPage();header();y=35;doc.setFontSize(8);heading();}
             doc.text(doc.splitTextToSize(item.label,96),15,y);
             doc.text(item.quantity+' '+item.unit,115,y);
-            doc.text(amount(item.price),169,y,{align:'right'});
-            doc.text(amount(item.amount),195,y,{align:'right'});y+=6;
+            doc.text(item.unpriced?'Do wyceny':item.included?'W cenie':amount(item.price),169,y,{align:'right'});
+            doc.text(item.unpriced||item.included?'—':amount(item.amount),195,y,{align:'right'});y+=6;
         }
         if(y>257){doc.addPage();header();y=35;}
         for(const line of summarize()){doc.setFontSize(10);doc.text(line,195,y+4,{align:'right'});y+=6;}

@@ -1,13 +1,16 @@
+import {addCart,editingCart,element} from './sales-state.js?v=1005';
 import {endpoints, extent, fittedBox, localError, meters, plannerSide, renderPlannerCanvas, templateProject} from './planner-canvas.js?v=joniec';
-import {download, exportPdf, materialCsv, planImage, saveFile} from './planner-documents.js?v=joniec';
+import {download, exportPdf, materialCsv, planImage, saveFile} from './planner-documents.js?v=1005';
+import {combEditor} from './comb-controls.js?v=1005';
 import {initJoniecEditor} from './joniec-controls.js?v=joniec';
 
 const settings=JSON.parse(document.querySelector('#planner-data').textContent);
 const by=id=>document.getElementById(id);
 const root=by('property-planner'), canvas=by('planner-canvas'), viewport=by('planner-viewport');
 const joniec=initJoniecEditor(root.querySelector('[data-joniec-editor]'),settings.joniec.catalog,settings.joniec.defaults,
-    value=>edit(draft=>{draft.edges[activeEdge()].joniec=value;}));
+    value=>edit(draft=>{const side=draft.edges[activeEdge()];side.joniec=value;delete side.catalog_ref;}));
 const currency=new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN'});
+const comb=combEditor(root.querySelector('[data-comb-editor]'),settings.comb,value=>edit(draft=>{const side=draft.edges[activeEdge()];side.comb=value;delete side.catalog_ref;}));
 const number=new Intl.NumberFormat('pl-PL',{maximumFractionDigits:3});
 const money=cents=>currency.format(cents/100);
 const lastKey='autofence.property.last.v1', libraryKey='autofence.property.projects.v1';
@@ -21,13 +24,14 @@ function writeStorage(key,value) {
     catch {return false;}
 }
 const recent=readStorage(lastKey,null);
-let project=clone(!settings.shared&&!settings.preset&&recent?.version===1&&Array.isArray(recent.points)&&Array.isArray(recent.edges)?recent:settings.starter);
+const basketEdit=editingCart('plan');
+let project=clone(basketEdit?.project??(!settings.shared&&!settings.preset&&recent?.version===1&&Array.isArray(recent.points)&&Array.isArray(recent.edges)?recent:settings.starter));
 let history=[clone(project)], cursor=0;
 let estimate=null, request, requestTimer, revision=0, calculating=false;
 let selected=project.edges.length?{kind:'edge',index:0}:null, tool='select', clipboard=null;
 let view=fittedBox(project,800,550), fitOnResize=true;
 let viewer=null, in3d=false, loading3d=false;
-const actions = ['planner-project-pdf','planner-cost-pdf','planner-export-csv','planner-export-3d','planner-export-json','planner-export-2d','planner-variants','planner-share'];
+const actions = ['planner-add-basket','planner-project-pdf','planner-cost-pdf','planner-export-csv','planner-export-3d','planner-export-json','planner-export-2d','planner-variants','planner-share'];
 const alertText=message=>{by('planner-error').textContent=message;by('planner-error').hidden=!message;};
 const actionMessage=message=>{by('planner-action-message').textContent=message;};
 const activeEdge=()=>selected?.kind==='edge'?selected.index:selected?.edge;
@@ -65,6 +69,8 @@ function fit(draw=true) {
 }
 function renderSelection() {
     const idx=activeEdge(), side=project.edges[idx];
+    const applyCatalog=by('planner-catalog-edge');
+    if(applyCatalog)optionEntries(applyCatalog,project.edges.map((edge,i)=>[i,'Odcinek '+(i+1)]),applyCatalog.value!==''?applyCatalog.value:idx??0);
     if(selected?.kind==='point'&&!project.points[selected.index])selected=null;
     if(selected?.kind==='edge'&&!project.edges[selected.index])selected=null;
     if(selected?.kind==='opening'&&!side?.openings[selected.index])selected=null;
@@ -87,6 +93,9 @@ function renderSelection() {
         by('planner-edge-fields').toggleAttribute('data-joniec-active',masonry);
         joniec.show(masonry);
         if(masonry)joniec.load(side.joniec??{...settings.joniec.defaults.horizon,infill:'wall'});
+        const mixed=side.joniec&&[side.joniec.infill,side.joniec.gate_infill].includes('comb');
+        comb.show(side.type==='grzebieniowe'||masonry&&mixed,masonry);
+        comb.load(side.comb??comb.defaults(side.model));
         for(const input of root.querySelectorAll('[data-side]')){
             const value=side[input.dataset.side]??40;
             if(input.type==='checkbox')input.checked=!!value;
@@ -94,6 +103,17 @@ function renderSelection() {
         }
         root.querySelectorAll('[data-ral]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.ral===side.color)));
         by('planner-paste-side').disabled=!clipboard;
+        const extras=by('planner-catalog-extras');
+        extras.hidden=!side.extras?.length;
+        extras.replaceChildren(element('strong','Dodatki katalogowe'));
+        for(const [index,item] of (side.extras??[]).entries()){
+            const row=element('div','',{class:'planner-inline'});
+            const qty=element('input','',{type:'number',min:1,max:1000,step:1,value:item.qty,'aria-label':'Ilość '+item.sku});
+            qty.onchange=()=>{if(qty.reportValidity())edit(draft=>{draft.edges[idx].extras[index].qty=Number(qty.value);});};
+            const remove=element('button','Usuń',{type:'button',class:'studio-button','aria-label':'Usuń '+item.sku});
+            remove.onclick=()=>edit(draft=>{draft.edges[idx].extras.splice(index,1);});
+            row.append(element('label',item.sku),qty,remove);extras.append(row);
+        }
     } else if(kind==='point') {
         by('planner-selection-title').textContent='Punkt '+(index+1);
         setValue('planner-point-x',project.points[index][0]/100);
@@ -229,14 +249,14 @@ const groupNames={materials:'Przęsła, słupki i mocowania',foundation:'Podmur�
 const countsNames={spans:'Przęsła i panele',cuts:'Docinki',start:'Słupki początkowe',end:'Słupki końcowe',corner:'Słupki narożne',
     intermediate:'Słupki pośrednie',gate:'Słupki przy otworach',foundations:'Podmurówki',connectors:'Łączniki',clamps:'Obejmy',
     concrete:'Beton (m³)',blocks:'Bloczki',sliding:'Bramy przesuwne',swing:'Bramy dwuskrzydłowe',wicket:'Furtki',motor:'Napędy',
-    intercom:'Wideodomofony',photocells:'Fotokomórki',lighting:'Oświetlenie',barrier:'Szlabany'};
+    comb_profiles:'Profile grzebieniowe',intercom:'Wideodomofony',photocells:'Fotokomórki',lighting:'Oświetlenie',barrier:'Szlabany'};
 const masonryCounts={post_blocks:'Bloczki słupkowe',base_blocks:'Bloczki podmurówki',wall_blocks:'Bloczki muru',
     post_caps:'Daszki słupkowe',wall_caps:'Daszki murkowe',steel_supports:'Stalowe słupki bramowe',
     fill_litres:'Beton do zalania (l)',letterbox:'Skrzynki na listy'};
 function renderQuote() {
     const data=estimate;
     by('planner-total').querySelector('strong').textContent=money(data.total);
-    status(settings.demo?'Ceny demonstracyjne · kosztorys orientacyjny':'Kosztorys orientacyjny po przeliczeniu projektu');
+    status(data.pending?'Wynik obejmuje wycenione pozycje. Pozostałe wymagają indywidualnej oferty.':settings.demo?'Ceny demonstracyjne · kosztorys orientacyjny':'Kosztorys orientacyjny po przeliczeniu projektu');
     const metrics=[['Długość przebiegu',meters(data.perimeter_cm)],['Ogrodzone odcinki',meters(data.fence_cm)],
         ['Przęsła bez otworów',meters(data.layout.span_cm)],['Powierzchnia',data.area_m2===null?'Otwarty przebieg':number.format(data.area_m2)+' m²']];
     boxes(by('planner-metrics'),metrics);
@@ -249,7 +269,7 @@ function renderQuote() {
     boxes(by('planner-counts'),Object.entries(labels).map(([key,label])=>[label,number.format(data.stats[key]??0)]));
     table(by('planner-side-rows'),data.sides.map(side=>[side.number,side.enabled?(side.construction??side.label):'Bez ogrodzenia',
         meters(side.cm),side.light_m??meters(side.span_cm),money(side.net)]));
-    table(by('planner-material-rows'),data.items.map(item=>[item.edge||'Całość',item.label,number.format(item.quantity),item.unit,money(item.price),money(item.amount)]));
+    table(by('planner-material-rows'),data.items.map(item=>[item.edge||'Całość',item.label,number.format(item.quantity),item.unit,item.unpriced?'Do wyceny':item.included?'W cenie':money(item.price),item.unpriced||item.included?'—':money(item.amount)]));
     const warnings=by('planner-warnings');
     warnings.replaceChildren(...data.layout.warnings.map(text=>Object.assign(document.createElement('li'),{textContent:text})));
     warnings.hidden=!data.layout.warnings.length;
@@ -313,6 +333,7 @@ root.querySelectorAll('[data-side]').forEach(input=>input.onchange=()=>{
     edit(draft=>{
         const edge=draft.edges[idx];
         edge[key]=input.type==='checkbox'?input.checked:(typeof edge[key]==='number'||['profile','spacing'].includes(key)?Number(input.value):input.value);
+        if(!['enabled','labor','ground'].includes(key))delete edge.catalog_ref;
         if(key==='type'){
             edge.model='standard';
             if(edge.type==='joniec'){
@@ -321,10 +342,11 @@ root.querySelectorAll('[data-side]').forEach(input=>input.onchange=()=>{
                 edge.spacing=20;
             }
         }
+        if((key==='type'||key==='model')&&edge.type==='grzebieniowe')edge.comb=comb.defaults(edge.model);
     });
 });
-root.querySelectorAll('[data-ral]').forEach(button=>button.onclick=()=>edit(draft=>{draft.edges[activeEdge()].color=button.dataset.ral;}));
-function styleOf(edge){const {openings,equipment,enabled,...appearance}=edge;return appearance;}
+root.querySelectorAll('[data-ral]').forEach(button=>button.onclick=()=>edit(draft=>{const side=draft.edges[activeEdge()];side.color=button.dataset.ral;delete side.catalog_ref;}));
+function styleOf(edge){const {openings,equipment,enabled,extras,...appearance}=edge;return appearance;}
 bindClick('planner-copy-side',()=>{clipboard=styleOf(project.edges[activeEdge()]);renderSelection();actionMessage('Skopiowano technologię i montaż odcinka.');});
 bindClick('planner-paste-side',()=>{if(clipboard)edit(draft=>Object.assign(draft.edges[activeEdge()],clipboard));});
 bindClick('planner-apply-all',()=>{
@@ -335,7 +357,7 @@ function deleteSelected() {
     if(!selected)return;
     const {kind,index,edge}=selected;
     if(kind==='edge'){
-        edit(draft=>{const side=draft.edges[index];side.enabled=false;side.openings=[];side.equipment=[];},{kind,index});
+        edit(draft=>{const side=draft.edges[index];side.enabled=false;side.openings=[];side.equipment=[];delete side.extras;},{kind,index});
         return;
     }
     if(kind==='point') {
@@ -379,6 +401,30 @@ function pickSide() {
     if(!project.edges[i]?.enabled){alertText('Zaznacz odcinek z ogrodzeniem, aby dodać element.');return null;}
     return i;
 }
+if(settings.catalog_item){
+    bindClick('planner-apply-catalog',()=>{
+        const index=Number(by('planner-catalog-edge').value),side=project.edges[index];
+        if(!side){alertText('Najpierw utwórz odcinek ogrodzenia.');return;}
+        const {side:catalogSide,opening,extras}=settings.catalog_item;
+        if(extras.length+(side.extras?.length??0)>24){alertText('Przekroczono limit dodatków na boku.');return;}
+        let offset;
+        if(opening){
+            offset=openingOffset(side,extent(...endpoints(project,index)),opening.width);
+            if(offset===null){alertText('Na wybranym boku nie ma miejsca na ten otwór.');return;}
+        }
+        if(edit(draft=>{
+            const edge=draft.edges[index];
+            edge.enabled=true;
+            if(opening)edge.openings.push({...opening,offset});
+            else if(extras.length){edge.extras??=[];edge.extras.push(...clone(extras));}
+            else {delete edge.catalog_ref;Object.assign(edge,clone(catalogSide));}
+        },{kind:'edge',index}))actionMessage('Zastosowano produkt na odcinku '+(index+1)+'.');
+    });
+}
+if(basketEdit)by('planner-add-basket').textContent='Zapisz zmiany w koszyku';
+bindClick('planner-add-basket',()=>{
+    if(estimate&&addCart({kind:'plan',project:estimate.project},{editing:basketEdit?.id??''}))actionMessage('Zapisano projekt w koszyku wyceny.');
+});
 root.querySelectorAll('[data-add-opening]').forEach(button=>button.onclick=()=>{
     const idx=pickSide();if(idx===null)return;
     const kind=button.dataset.addOpening;
@@ -624,7 +670,7 @@ async function toggle3d(enable) {
     loading3d=true;by('planner-mode-3d').disabled=true;alertText('');
     try{
         if(!viewer){
-            const {createViewer}=await import('./fence-3d.js?v=joniec');
+            const {createViewer}=await import('./fence-3d.js?v=1005');
             viewer=createViewer(webgl);
         }
         if(!estimate)return;
@@ -699,7 +745,7 @@ function withEstimate(id,action) {
 }
 async function sceneImage(data){
     if(in3d&&viewer&&data===estimate)return viewer.image();
-    const {createViewer}=await import('./fence-3d.js?v=joniec');
+    const {createViewer}=await import('./fence-3d.js?v=1005');
     const stage=Object.assign(document.createElement('div'),{className:'planner-pdf-stage'});
     document.body.append(stage);
     let temporary;

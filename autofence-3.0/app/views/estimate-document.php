@@ -3,6 +3,7 @@
     <div class="document-totals" id="document-totals"></div>
     <div class="table-scroll"><table><thead><tr><th>Pozycja</th><th>Ilość</th><th>Jedn.</th><th>Cena netto</th><th>Wartość netto</th></tr></thead><tbody id="material-rows"></tbody></table></div>
     <div class="studio-toolbar">
+        <button class="studio-button" id="studio-add-basket" type="button">Zapisz w koszyku wyceny</button>
         <button class="studio-button" id="download-pdf" type="button">Pobierz PDF</button>
         <button class="studio-button" id="download-materials" type="button">Pobierz CSV</button>
         <button class="studio-button" id="download-image" type="button">Pobierz obraz</button>

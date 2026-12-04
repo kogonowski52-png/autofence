@@ -1,0 +1,81 @@
+<?php
+declare(strict_types=1);
+
+function catalogStorage(string $directory): string
+{
+    $path=__DIR__.'/../storage/'.$directory;
+    if (!is_dir($path)&&!mkdir($path,0750,true)&&!is_dir($path)) throw new RuntimeException('Katalog storage wymaga prawa zapisu.');
+    return $path;
+}
+
+function catalogUploadMedia(PDO $db,array $file,string $alt): array
+{
+    if (($file['error']??null)!==UPLOAD_ERR_OK||!is_uploaded_file($file['tmp_name']??'')||$file['size']>5500000) {
+        throw new DomainException('Prześlij prawidłowe zdjęcie do 5,5 MB.');
+    }
+    $formats=[IMAGETYPE_JPEG=>'jpg',IMAGETYPE_PNG=>'png',IMAGETYPE_WEBP=>'webp'];
+    $info=@getimagesize($file['tmp_name']);
+    if (!$info||!isset($formats[$info[2]])||$info[0]<32||$info[1]<32||$info[0]>5200||$info[1]>5200||$info[0]*$info[1]>16000000) {
+        throw new DomainException('Zdjęcie musi być w formacie JPG, PNG lub WebP i mieć maksymalnie 16 mln pikseli.');
+    }
+    [$width,$height,$imageType]=$info;
+    $key=bin2hex(random_bytes(16));
+    $directory=catalogStorage('catalog-media');
+    $extension=$formats[$imageType];
+    $thumb='';
+    $source=$file['tmp_name'];
+    $save=$directory.'/'.$key;
+    try {
+        if (function_exists('imagecreatetruecolor')&&function_exists('imagewebp')&&function_exists('imagecreatefromstring')) {
+            $gd=@imagecreatefromstring(file_get_contents($source));
+            if (!$gd) throw new DomainException('Zdjęcie jest uszkodzone.');
+            if (!imagewebp($gd,$save.'.webp',87)) throw new RuntimeException('Błąd zapisu WebP.');
+            $extension='webp';
+            $thumb='webp';
+            $ratio=min(1,420/max($width,$height));
+            $small=imagescale($gd,max(1,(int)round($width*$ratio)),max(1,(int)round($height*$ratio)));
+            if (!$small||!imagewebp($small,$save.'-thumb.webp',79)) $thumb='';
+        } elseif (!move_uploaded_file($source,$save.'.'.$extension)) {
+            throw new RuntimeException('Błąd zapisu zdjęcia.');
+        }
+        $db->prepare('INSERT INTO af_catalog_media (id,extension,thumb_extension,alt_text,width,height) VALUES (?,?,?,?,?,?)')
+            ->execute([$key,$extension,$thumb,$alt,$width,$height]);
+    } catch (Throwable $e) {
+        foreach (glob($save.'*')?:[] as $path) unlink($path);
+        throw $e;
+    }
+    return ['id'=>$key,'url'=>'/media/'.$key,'extension'=>$extension,'thumb_extension'=>$thumb];
+}
+
+function catalogServeMedia(?CatalogStore $store,string $path,string $method): void
+{
+    if (!in_array($method,['GET','HEAD'],true)) { http_response_code(405); return; }
+    if (!$store||!preg_match('~\A/media/([0-9a-f]{32})(/miniatura)?\z~D',$path,$match)) { http_response_code(404); return; }
+    $query=$store->db->prepare('SELECT extension,thumb_extension FROM af_catalog_media WHERE id=?');
+    $query->execute([$match[1]]);
+    $row=$query->fetch(PDO::FETCH_ASSOC);
+    if (!$row) { http_response_code(404); return; }
+    $mini=!empty($match[2])&&$row['thumb_extension']!=='';
+    $extension=$mini?$row['thumb_extension']:$row['extension'];
+    $mime=['jpg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp'][$extension]??null;
+    $file=__DIR__.'/../storage/catalog-media/'.$match[1].($mini?'-thumb':'').'.'.$extension;
+    if (!$mime||!is_file($file)) { http_response_code(404); return; }
+    header('Content-Type: '.$mime);
+    header('Content-Length: '.filesize($file));
+    header('Cache-Control: public, max-age=86400');
+    header('X-Robots-Tag: noindex');
+    if ($method==='GET') readfile($file);
+}
+
+function catalogMergeProjects(CatalogStore $catalog,array $projects): array
+{
+    foreach ($catalog->options('project:') as $key=>$option) {
+        $slug=substr($key,8);
+        if (!catalogKey($slug)) continue;
+        if (!isset($projects[$slug])&&empty($option['published'])) continue;
+        // Gallery edits overlay static Bramtex entries and keep their original source and images.
+        $projects[$slug]=array_replace($projects[$slug]??['slug'=>$slug,'source'=>'','category'=>'palisadowe','service'=>'ogrodzenie','kind'=>'grzebieniowe'],
+            array_intersect_key($option,array_flip(['title','description','category','service','kind','photos'])));
+    }
+    return $projects;
+}

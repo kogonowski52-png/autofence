@@ -1,0 +1,145 @@
+<?php
+declare(strict_types=1);
+
+function catalogDataForClient(array $p,array $pricing,?CatalogStore $store=null): array
+{
+    $features=$p['spec']['details']??[];
+    $params=$p['spec']['params']??[];
+    if (!empty($params['type'])) $features['Technologia']=$pricing['types'][$params['type']][0]??'';
+    if (!empty($p['height_mm'])) $features['Wysokość']=mmLabel((int)$p['height_mm']);
+    if (!empty($params['module'])) $features['Rozstaw osiowy']=meters((int)$params['module']);
+    if (!empty($p['color'])) $features['Kolor']='RAL '.$p['color'];
+    if (($params['type']??'')==='grzebieniowe'||($params['j_infill']??'')==='comb') {
+        $shape=normalizeComb(array_combine(['w','d','spacing','rail','post'],array_map(static fn($field)=>$params['c_'.$field]??combDefaults($pricing,$params['model']??'standard')[$field],['w','d','spacing','rail','post'])),$pricing,$params['model']??'standard');
+        $features['Profil']=$shape['w'].' × '.$shape['d'].' mm';
+        $features['Prześwit']=$shape['spacing'].' mm';
+        $features['Konstrukcja dolna']=$shape['rail']==='hidden'?'Ukryta':'Widoczna';
+        $features['Górna poprzeczka']='Brak';
+    }
+    if ($p['material']) $features['Materiał']=$p['material'];
+    if ($p['privacy']) $features['Prywatność']=CATALOG_PRIVACY[$p['privacy']]??'';
+    if ($p['usage_text']) $features['Zastosowanie']=$p['usage_text'];
+    if ($store) {
+        $choices=$store->variants($p['sku']);
+        if ($choices) $features['Warianty']=implode(' · ',array_column($choices,'label'));
+    }
+    $amount=catalogPrice($p,$pricing);
+    $labor=catalogPrice($p,$pricing,'labor');
+    $tax=$pricing['design_rates']['vat'];
+    return ['sku'=>$p['sku'],'variant'=>$p['variant']??'','name'=>$p['name'],'brand'=>$p['brand_name'],'url'=>catalogUrl($p),
+        'image'=>catalogPhotoUrl($p,true),'alt'=>catalogMediaAlt($store,$p['gallery'][0]??'', $p['name']),'intro'=>$p['intro'],'features'=>array_filter($features),
+        'net'=>$amount,'gross'=>$amount===null?null:$amount+intdiv($amount*$tax+50,100),'labor'=>$labor,'unit'=>$p['unit'],
+        'demo'=>$p['status']==='demo','tool'=>catalogToolUrl($p,false,true),'kind'=>$p['spec']['kind']??'item'];
+}
+
+function catalogMediaAlt(?CatalogStore $store,mixed $source,string $fallback): string
+{
+    if (!$store||!is_string($source)||!preg_match('~\A/media/([0-9a-f]{32})\z~D',$source,$match)) return $fallback;
+    $query=$store->db->prepare('SELECT alt_text FROM af_catalog_media WHERE id=?');
+    $query->execute([$match[1]]);
+    return $query->fetchColumn()?:$fallback;
+}
+
+function catalogPublicApi(?CatalogStore $store,array $pricing,string $method,string $path): void
+{
+    header('Content-Type: application/json; charset=UTF-8');
+    header('X-Robots-Tag: noindex, nofollow');
+    if ($method!=='GET') { http_response_code(405); echo '{"error":"Użyj metody GET."}'; return; }
+    $response=[];
+    if ($store&&$path==='/api/katalog/podpowiedzi') {
+        $filters=catalogFilters($_GET);
+        if (strlen($filters['q'])>=2) {
+            $response=array_map(static fn($p)=>['name'=>$p['name'],'url'=>catalogUrl($p),'sku'=>$p['sku']],$store->listing($filters,7)['rows']);
+        }
+    } elseif ($store) {
+        $ids=is_string($_GET['produkty']??null)?explode(',',substr($_GET['produkty'],0,1800)):[];
+        foreach (array_slice(array_unique($ids),0,24) as $sku) {
+            $product=$store->product($sku);
+            if ($product) $response[]=catalogDataForClient($product,$pricing,$store);
+        }
+    }
+    echo json_encode($response,JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+}
+
+function catalogCategoryTool(array $category): array
+{
+    if (!empty($category['family'])) return ['Otwórz konfigurator 3D','/konfigurator?type='.$category['family']];
+    return match ($category['slug']) {
+        'bramy-przesuwne'=>['Skonfiguruj bramę przesuwną','/konfigurator?length=16&sliding=400'],
+        'bramy-dwuskrzydlowe'=>['Skonfiguruj bramę dwuskrzydłową','/konfigurator?length=16&swing=400'],
+        'furtki'=>['Skonfiguruj wejście na posesję','/konfigurator?length=16&wicket=1'],
+        'napedy'=>['Dobierz napęd w kalkulatorze','/kalkulatory/automatyka'],
+        'monitoring'=>['Zaplanuj wycenę monitoringu','/wycena?temat=monitoring'],
+        'wideodomofony'=>['Zaplanuj wycenę wideodomofonu','/wycena?temat=wideodomofon'],
+        'uslugi'=>['Oblicz koszt montażu','/kalkulatory/montaz'],
+        default=>['Zaplanuj układ na działce','/planer-ogrodzenia'],
+    };
+}
+
+function catalogAccessories(CatalogStore $store,array $product): array
+{
+    $configured=$product['spec']['compatible']??null;
+    if (is_array($configured)) {
+        $ids=array_slice($configured,0,6);
+    } else {
+        $type=$product['spec']['params']['type']??'';
+        $kind=$product['spec']['kind']??'';
+        $ids=match (true) {
+            $type==='panelowe-2d'||$type==='panelowe-3d'=>['AF-OBEJMA','AF-SLUPEK-80','AF-PODMUROWKA-20'],
+            $kind==='sliding'=>['AF-NAPED-PRZESUWNY','AF-FOTOKOMORKI'],
+            $kind==='swing'=>['AF-NAPED-SKRZYDLOWY','AF-FOTOKOMORKI'],
+            $kind==='wicket'=>['AF-WIDEODOMOFON'],
+            $type==='joniec'&&($product['spec']['params']['j_system']??'')==='horizon'=>['AF-DASZEK-CH28','AF-MOCOWANIE'],
+            $type==='grzebieniowe'||str_starts_with($type,'palisadowe')=>['AF-MOCOWANIE','AF-SLUPEK-120'],
+            $product['category']==='monitoring'=>['AF-REJESTRATOR','AF-PRZEWODY-MONITORINGU'],
+            default=>[],
+        };
+    }
+    $results=[];
+    foreach ($ids as $sku) if ($sku!==$product['sku']&&($found=$store->product($sku))) $results[]=$found;
+    return $results;
+}
+
+function catalogPage(?CatalogStore $store,string $path,array $pricing): array
+{
+    $slug=explode('/',trim($path,'/'));
+    $categorySlug=$slug[1]??'';
+    $productSlug=$slug[2]??'';
+    $categories=$store?$store->categories():[];
+    $category=$categories[$categorySlug]??null;
+    $data=['view'=>'catalog','title'=>'Katalog ogrodzeń, bram i wyposażenia','heading'=>'Katalog produktów',
+        'description'=>'Porównaj rozwiązania ogrodzeniowe, dobierz wyposażenie i przygotuj koszyk do indywidualnej wyceny.',
+        'crumbs'=>[['Katalog produktów','/katalog']]];
+    if (count($slug)>3||($categorySlug!==''&&!$category)) return ['view'=>'error','title'=>'Nie znaleziono kategorii'];
+    if ($category) {
+        $data=array_replace($data,['title'=>$category['label'].' · katalog ogrodzeń i wyposażenia','heading'=>$category['label'],
+            'description'=>$category['description'],'lead'=>$category['description'],'image'=>$category['image'].'-640',
+            'crumbs'=>[...$data['crumbs'],[$category['label'],'/katalog/'.$categorySlug]]]);
+    }
+    $filters=catalogFilters($_GET,$categorySlug);
+    if ($productSlug!=='') {
+        $base=$store?->product($productSlug,false,true);
+        if (!$base||$categorySlug!==$base['category']) return ['view'=>'error','title'=>'Nie znaleziono produktu'];
+        $variant=catalogKey($_GET['wariant']??'',65);
+        $product=$store->selection($base['sku'],$variant);
+        if (!$product) return ['view'=>'error','title'=>'Nie znaleziono wariantu'];
+        $values=catalogDataForClient($product,$pricing,$store);
+        if ($product['status']!=='published'||$_GET) header('X-Robots-Tag: noindex, follow');
+        $related=$store->listing(catalogFilters([],$product['category']),4)['rows'];
+        $access=catalogAccessories($store,$product);
+        $data=array_replace($data,['view'=>'catalog-product','title'=>$product['seo_title']?:$product['name'],
+            'heading'=>$product['name'],'description'=>$product['seo_description']?:$product['intro'],'crumbs'=>[...$data['crumbs'],[$product['name'],catalogUrl($product)]]]);
+        if ($product['status']==='published') {
+            $schema=['@type'=>'Product','name'=>$product['name'],'description'=>$product['intro'],'sku'=>$product['sku'],
+                'image'=>catalogPhotoUrl($product),'brand'=>['@type'=>'Brand','name'=>$product['brand_name']]];
+            if ($values['gross']!==null) $schema['offers']=['@type'=>'Offer','price'=>number_format($values['gross']/100,2,'.',''),'priceCurrency'=>'PLN'];
+            $data['product_schema']=$schema;
+        }
+        return $data+compact('product','base','category','values','related','access');
+    }
+    $results=$store?$store->listing($filters):['rows'=>[],'pages'=>1,'total'=>0,'page'=>1];
+    $availability=$store?$store->availability():[];
+    $approved=$store?$store->availability(true):[];
+    if ($_GET||($categorySlug?!isset($approved[$categorySlug]):!$approved)) header('X-Robots-Tag: noindex, follow');
+    return $data+compact('filters','category','categories','results','availability');
+}

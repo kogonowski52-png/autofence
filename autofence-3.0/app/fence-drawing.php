@@ -164,7 +164,7 @@ function fenceSvgDimension(float $left, float $right, float $y, string $text, st
     <?php
 }
 
-function fenceSvgInfill(array $style, string $family, int $cm, float $x, float $y, float $w, float $h, bool $moving): void
+function fenceSvgInfill(array $style, string $family, int $cm, float $x, float $y, float $w, float $h, bool $moving, ?array $fit=null): void
 {
     $form = $style['style'];
     $density = $style['density'];
@@ -182,7 +182,17 @@ function fenceSvgInfill(array $style, string $family, int $cm, float $x, float $
     }
     ?>
     <g transform="translate(<?= $x ?> <?= $y ?>)" data-infill="<?= e($form) ?>" data-family="<?= e($family) ?>">
-    <?php if (str_starts_with($form, 'mesh')): ?>
+    <?php if ($form==='comb'):
+        $shape=$style['comb'];
+        $fit??=combFit($cm*10,$shape);
+        $mmScale=$w/max(1,$fit['width_mm']);
+        $hidden=$shape['rail']==='hidden'&&!$moving;
+        ?>
+        <rect y="<?= $h-($hidden?1:6) ?>" width="<?= $w ?>" height="<?= $hidden?2:6 ?>" fill="<?= $color ?>" <?= $hidden?'opacity=".35"':'' ?> data-bottom-rail="<?= $hidden?'hidden':'visible' ?>"/>
+        <?php for ($i=0;$i<$fit['count'];$i++): ?>
+            <rect x="<?= fenceSvgNumber(($fit['start_mm']+$i*$fit['step_mm'])*$mmScale) ?>" width="<?= fenceSvgNumber($shape['w']*$mmScale) ?>" height="<?= $h ?>" fill="<?= $color ?>" data-comb-profile="<?= $i+1 ?>"/>
+        <?php endfor; ?>
+    <?php elseif (str_starts_with($form, 'mesh')): ?>
         <rect width="<?= $w ?>" height="<?= $h ?>" fill="<?= $color ?>" opacity=".075"/>
         <?php
         $columns = max(3, min((int) floor($w / 3), (int) round($density * $cm / 250)));

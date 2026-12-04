@@ -49,7 +49,7 @@
         <section id="oferta" class="home-section" aria-labelledby="offer-title">
         <div class="section-heading">
             <div><h2 id="offer-title" class="ruled">Ogrodzenia, bramy i wyposażenie</h2><p>Wybierz system na całą posesję lub dopasuj pojedynczy element wjazdu.</p></div>
-            <a class="text-link" href="/konfigurator">Skonfiguruj ogrodzenie <?= icon('arrow') ?></a>
+            <a class="text-link" href="/katalog">Przeglądaj katalog <?= icon('arrow') ?></a>
         </div>
         <div class="categories">
             <?php foreach ($cards as $i => [$label, $name, $image, $symbol]): ?>

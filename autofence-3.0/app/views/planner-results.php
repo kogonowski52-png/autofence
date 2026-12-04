@@ -25,6 +25,7 @@
         <div class="table-scroll"><table><caption class="visually-hidden">Pozycje kosztorysu</caption><thead><tr><th>Bok</th><th>Pozycja</th><th>Ilość</th><th>Jedn.</th><th>Netto / jedn.</th><th>Netto</th></tr></thead><tbody id="planner-material-rows"></tbody></table></div>
     </details>
     <div class="planner-export-bar" aria-label="Pliki i udostępnianie">
+        <button class="studio-button" id="planner-add-basket" type="button" disabled>Zapisz w koszyku wyceny</button>
         <button class="studio-button" id="planner-project-pdf" type="button">Projekt PDF</button>
         <button class="studio-button" id="planner-cost-pdf" type="button">Kosztorys PDF</button>
         <button class="studio-button" id="planner-export-csv" type="button">Materiały CSV</button>

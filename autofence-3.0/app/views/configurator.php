@@ -14,7 +14,13 @@ $joniecSettings=$configuration['joniec']??joniecDefaults($pricing['joniec']);
         <?php require __DIR__ . '/design-presets.php'; ?>
         <form id="fence-configurator"  action="/konfigurator" method="get" class="config-layout" <?= $joniecActive?'data-joniec-active':'' ?> data-model-options="<?= e(json_encode($modelOptions, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) ?>">
             <input type="hidden" name="advanced" value="1">
+            <?php if ($selectedCatalogProduct): ?>
+                <input type="hidden" name="produkt" value="<?= e($selectedCatalogProduct['sku']) ?>"><input type="hidden" name="wariant" value="<?= e($selectedCatalogProduct['variant']) ?>">
+            <?php endif; ?>
             <div class="config-controls" id="parametry">
+                <?php if ($selectedCatalogProduct): ?><div class="tool-card" id="catalog-bound"><strong><?= e($selectedCatalogProduct['name']) ?></strong>
+                    <p class="field-hint">Wymiary i kolor pochodzą z wariantu katalogowego. Długość, przebieg i wyposażenie możesz zmienić.</p>
+                    <button class="studio-button" id="catalog-detach" type="button">Edytuj parametry produktu</button></div><?php endif; ?>
                 <fieldset class="tool-card">
                     <legend><?= icon('panel') ?> Przęsła ogrodzenia</legend>
                     <div class="family-picker" aria-label="Wybór typu ogrodzenia" hidden>
@@ -55,6 +61,8 @@ $joniecSettings=$configuration['joniec']??joniecDefaults($pricing['joniec']);
                     <p class="field-hint" id="motor-hint">Napęd jest naliczany osobno dla każdej dodanej bramy. Ostateczny dobór zależy od parametrów wjazdu.</p>
                 </fieldset>
                 <?php require __DIR__ . '/joniec-controls.php'; ?>
+                <?php $combStudio=true; $combActive=hasComb($configuration); $combSettings=$configuration['comb']??combDefaults($pricing,$values['model']);
+                require __DIR__.'/comb-controls.php'; ?>
                 <?php require __DIR__ . '/design-controls.php'; ?>
                 <a class="text-link mobile-config-link" href="#podglad-konfiguratora">Sprawdź podgląd i koszt <?= icon('arrow') ?></a>
                 <noscript><button class="button" type="submit">Przelicz i odśwież podgląd <?= icon('arrow') ?></button></noscript>
@@ -73,6 +81,7 @@ $joniecSettings=$configuration['joniec']??joniecDefaults($pricing['joniec']);
                         <?php endforeach; ?>
                     </dl>
                     <div class="cost-total"><span>Razem brutto (orientacyjnie)</span><strong data-cost="total" aria-live="polite"><?= e(money($estimate['total'])) ?></strong></div>
+                    <p class="field-hint" id="studio-price-pending" <?= empty($estimate['pending'])?'hidden':'' ?>>Suma obejmuje wycenione pozycje. Pozostałe wymagają indywidualnej oferty.</p>
                     <p class="notice notice-error" id="configuration-status" role="status" hidden></p>
                     <button class="button outline" id="configuration-retry" type="submit" hidden>Przelicz ponownie <?= icon('arrow') ?></button>
                     <button class="button" id="configuration-transfer" type="submit" formaction="/wycena" name="config" value="1">Przekaż konfigurację do wyceny <?= icon('arrow') ?></button>
@@ -93,6 +102,7 @@ $joniecSettings=$configuration['joniec']??joniecDefaults($pricing['joniec']);
             <a href="#podglad-konfiguratora" class="studio-button">Podgląd <?= icon('arrow') ?></a>
         </div>
         <script type="application/json" id="initial-design"><?= json_encode(['costs'=>$estimate,'fields'=>$values,'summary'=>fenceSummary($configuration,$pricing),'model3d'=>$drawingScene], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
+        <script type="application/json" id="comb-models"><?= json_encode($pricing['comb']['models'],JSON_HEX_TAG|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR) ?></script>
         <script type="application/json" id="joniec-catalog"><?= json_encode(['catalog'=>$pricing['joniec'],'initial'=>$joniecSettings,
             'defaults'=>array_map(static fn($id)=>joniecDefaults($pricing['joniec'],$id),array_combine(array_keys($pricing['joniec']['systems']),array_keys($pricing['joniec']['systems'])))],
             JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>

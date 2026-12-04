@@ -16,6 +16,7 @@ $plannerConfig=[
     'equipment'=>PLANNER_EQUIPMENT,'objects'=>PLANNER_OBJECTS,'variants'=>$pricing['planner']['variants'],
     'limits'=>['span'=>$pricing['planner']['minimum_span']],
     'demo'=>$pricing['demo'],'contact'=>array_values(array_filter([$config['phone'],$config['email']])),
+    'comb'=>$pricing['comb']['models'], 'catalog_item'=>$planCatalogChoice??null,
     'joniec'=>['catalog'=>$pricing['joniec'],'defaults'=>array_map(static fn($id)=>joniecDefaults($pricing['joniec'],$id),
         array_combine(array_keys($pricing['joniec']['systems']),array_keys($pricing['joniec']['systems'])))],
 ];
@@ -44,6 +45,9 @@ $plannerConfig=[
             <details class="planner-pane planner-palette" open>
                 <summary>Projekt i elementy</summary>
                 <div class="planner-pane-body">
+                    <?php if (!empty($planCatalogChoice)): ?><fieldset class="planner-control-group"><legend>Produkt z katalogu</legend>
+                        <p><?= e($planCatalogChoice['label']) ?></p><label>Wybierz bok<select id="planner-catalog-edge" aria-label="Bok dla produktu"></select></label>
+                        <button class="studio-button" type="button" id="planner-apply-catalog">Zastosuj na wybranym boku</button></fieldset><?php endif; ?>
                     <fieldset class="planner-control-group">
                         <legend>Kształt działki</legend>
                         <label>Szablon<select id="planner-shape">

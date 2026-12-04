@@ -1,8 +1,10 @@
-# AutoFence 3.0 – Build 1004 – Smart Property Planner & 3D Professional
+# AutoFence 3.0 – Build 1005 – Premium Product Catalog & Sales
 
 Planer całej działki jest dostępny pod adresem `/planer-ogrodzenia`. Rzut 2D, podgląd 3D i kosztorys korzystają z jednego modelu odcinków, otworów i słupków. Pakiet zawiera również konfigurator ogrodzeń, kalkulatory PHP, galerię Bramtex, formularz bazodanowy i instalator przeglądarkowy. Licencje lokalnych bibliotek są w `docs/`.
 
 Poprawka JONIEC dodaje front modułowy w konfiguratorze i przykładową działkę pod adresem `/planer-ogrodzenia?preset=joniec-front`. Wymiary katalogowe, obliczanie betonu i format zapisów opisuje [dokumentacja JONIEC](docs/joniec.md).
+
+Katalog jest dostępny pod `/katalog`, porównywarka pod `/porownywarka`, a koszyk zapytań pod `/koszyk-wyceny`. [Instrukcja aktualizacji i powrotu do wcześniejszej wersji](docs/build-1005.md).
 
 ## Wdrożenie na home.pl
 
@@ -19,7 +21,7 @@ Instalator pokazuje efektywne `memory_limit` i `max_execution_time`. Limity plan
 
 ## Aktualizacje
 
-Przed aktualizacją wykonaj eksport bazy w phpMyAdmin i zachowaj kopię `config/local.php`. Wgraj nowe pliki aplikacji z zachowaniem lokalnej konfiguracji. Zaloguj się do `/administracja` i zastosuj oczekujące migracje. Przy przejściu z Build 1002 bez konta administratora użyj instalatora i prywatnego klucza. Instalator użyje zachowanego połączenia. Identyfikatory wykonanych migracji znajdują się w `af_migrations`. Migracja 1004 dodaje tabelę `af_shared_plans`. Konto aplikacji potrzebuje do tej tabeli uprawnień `SELECT`, `INSERT` i `DELETE`. Konto stosujące migrację potrzebuje również uprawnień do tworzenia tabel. Tabele klientów i wycen zachowują dotychczasowe dane. Dodawaj kolejne zmiany jako powtarzalne migracje sprawdzone na kopii bazy, ponieważ MySQL może zatwierdzić DDL poza transakcją.
+Przed aktualizacją wykonaj eksport bazy w phpMyAdmin i zachowaj kopię `config/local.php`. Wgraj nowe pliki aplikacji z zachowaniem lokalnej konfiguracji. Zaloguj się do `/administracja` i zastosuj oczekujące migracje. Przy przejściu z Build 1002 bez konta administratora użyj instalatora i prywatnego klucza. Instalator użyje zachowanego połączenia. Identyfikatory wykonanych migracji znajdują się w `af_migrations`. Migracja 1004 dodaje tabelę `af_shared_plans`. Migracja 1005 dodaje katalog sprzedażowy, warianty, konfigurację cen, media i historię zmian. Zgłoszenia nadal są przechowywane w dotychczasowej tabeli. Konto aplikacji potrzebuje do tej tabeli uprawnień `SELECT`, `INSERT` i `DELETE`. Konto stosujące migrację potrzebuje również uprawnień do tworzenia tabel. Tabele klientów i wycen zachowują dotychczasowe dane. Dodawaj kolejne zmiany jako powtarzalne migracje sprawdzone na kopii bazy, ponieważ MySQL może zatwierdzić DDL poza transakcją.
 
 Projekty planera można przenosić przez plik JSON w formacie `version: 1`. Zapis automatyczny i biblioteka pozostają w tej przeglądarce. Link udostępnia techniczne parametry projektu przez 30 dni. Dostęp do projektu ma osoba z linkiem. Formularz zapisuje pełny projekt i kosztorys w istniejącym polu JSON zgłoszenia. Treści produktowe znajdują się w `app/content.php`, a demonstracyjny cennik i stawka VAT w `config/pricing.php`.
 

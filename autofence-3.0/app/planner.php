@@ -85,7 +85,10 @@ function plannerOpeningOptions(array $p): array
 function normalizePlannerSide(mixed $raw, array $p, int $length): array
 {
     if (!is_array($raw)) throw new DomainException('Nieprawidłowe ustawienia boku.');
+    $selection=isset($raw['catalog_ref'])?catalogSelected($p,$raw['catalog_ref']):null;
+    if ($selection) $raw=catalogApplyPlannerSide($raw,$selection,$p);
     $side=plannerSideDefaults();
+    if ($selection) $side['catalog_ref']=catalogReference($selection);
     if (isset($raw['enabled']) && !is_bool($raw['enabled'])) throw new DomainException('Nieprawidłowy stan odcinka.');
     if (isset($raw['labor']) && !is_bool($raw['labor'])) throw new DomainException('Nieprawidłowe ustawienia montażu.');
     $side['enabled']=$raw['enabled']??true;
@@ -109,6 +112,10 @@ function normalizePlannerSide(mixed $raw, array $p, int $length): array
             $side[$key]=in_array($value,$values,true)?$value:40;
         }
     }
+    if (hasComb($side)) {
+        if (!is_array($raw['comb']??[])) throw new DomainException('Nieprawidłowe ustawienia grzebienia.');
+        $side['comb']=normalizeComb($raw['comb']??[],$p,$side['model']);
+    }
     $widths=plannerOpeningOptions($p);
     $openings=[]; $markers=[]; $equipment=[];
     foreach (plannerList($raw['openings']??[],16,'Zbyt wiele otworów na jednym odcinku.') as $i=>$entry) {
@@ -124,7 +131,14 @@ function normalizePlannerSide(mixed $raw, array $p, int $length): array
         if (!in_array($direction,$directions,true)||!allowedKey($motor,['none'=>null]+$p['motors'])||($motor!=='none'&&!isset($p['gates'][$kind]))) {
             throw new DomainException('Nieprawidłowy kierunek lub wybór napędu.');
         }
-        $openings[]=['kind'=>$kind,'offset'=>$offset,'width'=>$width,'direction'=>$direction,'motor'=>$motor];
+        $hole=['kind'=>$kind,'offset'=>$offset,'width'=>$width,'direction'=>$direction,'motor'=>$motor];
+        if (isset($entry['catalog_ref'])) {
+            $gate=catalogSelected($p,$entry['catalog_ref']);
+            $params=$gate?catalogFenceParameters($gate):[];
+            $itemWidth=$kind==='wicket'?($params['wicket_width']??0):($params[$kind]??0);
+            if ($gate&&($gate['spec']['kind']??'')===$kind&&(int)$itemWidth===$width) $hole['catalog_ref']=catalogReference($gate);
+        }
+        $openings[]=$hole;
     }
     foreach (plannerList($raw['equipment']??[],24,'Zbyt dużo urządzeń na jednym odcinku.') as $entry) {
         if (!is_array($entry)||!allowedKey($entry['kind']??null,PLANNER_EQUIPMENT)) throw new DomainException('Nieznane wyposażenie.');
@@ -138,6 +152,16 @@ function normalizePlannerSide(mixed $raw, array $p, int $length): array
         $equipment[$dedup]=['kind'=>$entry['kind'],'offset'=>$offset];
     }
     usort($openings,static fn($a,$b)=>$a['offset']<=>$b['offset']);
+    if (!empty($raw['extras'])) {
+        $extras=[];
+        foreach (plannerList($raw['extras'],24,'Na odcinku zmieści się maksymalnie 24 pozycji katalogowych.') as $extra) {
+            $item=catalogSelected($p,$extra);
+            if (!$item||($item['spec']['tool']??'')!=='item') throw new DomainException('Pozycja z katalogu jest niedostępna. Usuń ją lub wybierz inny wariant.');
+            $qty=plannerInt($extra['qty']??null,1,1000,'Sprawdź ilość dodatkowej pozycji.');
+            $extras[]=catalogReference($item)+['qty'=>$qty];
+        }
+        $side['extras']=$extras;
+    }
     $side['openings']=$openings;
     $side['equipment']=array_values($equipment);
     return $side;

@@ -26,7 +26,10 @@
         <label>Prześwit<select data-side="spacing"><?php optionList(designOptions($pricing)['spacing'],40); ?></select></label>
     </div>
     <?php $joniecStudio=false; $joniecActive=false; $joniecSettings=joniecDefaults($pricing['joniec']);
-    require __DIR__.'/joniec-controls.php'; ?>
+    require __DIR__.'/joniec-controls.php';
+    $combStudio=false; $combActive=false; $combSettings=combDefaults($pricing,'standard');
+    require __DIR__.'/comb-controls.php'; ?>
+    <div id="planner-catalog-extras" class="planner-control-group" hidden></div>
     <div class="planner-file-actions">
         <button class="studio-button" id="planner-apply-all" type="button">Zastosuj na wszystkich</button>
         <button class="studio-button" id="planner-copy-side" type="button">Skopiuj parametry</button>

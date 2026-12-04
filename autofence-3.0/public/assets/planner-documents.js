@@ -17,7 +17,7 @@ export function saveFile(content,type,name) {
 export function materialCsv(estimate) {
     const values=[
         ['Odcinek','Pozycja','Ilość','Jednostka','Netto za jednostkę PLN','Wartość netto PLN'],
-        ...estimate.items.map(line=>[line.edge||'Całość',line.label,line.quantity,line.unit,(line.price/100).toFixed(2),(line.amount/100).toFixed(2)]),
+        ...estimate.items.map(line=>[line.edge||'Całość',line.label,line.quantity,line.unit,line.unpriced?'Do wyceny':line.included?'W cenie':(line.price/100).toFixed(2),line.unpriced||line.included?'':(line.amount/100).toFixed(2)]),
         ['', 'Suma netto','','','',(estimate.net/100).toFixed(2)],
         ['', 'VAT '+estimate.vat_rate+'%','','','',(estimate.vat/100).toFixed(2)],
         ['', 'Suma brutto','','','',(estimate.total/100).toFixed(2)],
@@ -65,7 +65,7 @@ export async function exportPdf(estimate, options, {technical=false, plan=null, 
     doc.addFileToVFS('AutoFence.ttf',font);
     doc.addFont('AutoFence.ttf','AutoFence','normal');
     doc.setFont('AutoFence');
-    doc.setProperties({title:estimate.project.name,subject:'Projekt ogrodzenia działki',creator:'AutoFence 3.0 Build 1004'});
+    doc.setProperties({title:estimate.project.name,subject:'Projekt ogrodzenia działki',creator:'AutoFence 3.0 Build 1005'});
     function header(first=false){
         if(!first)doc.addPage();
         doc.setFillColor(30,38,46);doc.rect(0,0,pageWidth,22,'F');
@@ -167,13 +167,13 @@ export async function exportPdf(estimate, options, {technical=false, plan=null, 
     totals();
     section('Zestawienie materiałów i robocizny');
     grid([['Bok',12],['Pozycja',79],['Ilość',22],['Cena netto',33],['Wartość netto',34]],
-        estimate.items.map(line=>[line.edge||'—',line.label,number.format(line.quantity)+' '+line.unit,money(line.price),money(line.amount)]));
+        estimate.items.map(line=>[line.edge||'—',line.label,number.format(line.quantity)+' '+line.unit,line.unpriced?'Do wyceny':line.included?'W cenie':money(line.price),line.unpriced||line.included?'—':money(line.amount)]));
     textLine('Wymiary, warunki gruntowe i położenie wyposażenia wymagają potwierdzenia przed zamówieniem.',8);
     if(options.contact.length)textLine('Kontakt  '+options.contact.join('  ·  '),8);
     const pages=doc.getNumberOfPages();
     for(let i=1;i<=pages;i++){
         doc.setPage(i);doc.setFontSize(8);doc.setTextColor(76,92,102);
-        doc.text('AutoFence 3.0 · Build 1004',left,pageHeight-10);
+        doc.text('AutoFence 3.0 · Build 1005',left,pageHeight-10);
         doc.text(i+' / '+pages,pageWidth-left,pageHeight-10,{align:'right'});
     }
     doc.save(technical?'autofence-projekt-dzialki.pdf':'autofence-kosztorys-dzialki.pdf');

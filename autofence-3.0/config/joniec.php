@@ -76,6 +76,7 @@ return [
     'infills'=>[
         'horizontal'=>['Palisada pozioma','palisadowe-poziome'],
         'vertical'=>['Palisada pionowa','palisadowe-pionowe'],
+        'comb'=>['Grzebieniowe · bez górnej poprzeczki','grzebieniowe'],
         'louver'=>['Żaluzjowe','zaluzjowe'],
         'wide'=>['Profile szerokie','palisadowe-poziome'],
         'slim'=>['Profile wąskie','palisadowe-poziome'],

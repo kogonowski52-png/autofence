@@ -16,6 +16,7 @@ if ($page['view'] === 'home') {
     }
     $schema[] = ['@type' => 'BreadcrumbList', 'itemListElement' => $items];
 }
+if (isset($page['product_schema'])) $schema[]=$page['product_schema'];
 ?><!doctype html>
 <html lang="pl">
 <head>
@@ -40,16 +41,22 @@ if ($page['view'] === 'home') {
 <link rel="stylesheet" href="/assets/build-1002.css?v=1004">
 <script src="/assets/site.js?v=1004" defer></script>
 <?php if (in_array($page['view'], ['home', 'configurator', 'calculator'], true)): ?>
-<script src="/assets/tools.js?v=joniec" defer></script>
+<script src="/assets/tools.js?v=1005" defer></script>
 <?php endif; ?>
 <link rel="stylesheet" href="/assets/build-1003.css?v=1003">
 <link rel="stylesheet" href="/assets/build-1004.css?v=1004">
-<?php if (in_array($page['view'],['configurator','planner'],true)): ?><link rel="stylesheet" href="/assets/joniec.css?v=joniec"><?php endif; ?>
+<?php if (str_starts_with($page['view'],'catalog')||in_array($page['view'],['planner','configurator','admin','project','projects','comb-landing'],true)): ?>
+<link rel="stylesheet" href="/assets/build-1005.css?v=1005">
+<script type="module" src="/assets/catalog.js?v=1005"></script>
+<?php endif; ?>
+<?php if ($page['view']==='catalog-cart'): ?><script type="module" src="/assets/catalog-cart.js?v=1005"></script><?php endif; ?>
+<?php if ($page['view']==='admin'): ?><script type="module" src="/assets/catalog-admin.js?v=1005"></script><?php endif; ?>
+<?php if (in_array($page['view'],['configurator','planner'],true)): ?><link rel="stylesheet" href="/assets/joniec.css?v=1005"><?php endif; ?>
 <?php if ($page['view'] === 'configurator'): ?>
 <link rel="stylesheet" href="/assets/fence-drawing.css?v=1004-drawing">
-<script type="module" src="/assets/studio.js?v=joniec"></script>
+<script type="module" src="/assets/studio.js?v=1005"></script>
 <?php endif; ?>
-<?php if ($page['view'] === 'planner' && !$sharedError): ?><script type="module" src="/assets/planner.js?v=joniec"></script><?php endif; ?>
+<?php if ($page['view'] === 'planner' && !$sharedError): ?><script type="module" src="/assets/planner.js?v=1005"></script><?php endif; ?>
 </head>
 <body class="page-<?= e($page['view']) ?>">
 <a class="skip" href="#tresc">Przejdź do treści</a>
@@ -71,6 +78,7 @@ if ($page['view'] === 'home') {
                     </div>
                 </details>
             <?php endforeach; ?>
+            <a href="/katalog" <?= strpos($page['view'],'catalog')===0?'aria-current="page"':'' ?>>Katalog</a>
             <a href="/realizacje">Realizacje</a>
             <a href="/konfigurator" <?= $page['view'] === 'configurator' ? 'aria-current="page"' : '' ?>>Konfigurator</a>
             <a href="/planer-ogrodzenia" <?= $page['view'] === 'planner' ? 'aria-current="page"' : '' ?>>Planer działki</a>
@@ -80,6 +88,10 @@ if ($page['view'] === 'home') {
     </div>
 </header>
 <?php require __DIR__ . '/' . ($page['view']==='project'?'projects':$page['view']) . '.php'; ?>
+<?php if (str_starts_with($page['view'],'catalog')||in_array($page['view'],['planner','configurator'],true)): ?>
+    <dialog id="sales-dialog" class="catalog-dialog" aria-label="Podgląd katalogu"><button data-close-sales class="studio-button dialog-close" type="button">Zamknij</button><div data-dialog-content></div></dialog>
+    <p class="catalog-toast" data-sales-message role="status" hidden></p>
+<?php endif; ?>
 <footer class="footer">
     <div class="wrap footer-layout">
         <div class="footer-brand">
@@ -91,6 +103,8 @@ if ($page['view'] === 'home') {
         <div>
             <h2>Oferta</h2>
             <a href="/#oferta">Ogrodzenia, bramy i automatyka</a>
+            <a href="/katalog">Katalog produktów</a>
+            <a href="/ogrodzenia-grzebieniowe">Ogrodzenia grzebieniowe</a>
             <a href="/#polecane">Polecane produkty</a>
             <a href="/#porownanie">Porównanie systemów</a>
             <a href="/realizacje">Galeria realizacji</a>
@@ -104,6 +118,8 @@ if ($page['view'] === 'home') {
             <a href="/kalkulatory/panele-i-slupki">Liczba paneli i słupków</a>
             <a href="/kalkulatory/montaz">Koszt montażu</a>
             <a href="/kalkulatory/brama">Koszt bramy</a>
+            <a href="/porownywarka">Porównywarka produktów</a>
+            <a href="/koszyk-wyceny">Koszyk wyceny</a>
         </div>
         <div>
             <h2>Pomoc i kontakt</h2>

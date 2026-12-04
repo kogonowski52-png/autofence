@@ -38,11 +38,29 @@ function surface(kind) {
     return texture;
 }
 
-export function paintBox(box, material, a, w, floor, height, style, detail) {
+export function paintBox(box, material, a, w, floor, height, style, detail, fit=null, moving=false) {
     const {style:form,density}=style;
     const profile=Math.min(.09,(style.profile||40)/1000);
     const spacing=(style.spacing||40)/1000;
     const middle=floor+height/2;
+    if(form==='comb'){
+        const c=style.comb;
+        const width=Math.round(w*1000),step=c.w+c.spacing;
+        const count=fit?.count??Math.max(0,Math.floor((width+c.spacing)/step));
+        const start=(fit?.start_mm??(width-count*step+c.spacing)/2)/1000;
+        const depth=c.d/1000;
+        const hidden=c.rail==='hidden'&&!moving;
+        const railY=hidden?floor-.016:floor+.037;
+        box(material.ash,a+w/2,railY,0,w,hidden?.036:.080,depth+.025);
+        if(hidden)box(material.base,a+w/2,floor-.007,0,w,.022,depth+.045);
+        const stride=detail===0&&count>45?2:1;
+        for(let i=0;i<count;i+=stride){
+            const x=a+start+(i*step+c.w/2)/1000;
+            box(material.steel,x,middle,0,c.w/1000,height,depth);
+            if(detail>0)box(material.cap,x,floor+height,0,c.w/1000,.003,depth);
+        }
+        return;
+    }
     if(form.startsWith('mesh')){
         const columns=detail===0?4:detail===1?10:Math.max(4,density);
         const wire=form==='mesh2d'?.009:.007;

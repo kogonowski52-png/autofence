@@ -74,10 +74,9 @@ $tile=static function(int $start,int $end,int $courses,int $rowHeight,int $unit,
             if ($bay['metal'] && $right-$left>5):
                 $bottom=$y($bay['base_top_mm']+26);
                 $height=$run['style']['height']*10*$vertical;
-                fenceSvgInfill($infill,$infill['family'],(int)round($bay['cm']),$left+2,$bottom-$height,$right-$left-4,$height,false);
+                fenceSvgInfill($infill,$infill['family'],(int)round($bay['cm']),$left+2,$bottom-$height,$right-$left-4,$height,false,$infill['style']==='comb'?combFit($bay['to_mm']-$bay['from_mm']-46,$infill['comb']):null);
                 ?>
-                <rect x="<?= $left+2 ?>" y="<?= $bottom-$height ?>" width="<?= $right-$left-4 ?>" height="<?= $height ?>"
-                      fill="none" stroke="<?= e($infill['color']) ?>" stroke-width="1.6"/>
+                <?php if ($infill['style']!=='comb'): ?><rect x="<?= $left+2 ?>" y="<?= $bottom-$height ?>" width="<?= $right-$left-4 ?>" height="<?= $height ?>" fill="none" stroke="<?= e($infill['color']) ?>" stroke-width="1.6"/><?php endif; ?>
             <?php endif; ?>
             <?php if ($bay['cut'] && $right-$left>35): ?>
                 <text x="<?= $middle ?>" y="<?= $floor-5 ?>" text-anchor="middle" fill="#84431a" font-size="12" font-weight="800"
@@ -97,8 +96,7 @@ $tile=static function(int $start,int $end,int $courses,int $rowHeight,int $unit,
                 $start=$left+$i*$w+1;
                 fenceSvgInfill(array_replace($gate,['height'=>$bay['leaf_height_mm']/10]),$gate['family'],(int)round($bay['cm']/$leaves),$start+2,$bottom-$fullHeight+2,$w-5,$fullHeight-4,true);
                 ?>
-                <rect x="<?= $start ?>" y="<?= $bottom-$fullHeight ?>" width="<?= $w-2 ?>" height="<?= $fullHeight ?>"
-                      stroke="#a74917" stroke-width="2.4" fill="none"/>
+                <?php if ($gate['style']!=='comb'): ?><rect x="<?= $start ?>" y="<?= $bottom-$fullHeight ?>" width="<?= $w-2 ?>" height="<?= $fullHeight ?>" stroke="#a74917" stroke-width="2.4" fill="none"/><?php endif; ?>
             <?php endfor; ?>
             <text x="<?= $middle ?>" y="<?= $bottom-$fullHeight-7 ?>" text-anchor="middle" fill="#8a3d12" font-size="14" font-weight="800"><?= e($code) ?></text>
         </g>

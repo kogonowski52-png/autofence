@@ -1,4 +1,4 @@
-import {paintBox} from './fence-mesh.js?v=joniec';
+import {paintBox} from './fence-mesh.js?v=1005';
 
 const m=mm=>mm/1000;
 

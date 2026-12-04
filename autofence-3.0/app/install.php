@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 function migrationFiles(): array
 {
-    return ['1002'=>__DIR__.'/../database/schema.sql','1003'=>__DIR__.'/../database/migrations/1003.sql','1004'=>__DIR__.'/../database/migrations/1004.sql'];
+    return ['1002'=>__DIR__.'/../database/schema.sql','1003'=>__DIR__.'/../database/migrations/1003.sql','1004'=>__DIR__.'/../database/migrations/1004.sql','1005'=>__DIR__.'/../database/migrations/1005.sql'];
 }
 
 function migrateDatabase(PDO $db): array
@@ -25,6 +25,7 @@ function migrateDatabase(PDO $db): array
             foreach (explode(';',$sql) as $statement) {
                 if (trim($statement)!=='') $db->exec($statement);
             }
+            if ((string)$version==='1005') seedCatalog($db);
             $record->execute([(string)$version]); $applied[]=(string)$version;
         }
         return $applied;
@@ -65,6 +66,7 @@ function installChecks(): array
         'PHP 8.2 lub nowsze (obecnie '.PHP_VERSION.')'=>PHP_VERSION_ID>=80200,
         'PDO MySQL'=>extension_loaded('pdo_mysql'),
         'Zapisywalny katalog config'=>is_writable(__DIR__.'/../config'),
+        'Zapisywalny katalog storage'=>is_writable(__DIR__.'/../storage'),
         'Plik reguł .htaccess'=>is_file(__DIR__.'/../.htaccess'),
     ];
 }
@@ -137,8 +139,9 @@ function installer(array $config,string $method): array
 
 function adminPanel(array $config,string $method): array
 {
-    $state=['message'=>'','error'=>false,'authorized'=>false,'versions'=>[]];
-    if(empty($config['install_finalized']))return $state;
+    $enabled=!empty($config['install_finalized'])||(!empty($config['quote_demo'])&&$config['database']['dsn']!=='');
+    $state=['message'=>'','error'=>false,'authorized'=>false,'versions'=>[],'enabled'=>$enabled];
+    if (!$enabled) return $state;
     try {
         $db=quoteConnection($config['database']);
         if(time()-($_SESSION['af_admin_time']??0)>1800)unset($_SESSION['af_admin']);

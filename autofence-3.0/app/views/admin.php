@@ -1,7 +1,8 @@
 <main id="tresc"><?php pageHeading($page); ?>
+    <?php if (isset($catalogAdmin)): require __DIR__.'/catalog-admin-dashboard.php'; else: ?>
     <section class="wrap workspace-section tool-card install-form">
         <?php if ($admin['message']): ?><p class="notice" role="status"><?= e($admin['message']) ?></p><?php endif; ?>
-        <?php if (empty($config['install_finalized'])): ?><a class="button" href="/instalator">Przejdź do instalatora</a>
+        <?php if (empty($admin['enabled'])): ?><a class="button" href="/instalator">Przejdź do instalatora</a>
         <?php elseif ($admin['authorized']): ?>
             <h2>Migracje bazy</h2>
             <p>Wykonane wersje <?= e(implode(', ',$admin['versions'])) ?>. Przed aktualizacją zrób kopię w phpMyAdmin.</p>
@@ -18,4 +19,5 @@
             </form>
         <?php endif; ?>
     </section>
+    <?php endif; ?>
 </main>

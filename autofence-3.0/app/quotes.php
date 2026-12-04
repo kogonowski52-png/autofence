@@ -154,9 +154,21 @@ function handleQuote(array $config, array $pricing, string $method): array
             $fence=null;
         } catch (DomainException $e) { $planError=$e->getMessage();$planner=null; }
     }
-    $attachment=$planner?['planner_project'=>$planner['project']]:$fence;
+    $basket=null;
+    $basketError='';
+    if (array_key_exists('basket_json',$source)||(!$post&&array_key_exists('produkt',$source))) {
+        try {
+            $input=$post?catalogCartInput($source['basket_json']):['items'=>[['kind'=>'product','sku'=>$source['produkt'],'variant'=>$source['wariant']??'','qty'=>'1']]];
+            $basket=catalogCartEstimate($input,$pricing);
+            if (!$basket['items']) throw new DomainException('Dodaj pozycje do koszyka przed wysłaniem.');
+            $estimate=$basket;
+            $fence=null;
+            $planner=null;
+        } catch (DomainException $e) { $basketError=$e->getMessage(); $basket=null; }
+    }
+    $attachment=$basket?['catalog_cart'=>$basket['snapshot']]:($planner?['planner_project'=>$planner['project']]:$fence);
     // Receiving a technical plan only populates the form. Submission still requires CSRF verification.
-    $submit=$post&&($source['planner_transfer']??'')!=='1';
+    $submit=$post&&($source['planner_transfer']??'')!=='1'&&($source['basket_transfer']??'')!=='1';
     $fields = ['project_type' => allowedKey($source['project_type'] ?? '', PROJECT_TYPES) ? $source['project_type'] : 'dom'];
     if (!$post && isset($config['quote_project_title'])) $fields['message']='Proszę o wycenę ogrodzenia podobnego do realizacji: ' . $config['quote_project_title'] . '.';
     $topics = [
@@ -171,12 +183,12 @@ function handleQuote(array $config, array $pricing, string $method): array
     if ($reference) {
         unset($_SESSION['quote_reference']);
     }
-    if ($planError!=='') $errors['configuration']=$planError;
+    if ($planError!==''||$basketError!=='') $errors['configuration']=$planError?:$basketError;
     $privacy = false;
     $notice = '';
     if ($submit) {
         [$fields, $errors] = validateQuote($source, $attachment, $hasConfiguration);
-        if ($planError!=='') $errors['configuration']=$planError;
+        if ($planError!==''||$basketError!=='') $errors['configuration']=$planError?:$basketError;
         $privacy = ($source['privacy'] ?? '') === '1';
         $token = $source['csrf'] ?? '';
         if (!$enabled) {
@@ -219,5 +231,5 @@ function handleQuote(array $config, array $pricing, string $method): array
         }
     }
     $token = $enabled ? quoteToken() : '';
-    return compact('enabled', 'fence', 'planner', 'estimate', 'fields', 'errors', 'reference', 'privacy', 'notice', 'token');
+    return compact('enabled', 'fence', 'planner', 'basket', 'estimate', 'fields', 'errors', 'reference', 'privacy', 'notice', 'token');
 }

@@ -86,6 +86,9 @@ function optionList(array $options, mixed $selected): void
 
 function realPhoto(array $item, string $sizes='(max-width: 700px) 45vw, 30vw'): string
 {
+    if ($photo=catalogImage($item['photos'][0]??null)) {
+        return '<img src="'.e($photo).'" alt="'.e($item['title']).'" width="640" height="420" loading="lazy" decoding="async">';
+    }
     $file='/assets/real-' . $item['slug'];
     [$width,$height]=photoDimensions('real-'.$item['slug']);
     return '<img src="'.e($file).'-640.webp" srcset="'.e($file).'-320.webp 320w, '.e($file).'-640.webp 640w, '.e($file).'-1200.webp 1200w" sizes="'.e($sizes).'" alt="'.e($item['title']).'" loading="lazy" decoding="async" width="'.e($width).'" height="'.e($height).'">';

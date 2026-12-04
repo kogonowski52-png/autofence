@@ -39,6 +39,9 @@ function joniecMaterialBill(array $side,array $run,array $pricing): array
     }
     $add('Niezależne stalowe słupki bramowe',$steel,'szt.',$rates['steel_support']);
 
+    $product=isset($side['catalog_ref'])?catalogSelected($pricing,$side['catalog_ref']):null;
+    if (($product['spec']['kind']??'')!=='fence') $product=null;
+    $fixed=$product&&(catalogPrice($product,$pricing)!==null||$product['status']==='published');
     $base = $g['base'];
     $wall = $j['infill']==='wall';
     $wallPieces = $basePieces = $baseCaps = 0;
@@ -81,10 +84,21 @@ function joniecMaterialBill(array $side,array $run,array $pricing): array
             $metalLength += $width/1000;
             $infillCount++;
             $cutCount+=(int)$bay['cut'];
-            $byWidth[$width] = ($byWidth[$width]??0)+1;
+            if ($infill==='grzebieniowe') {
+                $fit=combFit($width-46,$g['infill']['comb']);
+                $stats['comb_profiles']=($stats['comb_profiles']??0)+$fit['count'];
+                foreach (combParts($fit,$side['height'],$g['infill'],$pricing) as $part) {
+                    if ($fixed) $items[]=['label'=>$part[0].' · w cenie pozycji','quantity'=>$part[1],'unit'=>$part[2],'price'=>0,'amount'=>0,'group'=>'materials','included'=>true];
+                    else $add(...$part);
+                }
+            } else {
+                $byWidth[$width] = ($byWidth[$width]??0)+1;
+            }
         }
     }
-    if ($byWidth) {
+    if ($fixed&&$infillCount) {
+        catalogBillLine($items,$product,$product['unit']==='m'?$metalLength:$infillCount,0,0,false,'materials',$pricing);
+    } elseif ($byWidth) {
         $meter = $pricing['types'][$infill][1]*$pricing['heights'][$side['height']]
             + 100*($pricing['models'][$infill][$side['model']][1]+$pricing['colors'][$side['color']][2]);
         $factor = str_starts_with($g['infill']['style'],'mesh') ? 1
@@ -135,7 +149,11 @@ function joniecMaterialBill(array $side,array $run,array $pricing): array
         $add('Roboty ziemne',round($foundation,3),'m³',$rates['earthworks'],'prep');
         $add('Wykonanie fundamentu',round($footingLength,2),'m',$rates['footing_labor'],'labor');
         $add('Murowanie · słupki, podmurówka i mur',$stats['blocks'],'moduł',$rates['masonry_labor'],'labor');
-        $add('Montaż przęseł',round($metalLength,2),'m',$pricing['mounting'][$infill??'joniec']*100,'labor');
+        if ($product&&$infillCount&&(catalogPrice($product,$pricing,'labor')!==null||$product['status']==='published')) {
+            catalogBillLine($items,$product,$product['unit']==='m'?$metalLength:$infillCount,0,0,true,'labor',$pricing);
+        } else {
+            $add('Montaż przęseł',round($metalLength,2),'m',$pricing['mounting'][$infill??'joniec']*100,'labor');
+        }
         $add('Utrudnienia terenowe',$footingLength,'m',$pricing['design_rates']['prep'][$side['ground']],'prep');
     }
     return [$items,$stats];

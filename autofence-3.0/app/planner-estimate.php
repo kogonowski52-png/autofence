@@ -49,18 +49,25 @@ function plannerRuns(array $project,array $p): array
         }
         $markers=array_values(array_filter($side['equipment'],static fn($e)=>in_array($e['kind'],['special-post','masonry-post'],true)));
         $openings=withSlidingClearance($openings,$length,$p['planner']['sliding_tail_percent'],$markers);
+        $combStyle=$run['style']['style']==='comb';
+        $supportDepth=$combStyle&&$run['style']['comb']['post']==='masonry'?380:max(80,$side['post']);
         foreach ($openings as &$hole) {
+            if ($combStyle&&in_array($hole['kind'],['sliding','swing','wicket'],true)) {
+                $hole['support_depth_mm']=$supportDepth;
+                $hole['lane_mm']=intdiv($supportDepth,2)+100;
+                $hole['hinge_mm']=intdiv($supportDepth,2)+65;
+            }
             if ($hole['kind']==='sliding'&&$hole['blocked']) {
                 $warnings[]=!empty($hole['shared_track'])
                     ? 'Odcinek '.($i+1).': dwie bramy przesuwne korzystają z pokrywających się torów otwarcia.'
                     : 'Odcinek '.($i+1).': brama przesuwna potrzebuje '.meters($hole['clearance'])
                         .' wolnej linii (z przeciwwagą), dostępne '.meters(max(0,$hole['free'])).'.';
             }
-            if ($hole['kind']==='sliding'&&!$hole['blocked']&&slidingTrackCollision($hole,$run,$project['objects'])) {
+            if ($hole['kind']==='sliding'&&!$hole['blocked']&&slidingTrackCollision($hole,$run,$project['objects'],$combStyle?[$hole['lane_mm']/10-5,$hole['lane_mm']/10,$hole['lane_mm']/10+5]:[8,16,24])) {
                 $hole['blocked']=true;
                 $warnings[]='Odcinek '.($i+1).': tor bramy przesuwnej może przecinać obiekt.';
             }
-            if (in_array($hole['kind'],['swing','wicket'],true) && swingSweepCollision($hole,$run,$project)) {
+            if (in_array($hole['kind'],['swing','wicket'],true) && swingSweepCollision($hole,$run,$project,($hole['hinge_mm']??0)/10)) {
                 $hole['blocked']=true;
                 $warnings[]='Odcinek '.($i+1).': tor otwarcia '.($hole['kind']==='wicket'?'furtki':'bramy dwuskrzydłowej').' może przecinać sąsiedni odcinek lub obiekt.';
             }
@@ -69,6 +76,7 @@ function plannerRuns(array $project,array $p): array
         try { $bays=fenceRunLayout($length,$side['module'],$p['planner']['minimum_span'],$openings,$markers); }
         catch (DomainException $e) { throw new DomainException('Odcinek '.($i+1).': '.$e->getMessage()); }
         $postMap=[];
+        $pier=$run['style']['style']==='comb'&&$run['style']['comb']['post']==='masonry'?'masonry-post':'standard';
         foreach ($bays as $bay) {
             if ($bay['kind']==='gap') continue;
             $kind=$bay['kind'];
@@ -77,7 +85,7 @@ function plannerRuns(array $project,array $p): array
                 if ($bay['cut']) $cuts++;
             }
             foreach ([$bay['offset'],$bay['offset']+$bay['cm']] as $offset) {
-                $post=$postMap[$offset]??['offset'=>$offset,'role'=>'intermediate','kind'=>'standard','section'=>$side['post']];
+                $post=$postMap[$offset]??['offset'=>$offset,'role'=>'intermediate','kind'=>$pier,'section'=>$side['post']];
                 if ($kind!=='span') {
                     $post['role']='gate';
                     $post['section']=max(80,$post['section']);
@@ -139,7 +147,19 @@ function plannerRuns(array $project,array $p): array
             $warnings[]='Styk odcinków '.($i+1).' i '.($next+1).': uwzględniono dwa odrębne słupki dla różnych systemów.';
         }
     }
-    foreach ($runs as &$run) $run['posts']=array_values($run['posts']);
+    foreach ($runs as &$run) {
+        if ($run['style']['style']==='comb') {
+            foreach ($run['bays'] as &$bay) {
+                if ($bay['kind']!=='span') continue;
+                $left=combTrim($run,$bay['offset'],1);
+                $right=combTrim($run,$bay['offset']+$bay['cm'],-1);
+                $bay['comb']=combFit($bay['cm']*10-$left-$right,$run['style']['comb'])+['left_mm'=>$left];
+                if (!$bay['comb']['count']) throw new DomainException('Pole jest za wąskie na profil grzebieniowy po uwzględnieniu słupków.');
+            }
+            unset($bay);
+        }
+        $run['posts']=array_values($run['posts']);
+    }
     unset($run);
     return ['runs'=>$runs,'span_cm'=>$remaining,'cuts'=>$cuts,'corners'=>$corners,'warnings'=>array_values(array_unique($warnings))];
 }
@@ -241,6 +261,8 @@ function swingSweepCollision(array $hole,array $run,array $project,float $hinge=
 
 function fenceMaterialBill(array $side, array $run,array $p): array
 {
+    $selection=isset($side['catalog_ref'])?catalogSelected($p,$side['catalog_ref']):null;
+    $fenceProduct=$selection&&($selection['spec']['kind']??'')==='fence'?$selection:null;
     $s=$p['design_rates']; $type=$side['type']; $model=$side['model']; $style=$p['types'][$type][2];
     $items=[]; $counts=[];
     $add=static function(string $label,int|float $qty,string $unit,int $price,string $group='materials') use (&$items): void {
@@ -255,11 +277,33 @@ function fenceMaterialBill(array $side, array $run,array $p): array
         $meter=$p['types'][$type][1]*$p['heights'][$side['height']]+100*($p['models'][$type][$model][1]+$p['colors'][$side['color']][2]);
         $factor=in_array($style,['horizontal','vertical','louver'],true)
             ? (100+intdiv(($side['profile']??40)-40,4)+intdiv(40-($side['spacing']??40),4))/100 : 1;
-        $add($mesh?'Panele (w tym docinane)':'Przęsła (w tym docinane)',$count,'szt.',(int)round($meter*$side['module']/100*$factor));
+        $catalogRate=$fenceProduct?catalogPrice($fenceProduct,$p):null;
+        $fixed=$fenceProduct&&($catalogRate!==null||$fenceProduct['status']==='published');
+        if ($fixed) {
+            $quantity=$fenceProduct['unit']==='m'?$run['span_cm']/100:$count;
+            catalogBillLine($items,$fenceProduct,$quantity,0,0,false,'materials',$p);
+        }
+        if ($style==='comb') {
+            $parts=[];
+            foreach ($spans as $bay) {
+                $counts['comb_profiles']=($counts['comb_profiles']??0)+$bay['comb']['count'];
+                foreach (combParts($bay['comb'],$side['height'],$run['style'],$p) as [$label,$qty,$unit,$rate]) {
+                    $key=$label.'|'.$unit;
+                    if (!isset($parts[$key])) $parts[$key]=[$label,0,$unit,$rate];
+                    $parts[$key][1]+=$qty;
+                }
+            }
+            foreach ($parts as $part) {
+                if ($fixed) $items[]=['label'=>$part[0].' · w cenie pozycji','quantity'=>$part[1],'unit'=>$part[2],'price'=>0,'amount'=>0,'group'=>'materials','included'=>true];
+                else $add(...$part);
+            }
+        } elseif (!$fixed) {
+            $add($mesh?'Panele (w tym docinane)':'Przęsła (w tym docinane)',$count,'szt.',(int)round($meter*$side['module']/100*$factor));
+        }
         $counts['spans']=$count;
         $counts['cuts']=count(array_filter($spans,static fn($b)=>$b['cut']??false));
         $counts['clamps']=$mesh?$count*6:0;
-        $counts['connectors']=$mesh?0:$count*4;
+        $counts['connectors']=$mesh||$style==='comb'?0:$count*4;
         $counts['foundations']=$side['foundation']==='none'?0:$count;
         $add($mesh?'Obejmy panelowe':'Zestawy mocowań',$mesh?$counts['clamps']:$counts['connectors'],'szt.',$mesh?$s['clamp']:$s['fastener']);
         if ($counts['foundations']) $add('Podmurówki',$count,'szt.',(int)round($p['foundations'][$side['foundation']][1]*$side['module']*$side['base_height']/20),'foundation');
@@ -288,10 +332,18 @@ function fenceMaterialBill(array $side, array $run,array $p): array
         if ($kind==='span'||$kind==='gap') continue;
         $counts[$kind]=($counts[$kind]??0)+1;
         $width=(int)$bay['cm'];
+        $openingProduct=isset($bay['catalog_ref'])?catalogSelected($p,$bay['catalog_ref']):$selection;
+        $params=$openingProduct?catalogFenceParameters($openingProduct):[];
+        if (($openingProduct['spec']['kind']??'')!==$kind||(int)($params[$kind==='wicket'?'wicket_width':$kind]??0)!==$width) $openingProduct=null;
         if (isset($p['gates'][$kind])) {
             [, $prices, $labor]=$p['gates'][$kind];
-            $add(PLANNER_APERTURES[$kind].' · '.meters($width),1,'szt.',$prices[$width]*100,'access');
-            if ($side['labor']) $add('Montaż bramy',1,'szt.',$labor*100,'labor');
+            if ($openingProduct) {
+                catalogBillLine($items,$openingProduct,1,$prices[$width]*100,0,false,'access',$p);
+                if ($side['labor']) catalogBillLine($items,$openingProduct,1,$labor*100,0,true,'labor',$p);
+            } else {
+                $add(PLANNER_APERTURES[$kind].' · '.meters($width),1,'szt.',$prices[$width]*100,'access');
+                if ($side['labor']) $add('Montaż bramy',1,'szt.',$labor*100,'labor');
+            }
             if (($bay['motor']??'none')!=='none') {
                 $motor=$p['motors'][$bay['motor']];
                 $counts['motor']=($counts['motor']??0)+1;
@@ -299,8 +351,13 @@ function fenceMaterialBill(array $side, array $run,array $p): array
                 if ($side['labor']) $add('Montaż napędu',1,'kpl.',$motor[2][$kind]*100,'labor');
             }
         } elseif ($kind==='wicket') {
-            $add('Furtka · '.meters($width),1,'szt.',$p['wicket']['rate']*$width,'access');
-            if ($side['labor']) $add('Montaż furtki',1,'szt.',$p['wicket']['mounting']*100,'labor');
+            if ($openingProduct) {
+                catalogBillLine($items,$openingProduct,1,$p['wicket']['rate']*$width,0,false,'access',$p);
+                if ($side['labor']) catalogBillLine($items,$openingProduct,1,$p['wicket']['mounting']*100,0,true,'labor',$p);
+            } else {
+                $add('Furtka · '.meters($width),1,'szt.',$p['wicket']['rate']*$width,'access');
+                if ($side['labor']) $add('Montaż furtki',1,'szt.',$p['wicket']['mounting']*100,'labor');
+            }
         } else {
             $add('Szlaban · '.meters($width),1,'kpl.',$p['planner']['barrier'][$width],'access');
             if ($side['labor']) $add('Montaż szlabanu',1,'kpl.',$p['planner']['barrier_install'],'labor');
@@ -313,8 +370,19 @@ function fenceMaterialBill(array $side, array $run,array $p): array
         $add(PLANNER_EQUIPMENT[$kind],1,'kpl.',$p['planner']['equipment'][$kind],'equipment');
         if ($side['labor']) $add('Montaż · '.PLANNER_EQUIPMENT[$kind],1,'kpl.',$p['planner']['equipment_install'][$kind],'labor');
     }
+    foreach ($side['extras']??[] as $extra) {
+        $product=catalogSelected($p,$extra);
+        if (!$product) continue;
+        $group=($product['spec']['kind']??'')==='service'?'labor':'equipment';
+        catalogBillLine($items,$product,$extra['qty'],0,0,false,$group,$p);
+    }
     if ($side['labor']&&!isset($run['joniec'])) {
-        $add('Montaż ogrodzenia',$run['span_cm']/100,'m',$p['mounting'][$type]*100,'labor');
+        if ($fenceProduct&&(catalogPrice($fenceProduct,$p,'labor')!==null||$fenceProduct['status']==='published')) {
+            catalogBillLine($items,$fenceProduct,$fenceProduct['unit']==='m'?$run['span_cm']/100:$counts['spans'],
+                $p['mounting'][$type]*100,0,true,'labor',$p);
+        } else {
+            $add('Montaż ogrodzenia',$run['span_cm']/100,'m',$p['mounting'][$type]*100,'labor');
+        }
         $add('Przygotowanie terenu',$run['span_cm']/100,'m',$s['prep'][$side['ground']],'prep');
     }
     return [$items,$counts];
@@ -350,12 +418,13 @@ function plannerEstimate(array $project,array $p): array
     $net=array_sum($groups);
     $rate=$p['design_rates']['vat'];
     $vat=intdiv($net*$rate+50,100);
+    $pending=count(array_filter($items,static fn($item)=>!empty($item['unpriced'])));
     return [
         'project'=>$project,'layout'=>$layout,'sides'=>$sides,'by_type'=>$byType,'items'=>$items,'groups'=>$groups,'stats'=>$stats,
         'perimeter_cm'=>array_sum(array_column($layout['runs'],'cm')),
         'fence_cm'=>array_sum(array_column(array_filter($layout['runs'],static fn($r)=>$r['enabled']),'cm')),
         'area_m2'=>$project['closed']?abs(signedPlanArea($project['points']))/20000:null,
-        'net'=>$net,'vat'=>$vat,'vat_rate'=>$rate,'total'=>$net+$vat,
+        'net'=>$net,'vat'=>$vat,'vat_rate'=>$rate,'total'=>$net+$vat,'pending'=>$pending,
     ];
 }
 

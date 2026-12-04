@@ -1,10 +1,12 @@
 <?php
+$comb=require __DIR__.'/comb.php';
 return [
     'types' => [
         'panelowe-2d' => ['Panelowe 2D', 110, 'mesh2d'],
         'panelowe-3d' => ['Panelowe 3D', 85, 'mesh3d'],
         'palisadowe-poziome' => ['Palisada pozioma', 310, 'horizontal'],
         'palisadowe-pionowe' => ['Palisada pionowa', 290, 'vertical'],
+        'grzebieniowe' => ['Grzebieniowe', 330, 'comb'],
         'zaluzjowe' => ['Żaluzjowe', 365, 'louver'],
         'betonowe' => ['Betonowe', 230, 'concrete'],
         'joniec' => ['Modułowe JONIEC', 345, 'joniec'],
@@ -15,6 +17,7 @@ return [
         'panelowe-3d' => ['standard' => ['Forma 3D', 0, 14], 'premium' => ['Forma 3D Gęsta', 19, 20]],
         'palisadowe-poziome' => ['standard' => ['Linia 80', 0, 7], 'premium' => ['Linia Szeroka', 44, 5]],
         'palisadowe-pionowe' => ['standard' => ['Rytm 40', 0, 13], 'premium' => ['Rytm Gęsty', 38, 19]],
+        'grzebieniowe' => array_map(static fn(array $model)=>[$model[0],0,1],$comb['models']),
         'zaluzjowe' => ['standard' => ['Osłona', 0, 8], 'premium' => ['Osłona Gęsta', 42, 12]],
         'betonowe' => ['standard' => ['Kamień Warstwowy', 0, 5], 'premium' => ['Beton Gładki', 31, 4]],
         'joniec' => ['standard' => ['Wypełnienie standardowe', 0, 6], 'premium' => ['Wypełnienie premium', 38, 4]],
@@ -34,7 +37,7 @@ return [
         'prefab' => ['Prefabrykowana · 20 cm', 46, 20],
         'stone' => ['Fakturowana · 30 cm', 78, 30],
     ],
-    'mounting' => ['panelowe-2d' => 85, 'panelowe-3d' => 85, 'palisadowe-poziome' => 120, 'palisadowe-pionowe' => 120, 'zaluzjowe' => 125, 'betonowe' => 145, 'joniec' => 160, 'frontowe' => 120],
+    'mounting' => ['panelowe-2d' => 85, 'panelowe-3d' => 85, 'palisadowe-poziome' => 120, 'palisadowe-pionowe' => 120, 'grzebieniowe' => 140, 'zaluzjowe' => 125, 'betonowe' => 145, 'joniec' => 160, 'frontowe' => 120],
     'ground' => [
         'level' => ['Równy, dostępny teren', 100],
         'slope' => ['Spadek lub miejscowe utrudnienia', 120],
@@ -64,6 +67,7 @@ return [
         'barrier_install'=>56000,
         'variants'=>['economy'=>'Ekonomiczny','standard'=>'Standardowy','premium'=>'Premium','installed'=>'Z montażem','materials'=>'Bez montażu'],
     ],
+    'comb' => $comb,
     'joniec' => require __DIR__.'/joniec.php',
     'demo' => true,
 ];

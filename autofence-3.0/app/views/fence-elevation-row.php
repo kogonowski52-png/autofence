@@ -50,9 +50,9 @@ $postNames = ['start'=>'początkowy', 'end'=>'końcowy', 'intermediate'=>'pośre
                 ?>
                 <rect x="<?= $start + $gap ?>" y="<?= $ground - $base ?>" width="<?= $width - $gap * 2 ?>" height="<?= $base ?>" fill="url(#fence-foundation-hatch)" stroke="#858f96" stroke-width=".85" data-foundation="true"/>
             <?php endif;
-            fenceSvgInfill($run['style'], $family, $bay['cm'], $start + $gap, $top, $width - $gap * 2, $height, false);
+            fenceSvgInfill($run['style'], $family, $bay['cm'], $start + $gap, $top, $width - $gap * 2, $height, false, $bay['comb']??null);
             ?>
-            <rect x="<?= $start + $gap ?>" y="<?= $top ?>" width="<?= $width - $gap * 2 ?>" height="<?= $height ?>" fill="none" stroke="#62717b" stroke-width="1.1"/>
+            <?php if ($run['style']['style']!=='comb'): ?><rect x="<?= $start + $gap ?>" y="<?= $top ?>" width="<?= $width - $gap * 2 ?>" height="<?= $height ?>" fill="none" stroke="#62717b" stroke-width="1.1"/><?php endif; ?>
             <?php if ($cut): ?>
                 <path d="M<?= $start + 4 ?> <?= $top - 7 ?>H<?= $end - 4 ?>" stroke="#b6551d" stroke-width="2" stroke-dasharray="4 3"/>
                 <?php if ($width >= 17): ?>
@@ -71,7 +71,7 @@ $postNames = ['start'=>'początkowy', 'end'=>'końcowy', 'intermediate'=>'pośre
                 $x = $start + 6 + $i * $leafWidth;
                 fenceSvgInfill($run['style'], $family, (int)($bay['cm'] / $halves), $x + 2, $leafY + 2, $leafWidth - 4, $leafHeight - 4, true);
                 ?>
-                <rect x="<?= $x + 1 ?>" y="<?= $leafY ?>" width="<?= $leafWidth - 2 ?>" height="<?= $leafHeight ?>" rx="1.5" fill="none" stroke="#aa470f" stroke-width="3"/>
+                <?php if ($run['style']['style']!=='comb'): ?><rect x="<?= $x + 1 ?>" y="<?= $leafY ?>" width="<?= $leafWidth - 2 ?>" height="<?= $leafHeight ?>" rx="1.5" fill="none" stroke="#aa470f" stroke-width="3"/><?php endif; ?>
             <?php endfor; ?>
             <?php if ($kind === 'sliding'): ?>
                 <path d="M<?= $start + 5 ?> <?= $ground - 4 ?>H<?= $end - 5 ?>" stroke="#b45a2a" stroke-dasharray="5 3" fill="none"/>
@@ -96,9 +96,9 @@ $postNames = ['start'=>'początkowy', 'end'=>'końcowy', 'intermediate'=>'pośre
     $x = round($diagram['positions'][$post['offset']] + ($post['inset'] ?? 0) * $diagram['scale'], 2);
     $gate = $role === 'gate';
     $intermediate = $role === 'intermediate';
-    $width = max($gate ? 10 : ($intermediate ? 6 : 8), $post['section'] / 10 * $diagram['scale']);
+    $width = max($gate ? 10 : ($intermediate ? 6 : 8), ($post['kind']==='masonry-post'?380:$post['section']) / 10 * $diagram['scale']);
     $postTop = $top - ($gate ? 7 : 4);
-    $tone = $intermediate ? '#3d4b59' : '#233142';
+    $tone = $post['kind']==='masonry-post'?'#777670':($intermediate ? '#3d4b59' : '#233142');
     ?>
     <g data-post="<?= e($role) ?>" data-post-offset="<?= $post['offset'] ?>">
         <title><?= e('Słupek ' . $postNames[$role] . ' · ' . $post['section'] . ' mm' . (!empty($post['shared']) ? ' · wspólny dla obu odcinków' : '')) ?></title>

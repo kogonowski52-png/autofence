@@ -20,6 +20,13 @@ function allowedKey(mixed $value, array $choices): bool
 
 function fenceConfiguration(array $input, array $pricing): ?array
 {
+    $selection=null;
+    if (!empty($input['produkt'])) {
+        $product=catalogResolve($pricing,$input['produkt'],$input['wariant']??'');
+        if (!$product||($product['spec']['tool']??'')!=='studio') return null;
+        $input=catalogStudioBinding($input,$product);
+        if (($product['spec']['kind']??'')!=='kit') $selection=catalogReference($product);
+    }
     $type = $input['type'] ?? 'panelowe-3d';
     if (!allowedKey($type, $pricing['types'])) {
         return null;
@@ -37,6 +44,7 @@ function fenceConfiguration(array $input, array $pricing): ?array
         'labor' => ['0', [0 => false, 1 => true]],
     ];
     $configuration = ['type' => $type];
+    if ($selection) $configuration['catalog_ref']=$selection;
     foreach ($fields as $name => [$default, $choices]) {
         $value = $input[$name] ?? $default;
         if (!allowedKey($value, $choices)) {
@@ -53,7 +61,7 @@ function fenceConfiguration(array $input, array $pricing): ?array
     foreach (['height', 'sliding', 'swing', 'wicket', 'labor'] as $name) {
         $configuration[$name] = (int)$configuration[$name];
     }
-    return ($input['advanced'] ?? null) === '1'||$type==='joniec' ? normalizeDesign($input, $configuration, $pricing) : $configuration;
+    return ($input['advanced'] ?? null) === '1'||in_array($type,['joniec','grzebieniowe'],true) ? normalizeDesign($input, $configuration, $pricing) : $configuration;
 }
 
 function fenceFields(array $configuration): array
@@ -61,9 +69,18 @@ function fenceFields(array $configuration): array
     $fields = $configuration;
     $fields['length'] = number_format($configuration['length_cm'] / 100, 2, '.', '');
     unset($fields['length_cm']);
+    if (isset($fields['catalog_ref'])) {
+        $fields['produkt']=$fields['catalog_ref']['sku'];
+        $fields['wariant']=$fields['catalog_ref']['variant'];
+        unset($fields['catalog_ref']);
+    }
     if (isset($fields['joniec'])) {
         foreach ($fields['joniec'] as $name=>$value) $fields['j_'.$name]=$value;
         unset($fields['joniec']);
+    }
+    if (isset($fields['comb'])) {
+        foreach ($fields['comb'] as $name=>$value) $fields['c_'.$name]=$value;
+        unset($fields['comb']);
     }
     if (isset($fields['design'])) {
         $design = $fields['design'];

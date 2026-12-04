@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/joniec.php';
+require_once __DIR__.'/comb.php';
 
 /** All plan dimensions are integer centimeters. */
 function edgeLength(array $a, array $b): int
@@ -134,6 +135,7 @@ function withSlidingClearance(array $openings, int $length, int $tailPercent, ar
 function fenceSceneStyle(array $configuration,array $pricing): array
 {
     return [
+        'comb'=>$configuration['comb']??combDefaults($pricing,$configuration['model']),
         'height'=>$configuration['height'],
         'foundation'=>$configuration['foundation']==='none' ? 0 : ($configuration['base_height']??$configuration['design']['base_height']??$pricing['foundations'][$configuration['foundation']][2]),
         'style'=>$pricing['types'][$configuration['type']][2],
