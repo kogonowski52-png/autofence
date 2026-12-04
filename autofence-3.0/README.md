@@ -2,6 +2,8 @@
 
 Planer całej działki jest dostępny pod adresem `/planer-ogrodzenia`. Rzut 2D, podgląd 3D i kosztorys korzystają z jednego modelu odcinków, otworów i słupków. Pakiet zawiera również konfigurator ogrodzeń, kalkulatory PHP, galerię Bramtex, formularz bazodanowy i instalator przeglądarkowy. Licencje lokalnych bibliotek są w `docs/`.
 
+Poprawka JONIEC dodaje front modułowy w konfiguratorze i przykładową działkę pod adresem `/planer-ogrodzenia?preset=joniec-front`. Wymiary katalogowe, obliczanie betonu i format zapisów opisuje [dokumentacja JONIEC](docs/joniec.md).
+
 ## Wdrożenie na home.pl
 
 Docelowy plan to [Hosting WWW Start](https://home.pl/hosting/). Potrzebujesz PHP 8.2–8.4, PDO MySQL, sesji, zapisywalnego katalogu `config/` oraz działającego przepisywania adresów w `.htaccess`. Przypisz domenę z HTTPS do katalogu projektu. Wgraj przez menedżer plików lub FTP cały katalog `autofence-3.0` wraz z plikami ukrytymi. [Przypisywanie domeny](https://pomoc.home.pl/baza-wiedzy/jak-przypisac-domene-do-hostingu-w-panelu-klienta) · [Preferencje PHP](https://pomoc.home.pl/baza-wiedzy/jak-zmienic-wersje-php-preferencje-hostingu)
@@ -26,6 +28,7 @@ Projekty planera można przenosić przez plik JSON w formacie `version: 1`. Zapi
 ```sh
 php -S 127.0.0.1:3000 -t public router.php
 php tests/estimates.php
+php tests/joniec.php
 php tests/planner.php
 ```
 

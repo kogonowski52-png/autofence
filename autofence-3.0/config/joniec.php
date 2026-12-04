@@ -1,0 +1,91 @@
+<?php
+declare(strict_types=1);
+
+// Dimensions are in millimetres. Rates in cents are AutoFence demonstration rates.
+return [
+    'systems' => [
+        'horizon'=>['name'=>'ROMA Horizon','texture'=>'smooth','posts'=>['BH28','BH36','BH20'],'base'=>['BH20','BH28','BH36'],
+            'colors'=>['grafit','onyx','bialy','popiel','bezowy','piryt','magnetyt','nero','marengo','amber','sandy'],
+            'source'=>'https://joniec.pl/produkty/ogrodzenia-modulowe/ogrodzenia-modulowe-roma-horizon'],
+        'horizon-eco'=>['name'=>'ROMA Horizon ECO','texture'=>'smooth','posts'=>['RHE28','RHE20'],'base'=>['RHE20','RHE28'],
+            'colors'=>['grafit','bialy','popiel','kalcyt','iryd'],
+            'source'=>'https://joniec.pl/produkty/ogrodzenia-modulowe/roma-horizon-eco'],
+        'mega'=>['name'=>'ROMA Mega','texture'=>'smooth','posts'=>['RM28','RM19'],'base'=>['RM19','RM28'],
+            'colors'=>['lidyt','turmalin','snow','aragon','gabro','galena'],
+            'source'=>'https://joniec.pl/produkty/ogrodzenia-modulowe/ogrodzenie-modulowe-roma-mega'],
+        'classic'=>['name'=>'ROMA Classic · archiwalny','texture'=>'grain','posts'=>['BRDM','BRSM'],'base'=>['BRSM','BRDM'],
+            'colors'=>['reference'],'source'=>'https://joniec.pl/do-pobrania/instrukcje-budowy-ogrodzenia-roma-2025/1802'],
+        'nova'=>['name'=>'ROMA Nova','texture'=>'scratch','posts'=>['RN19'],'base'=>['RN19'],'colors'=>['uran','szerlit'],
+            'source'=>'https://joniec.pl/produkty/ogrodzenia-modulowe/ogrodzenie-modulowe-roma-nova'],
+        'perfect'=>['name'=>'ROMA Perfect','texture'=>'scratch','posts'=>['RP20'],'base'=>['RP20'],'colors'=>['morion','dioryt','milos','alba'],
+            'source'=>'https://joniec.pl/produkty/ogrodzenia-modulowe/ogrodzenia-modulowe-roma-perfect'],
+        'lite'=>['name'=>'ROMA Lite','texture'=>'smooth','posts'=>['RL19'],'base'=>['RL19'],'colors'=>['grafit','bialy','popiel'],
+            'source'=>'https://joniec.pl/produkty/ogrodzenia-modulowe/roma-lite'],
+        'gorc-deluxe'=>['name'=>'GORC de Luxe','texture'=>'split','posts'=>['GU+GA','GUD+GAD'],'base'=>['GM','GMD'],
+            'colors'=>['silver','onyx','czarny','alaska','bronzyt','getyt','piaskowy','piryt','vera'],
+            'source'=>'https://joniec.pl/produkty/ogrodzenia-lupane/ogrodzenia-lupane-gorc-r-de-luxe-gl22'],
+        'gorc-peak'=>['name'=>'GORC Peak','texture'=>'split','posts'=>['GPSD','GPSM'],'base'=>['GPMM'],
+            'colors'=>['dark','onyx','piryt','wanad','shade'],
+            'source'=>'https://joniec.pl/produkty/ogrodzenia-lupane/ogrodzenia-lupane-gorc-r-peak'],
+    ],
+    // A block row has length, depth, height, cap SKU and demonstration rate.
+    'blocks' => [
+        'BH20'=>[504,200,200,'CH20',2200], 'BH28'=>[504,280,200,'CH28',2850], 'BH36'=>[360,360,200,'CH36',3100],
+        'RHE20'=>[504,198,200,'CRHE20',2400], 'RHE28'=>[504,280,200,'CRHE28',2950],
+        'RM19'=>[756,195,288,'CRM19',5200], 'RM28'=>[756,280,288,'CRM28',6400],
+        'BRSM'=>[504,200,200,'CRSM',2450], 'BRDM'=>[360,360,200,'CRDM',3200],
+        'RN19'=>[756,195,144,'CRN19',4100], 'RP20'=>[504,200,200,'CRP20',3450], 'RL19'=>[756,195,144,'CRL19',3650],
+        'GU+GA'=>[380,220,160,'CPGS',3600], 'GUD+GAD'=>[380,380,160,'CPGSD',4700],
+        'GM'=>[380,220,160,'CPGM',2350], 'GMD'=>[380,380,160,'CPGMD',3250],
+        'GPSD'=>[756,280,180,'CPGPSD',5600], 'GPSM'=>[756,195,180,'CPGPSM',4950], 'GPMM'=>[756,195,180,'CPGPMM',4400],
+    ],
+    'limited_colors'=>['BH36'=>['grafit','bialy','popiel','bezowy']],
+    // A cap row has length, depth, height and demonstration rate.
+    'caps' => [
+        'CH20'=>[504,200,50,1750], 'CH28'=>[504,280,50,2250], 'CH36'=>[360,360,50,2450],
+        'CRHE20'=>[504,198,50,1850], 'CRHE28'=>[504,280,50,2350],
+        'CRM19'=>[756,195,72,3200], 'CRM28'=>[756,280,72,3650],
+        'CRSM'=>[504,200,50,1950], 'CRDM'=>[360,360,50,2600],
+        'CRN19'=>[756,195,72,3100], 'CRP20'=>[504,200,50,2200], 'CRL19'=>[756,195,72,3050],
+        'CPGS'=>[430,270,60,2580], 'CPGM'=>[500,270,60,2450],
+        'CPGSD'=>[430,430,60,3150], 'CPGMD'=>[500,430,60,2920],
+        'CPGPSD'=>[403,330,60,3150], 'CPGPSM'=>[403,245,60,2750], 'CPGPMM'=>[500,245,60,2600],
+    ],
+    'cap_colors'=>[
+        'CH36'=>['grafit','bialy','popiel','bezowy'],
+        'CRHE20'=>['grafit','bialy','popiel'], 'CRHE28'=>['grafit','bialy','popiel'],
+    ],
+    // Litres per unit, derived from the interior contours of manufacturer CAD files.
+    'chambers' => ['BH20'=>8.237,'BH28'=>13.774,'BH36'=>14.420],
+    'colors'=>[
+        'grafit'=>['grafit','#57595a'], 'onyx'=>['onyx','#393735'], 'bialy'=>['biały','#dedbd1'],
+        'popiel'=>['popiel','#999d9e'], 'bezowy'=>['beżowy','#bfae93'], 'piryt'=>['piryt','#8b7b65'],
+        'magnetyt'=>['magnetyt','#626568'], 'nero'=>['nero','#454448'], 'marengo'=>['marengo','#747372'],
+        'amber'=>['amber','#ad906a'], 'sandy'=>['sandy','#c7b598'], 'kalcyt'=>['kalcyt','#bcc0be'],
+        'iryd'=>['iryd','#6f7276'], 'lidyt'=>['lidyt','#6d6963'], 'turmalin'=>['turmalin','#525553'],
+        'snow'=>['snow','#daddd8'], 'aragon'=>['aragon','#b4a387'], 'gabro'=>['gabro','#464b50'],
+        'galena'=>['galena','#86888c'], 'uran'=>['uran','#4a4b4c'], 'szerlit'=>['szerlit','#c7bfae'],
+        'morion'=>['morion','#4a4b49'], 'dioryt'=>['dioryt','#777878'], 'milos'=>['milos','#b5a389'],
+        'alba'=>['alba','#ded7c9'], 'silver'=>['Silver','#a0a5a7'], 'czarny'=>['Czarny','#3a3b3c'],
+        'alaska'=>['Alaska','#d5d2c8'], 'bronzyt'=>['Bronzyt','#987e65'], 'getyt'=>['Getyt','#b39b74'],
+        'piaskowy'=>['Piaskowy','#bcaa8f'], 'vera'=>['Vera','#8c877f'], 'dark'=>['dark','#484944'],
+        'wanad'=>['wanad','#878681'], 'shade'=>['shade','#aca9a3'],
+        'reference'=>['Beton · kolor orientacyjny','#9a9a94'],
+    ],
+    // Retail infill families reuse the same panel and profile rates.
+    'infills'=>[
+        'horizontal'=>['Palisada pozioma','palisadowe-poziome'],
+        'vertical'=>['Palisada pionowa','palisadowe-pionowe'],
+        'louver'=>['Żaluzjowe','zaluzjowe'],
+        'wide'=>['Profile szerokie','palisadowe-poziome'],
+        'slim'=>['Profile wąskie','palisadowe-poziome'],
+        'mesh2d'=>['Panelowe 2D','panelowe-2d'],
+        'mesh3d'=>['Panelowe 3D','panelowe-3d'],
+        'wall'=>['Pełny mur z bloczków',null],
+        'none'=>['Bez wypełnienia',null],
+    ],
+    'rates'=>[
+        'steel_support'=>24300,'mount'=>1200,'chemical'=>3800,'glue'=>3900,'waterproof'=>3200,'treatment'=>5100,
+        'rebar_kg'=>585,'earthworks'=>7800,'footing_labor'=>17300,'masonry_labor'=>3250,
+    ],
+];

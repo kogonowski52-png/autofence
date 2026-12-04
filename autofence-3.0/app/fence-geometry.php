@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/joniec.php';
 
 /** All plan dimensions are integer centimeters. */
 function edgeLength(array $a, array $b): int
@@ -141,7 +142,6 @@ function fenceSceneStyle(array $configuration,array $pricing): array
         'post'=>$configuration['post']??$configuration['design']['post']??60,
         'profile'=>$configuration['profile']??$configuration['design']['profile']??40,
         'spacing'=>$configuration['spacing']??$configuration['design']['spacing']??40,
-        'block_width'=>$pricing['design_rates']['block_widths'][$configuration['model']],
         'ground'=>$configuration['ground']??$configuration['design']['ground']??'level',
     ];
 }

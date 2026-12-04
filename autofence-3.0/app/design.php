@@ -28,6 +28,11 @@ function normalizeDesign(array $input, array $c, array $p): ?array
     $defaults = ['module'=>250,'profile'=>40,'spacing'=>40,'post'=>60,'base_height'=>20,'wicket_width'=>100,
         'gate_position'=>'middle','wicket_position'=>'end','path_mode'=>'open','intercom'=>0,'ground'=>'level','basis'=>'spans',
         'slide_direction'=>$legacy?'left':'right','swing_direction'=>$legacy?'outside':'inside','wicket_direction'=>$legacy?'outside':'inside'];
+    if ($c['type']==='joniec') {
+        $defaults['basis']='total';
+        $defaults['profile']=80;
+        $defaults['spacing']=20;
+    }
     $d = [];
     foreach (designOptions($p) as $key => $choices) {
         $value = $input[$key] ?? $defaults[$key];
@@ -64,6 +69,14 @@ function normalizeDesign(array $input, array $c, array $p): ?array
     }
     $c['design'] = $d;
     try {
+        if ($c['type']==='joniec') {
+            $joniec = [];
+            foreach (joniecDefaults($p['joniec']) as $key=>$value) {
+                if (isset($input['j_'.$key])) $joniec[$key]=$input['j_'.$key];
+            }
+            if ($d['intercom']&&!isset($joniec['intercom'])) $joniec['intercom']=1;
+            $c['joniec']=normalizeJoniec($joniec,$p['joniec']);
+        }
         $project=studioProperty($c,$p);
         plannerRuns($project,$p);
     } catch (DomainException) { return null; }
@@ -116,9 +129,13 @@ function studioProperty(array $c,array $p): array
             }
         }
         $equipment=[];
-        if ($i===0&&$d['intercom']) $equipment[]=['kind'=>'intercom','offset'=>$openings[0]['offset']??0];
+        if ($i===0&&$d['intercom']&&$c['type']!=='joniec') $equipment[]=['kind'=>'intercom','offset'=>$openings[0]['offset']??0];
         $edges[]=array_replace(plannerSideDefaults(),array_intersect_key($c+$d,plannerSideDefaults()),
             ['labor'=>(bool)$c['labor'],'openings'=>$openings,'equipment'=>$equipment,'profile'=>$d['profile'],'spacing'=>$d['spacing']]);
+        if (isset($c['joniec'])) {
+            $edges[$i]['joniec']=$c['joniec'];
+            if ($i!==0 && !$openings) $edges[$i]['joniec']=array_replace($c['joniec'],['intercom'=>0,'letterbox'=>0,'lighting'=>0]);
+        }
         [$x,$y]=$points[$i]; [$dx,$dy]=$directions[$i];
         if (!$rectangle||$i<$n-1) $points[]=[$x+$dx*$length,$y+$dy*$length];
     }

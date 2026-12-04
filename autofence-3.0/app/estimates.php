@@ -53,7 +53,7 @@ function fenceConfiguration(array $input, array $pricing): ?array
     foreach (['height', 'sliding', 'swing', 'wicket', 'labor'] as $name) {
         $configuration[$name] = (int)$configuration[$name];
     }
-    return ($input['advanced'] ?? null) === '1' ? normalizeDesign($input, $configuration, $pricing) : $configuration;
+    return ($input['advanced'] ?? null) === '1'||$type==='joniec' ? normalizeDesign($input, $configuration, $pricing) : $configuration;
 }
 
 function fenceFields(array $configuration): array
@@ -61,6 +61,10 @@ function fenceFields(array $configuration): array
     $fields = $configuration;
     $fields['length'] = number_format($configuration['length_cm'] / 100, 2, '.', '');
     unset($fields['length_cm']);
+    if (isset($fields['joniec'])) {
+        foreach ($fields['joniec'] as $name=>$value) $fields['j_'.$name]=$value;
+        unset($fields['joniec']);
+    }
     if (isset($fields['design'])) {
         $design = $fields['design'];
         unset($fields['design'], $design['measurement_cm']);
@@ -130,6 +134,16 @@ function fenceSummary(array $configuration, array $pricing): array
         'Kolor' => 'RAL ' . $configuration['color'] . ' · ' . $pricing['colors'][$configuration['color']][0],
         'Podmurówka' => $pricing['foundations'][$configuration['foundation']][0],
     ];
+    if (isset($configuration['joniec'])) {
+        $j=$configuration['joniec'];
+        $layout=plannerRuns(studioProperty($configuration,$pricing),$pricing);
+        $summary['Ogrodzenie']=$pricing['joniec']['systems'][$j['system']]['name'].' · '.$pricing['joniec']['infills'][$j['infill']][0];
+        unset($summary['Długość przęseł']);
+        $summary['Długość całkowita']=mmLabel(array_sum(array_column($layout['runs'],'cm'))*10);
+        $summary['Światła pól między słupkami']=mmLabel(array_sum(array_map(static fn($run)=>$run['joniec']['clear_mm'],$layout['runs'])));
+        $summary['Bloczki słupkowe']=$j['post_sku'].' · '.$j['post_layers'].' warstw';
+        $summary['Podmurówka']=$j['infill']==='wall'?'Mur z bloczków '.$j['base_sku']:($j['base_layers']?$j['base_layers'].' warstw · '.$j['base_sku']:'Bez podmurówki');
+    }
     if ($configuration['sliding']) {
         $summary['Brama przesuwna'] = meters($configuration['sliding']);
     }

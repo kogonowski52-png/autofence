@@ -46,7 +46,10 @@ if ($path === '/api/konfigurator') {
     $configuration = fenceConfiguration($_GET, $pricing);
     if ($configuration === null) {
         http_response_code(422);
-        echo '{"error":"Sprawdź wymiary, sumę własnych odcinków i przypisanie automatyki do bramy. Otwory muszą zmieścić się na wybranym boku, a każde pole przęsła musi mieć co najmniej 0,50 m."}';
+        $message=($_GET['type']??'')==='joniec'
+            ? 'Sprawdź wymiary odcinka, położenie otworów i wybrane bloczki. W podanej długości muszą zmieścić się pełne światła otworów oraz słupki.'
+            : 'Sprawdź wymiary, sumę własnych odcinków i przypisanie automatyki do bramy. Otwory muszą zmieścić się na wybranym boku, a każde pole przęsła musi mieć co najmniej 0,50 m.';
+        echo json_encode(['error'=>$message],JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         return;
     }
     $payload = ['costs' => estimateFence($configuration, $pricing), 'fields' => fenceFields($configuration)];

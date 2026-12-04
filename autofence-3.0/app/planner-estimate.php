@@ -21,6 +21,28 @@ function plannerRuns(array $project,array $p): array
 
         $openingCount+=count($side['openings']); $equipmentCount+=count($side['equipment']);
         if ($openingCount>80 || $equipmentCount>160) throw new DomainException('Projekt przekracza limit 80 otworów i 160 elementów wyposażenia.');
+        if ($side['type']==='joniec') {
+            $n=count($project['edges']);
+            $prev=$project['edges'][$i-1]??($project['closed']?$project['edges'][$n-1]:null);
+            $next=$project['edges'][$i+1]??($project['closed']?$project['edges'][0]:null);
+            $priorPoint=$points[$i-1]??($project['closed']?$points[$n-1]:null);
+            $nextPoint=$points[$i+2]??($project['closed']?$points[($i+2)%$n]:null);
+            $leading=$priorPoint&&$prev['enabled']&&orientation($priorPoint,$from,$to)!==0;
+            $trailing=$nextPoint&&$next['enabled']&&orientation($from,$to,$nextPoint)!==0;
+            $setback=0;
+            if ($leading && $prev['type']==='joniec') {
+                $catalog=$p['joniec'];
+                $previousSettings=$prev['joniec']??joniecDefaults($catalog);
+                $setback=joniecCornerSetback($priorPoint,$from,$to,$previousSettings,$catalog);
+            }
+            try { $run=joniecLayout($side,$run,$project,$p,$leading,$trailing,$setback); }
+            catch (DomainException $e) { throw new DomainException('Odcinek '.($i+1).' · '.$e->getMessage()); }
+            $warnings=array_merge($warnings,$run['joniec']['warnings']);
+            $remaining+=$run['span_cm'];
+            $cuts+=count(array_filter($run['bays'],static fn($b)=>!empty($b['metal'])&&!empty($b['cut'])));
+            $runs[]=$run;
+            continue;
+        }
         $openings=[];
         foreach ($side['openings'] as $j=>$opening) {
             $openings[]=$opening+['cm'=>$opening['width'],'id'=>$i.'-'.$j];
@@ -81,6 +103,21 @@ function plannerRuns(array $project,array $p): array
     for ($i=0;$i<($project['closed']?$n:$n-1);$i++) {
         $next=($i+1)%$n;
         $tail=$runs[$i]['cm'];
+        if (!$runs[$i]['enabled']||!$runs[$next]['enabled']) continue;
+        if (isset($runs[$i]['joniec'])||isset($runs[$next]['joniec'])) {
+            $bends=orientation($runs[$i]['from'],$runs[$i]['to'],$runs[$next]['to'])!==0;
+            $corners+=(int)$bends;
+            if (!isset($runs[$i]['joniec'])&&isset($runs[$i]['posts'][$tail])) {
+                $depth=$runs[$next]['posts'][0]['d_mm'];
+                $runs[$i]['posts'][$tail]['inset']=-min(intdiv($tail,3),(int)ceil($depth/20)+12);
+            }
+            if (!isset($runs[$next]['joniec'])&&isset($runs[$next]['posts'][0])) {
+                $depth=$runs[$i]['posts'][array_key_last($runs[$i]['posts'])]['d_mm'];
+                $runs[$next]['posts'][0]['inset']=min(intdiv($runs[$next]['cm'],3),(int)ceil($depth/20)+12);
+            }
+            $warnings[]='Styk odcinków '.($i+1).' i '.($next+1).' · konstrukcja murowana ma osobne podparcie.';
+            continue;
+        }
         if (!isset($runs[$i]['posts'][$tail],$runs[$next]['posts'][0])) continue;
         $a=$project['edges'][$i]; $b=$project['edges'][$next];
         $end=$runs[$i]['posts'][$tail]; $start=$runs[$next]['posts'][0];
@@ -138,7 +175,7 @@ function footprintContains(array $polygon, array $point): bool
     return true;
 }
 
-function slidingTrackCollision(array $hole,array $run,array $objects): bool
+function slidingTrackCollision(array $hole,array $run,array $objects,array $guides=[8,16,24]): bool
 {
     [$x,$y]=$run['from'];
     [$endX,$endY]=$run['to'];
@@ -149,7 +186,7 @@ function slidingTrackCollision(array $hole,array $run,array $objects): bool
     $end=$start+$toward*$hole['clearance'];
     foreach (obstructionFootprints($objects) as $polygon) {
         // Check the guide strip slightly inside the boundary and both sides of the leaf.
-        foreach ([8,16,24] as $guide) {
+        foreach ($guides as $guide) {
             $shift=$run['inward']*$guide;
             $first=[(int)round($x+$dx*$start-$dy*$shift),(int)round($y+$dy*$start+$dx*$shift)];
             $last=[(int)round($x+$dx*$end-$dy*$shift),(int)round($y+$dy*$end+$dx*$shift)];
@@ -162,7 +199,7 @@ function slidingTrackCollision(array $hole,array $run,array $objects): bool
     return false;
 }
 
-function swingSweepCollision(array $hole,array $run,array $project): bool
+function swingSweepCollision(array $hole,array $run,array $project,float $hinge=0): bool
 {
     [$x,$y]=$run['from']; [$endX,$endY]=$run['to'];
     $dx=($endX-$x)/$run['cm']; $dy=($endY-$y)/$run['cm'];
@@ -180,7 +217,7 @@ function swingSweepCollision(array $hole,array $run,array $project): bool
     for ($leaf=0;$leaf<$leafCount;$leaf++) {
         $radius=$hole['cm']/$leafCount;
         $length=$hole['offset']+($leaf?$hole['cm']:0);
-        $pivot=[$x+$dx*$length,$y+$dy*$length];
+        $pivot=[$x+$dx*$length-$dy*$hinge*$relation,$y+$dy*$length+$dx*$hinge*$relation];
         $sign=$leaf?-1:1;
         // Include the tip sweep between angular samples as well as the leaves themselves.
         $previous=null;
@@ -209,51 +246,48 @@ function fenceMaterialBill(array $side, array $run,array $p): array
     $add=static function(string $label,int|float $qty,string $unit,int $price,string $group='materials') use (&$items): void {
         plannerItem($items,$label,$qty,$unit,$price,$group);
     };
-    $spans=array_values(array_filter($run['bays'],static fn($b)=>$b['kind']==='span'));
-    $mesh=str_starts_with($style,'mesh');
-    $count=count($spans);
-    if ($style==='block') {
-        $width=$s['block_widths'][$model];
-        $blocks=array_sum(array_map(static fn($b)=>(int)ceil($b['cm']/$width),$spans))*(int)ceil($side['height']/$s['block_height']);
-        $counts['blocks']=$blocks;
-        $add('Bloczki modułowe',$blocks,'szt.',$s['block']+($model==='premium'?$s['block_premium']:0)+20*$p['colors'][$side['color']][2]);
+    if (isset($run['joniec'])) {
+        [$items,$counts]=joniecMaterialBill($side,$run,$p);
     } else {
+        $spans=array_values(array_filter($run['bays'],static fn($b)=>$b['kind']==='span'));
+        $mesh=str_starts_with($style,'mesh');
+        $count=count($spans);
         $meter=$p['types'][$type][1]*$p['heights'][$side['height']]+100*($p['models'][$type][$model][1]+$p['colors'][$side['color']][2]);
         $factor=in_array($style,['horizontal','vertical','louver'],true)
             ? (100+intdiv(($side['profile']??40)-40,4)+intdiv(40-($side['spacing']??40),4))/100 : 1;
         $add($mesh?'Panele (w tym docinane)':'Przęsła (w tym docinane)',$count,'szt.',(int)round($meter*$side['module']/100*$factor));
+        $counts['spans']=$count;
+        $counts['cuts']=count(array_filter($spans,static fn($b)=>$b['cut']??false));
+        $counts['clamps']=$mesh?$count*6:0;
+        $counts['connectors']=$mesh?0:$count*4;
+        $counts['foundations']=$side['foundation']==='none'?0:$count;
+        $add($mesh?'Obejmy panelowe':'Zestawy mocowań',$mesh?$counts['clamps']:$counts['connectors'],'szt.',$mesh?$s['clamp']:$s['fastener']);
+        if ($counts['foundations']) $add('Podmurówki',$count,'szt.',(int)round($p['foundations'][$side['foundation']][1]*$side['module']*$side['base_height']/20),'foundation');
+        $postLabels=['start'=>'Słupki początkowe','end'=>'Słupki końcowe','intermediate'=>'Słupki pośrednie','corner'=>'Wspólne słupki narożne','gate'=>'Słupki przy otworach'];
+        $groups=[];
+        foreach ($run['posts'] as $post) {
+            $role=$post['role'];
+            $counts[$role]=($counts[$role]??0)+1;
+            $key=$role.':'.$post['section'].':'.$post['kind'];
+            $groups[$key]['post']=$post;
+            $groups[$key]['qty']=($groups[$key]['qty']??0)+1;
+        }
+        $postConcrete=0.0;
+        foreach ($groups as ['post'=>$post,'qty'=>$qty]) {
+            $special=$post['kind']!=='standard';
+            $add($special?PLANNER_EQUIPMENT[$post['kind']].' · '.$postLabels[$post['role']]:$postLabels[$post['role']].' · '.$post['section'].' mm',
+                $qty,'szt.',$special?$p['planner']['equipment'][$post['kind']]:$s['posts'][$post['section']]);
+            if ($special&&$side['labor']) $add('Osadzenie słupków specjalnych',$qty,'szt.',$p['planner']['equipment_install'][$post['kind']],'labor');
+            $postConcrete+=$qty*$s['concrete_per_post']*($post['kind']==='masonry-post'?2.4:$post['section']/60);
+        }
+        $counts['concrete']=ceil($postConcrete*100)/100;
+        $add('Beton do osadzenia słupków',$counts['concrete'],'m³',$s['concrete']);
     }
-    $counts['spans']=$count;
-    $counts['cuts']=count(array_filter($spans,static fn($b)=>$b['cut']??false));
-    $counts['clamps']=$mesh?$count*6:0;
-    $counts['connectors']=$mesh?0:$count*4;
-    $counts['foundations']=$side['foundation']==='none'?0:$count;
-    $add($mesh?'Obejmy panelowe':'Zestawy mocowań',$mesh?$counts['clamps']:$counts['connectors'],'szt.',$mesh?$s['clamp']:$s['fastener']);
-    if ($counts['foundations']) $add('Podmurówki',$count,'szt.',(int)round($p['foundations'][$side['foundation']][1]*$side['module']*$side['base_height']/20),'foundation');
-    $postLabels=['start'=>'Słupki początkowe','end'=>'Słupki końcowe','intermediate'=>'Słupki pośrednie','corner'=>'Wspólne słupki narożne','gate'=>'Słupki przy otworach'];
-    $groups=[];
-    foreach ($run['posts'] as $post) {
-        $role=$post['role'];
-        $counts[$role]=($counts[$role]??0)+1;
-        $key=$role.':'.$post['section'].':'.$post['kind'];
-        $groups[$key]['post']=$post;
-        $groups[$key]['qty']=($groups[$key]['qty']??0)+1;
-    }
-    $postConcrete=0.0;
-    foreach ($groups as ['post'=>$post,'qty'=>$qty]) {
-        $special=$post['kind']!=='standard';
-        $add($special?PLANNER_EQUIPMENT[$post['kind']].' · '.$postLabels[$post['role']]:$postLabels[$post['role']].' · '.$post['section'].' mm',
-            $qty,'szt.',$special?$p['planner']['equipment'][$post['kind']]:$s['posts'][$post['section']]);
-        if ($special&&$side['labor']) $add('Osadzenie słupków specjalnych',$qty,'szt.',$p['planner']['equipment_install'][$post['kind']],'labor');
-        $postConcrete+=$qty*$s['concrete_per_post']*($post['kind']==='masonry-post'?2.4:$post['section']/60);
-    }
-    $counts['concrete']=ceil($postConcrete*100)/100;
-    $add('Beton do osadzenia słupków',$counts['concrete'],'m³',$s['concrete']);
     foreach ($run['bays'] as $bay) {
         $kind=$bay['kind'];
         if ($kind==='span'||$kind==='gap') continue;
         $counts[$kind]=($counts[$kind]??0)+1;
-        $width=$bay['cm'];
+        $width=(int)$bay['cm'];
         if (isset($p['gates'][$kind])) {
             [, $prices, $labor]=$p['gates'][$kind];
             $add(PLANNER_APERTURES[$kind].' · '.meters($width),1,'szt.',$prices[$width]*100,'access');
@@ -279,7 +313,7 @@ function fenceMaterialBill(array $side, array $run,array $p): array
         $add(PLANNER_EQUIPMENT[$kind],1,'kpl.',$p['planner']['equipment'][$kind],'equipment');
         if ($side['labor']) $add('Montaż · '.PLANNER_EQUIPMENT[$kind],1,'kpl.',$p['planner']['equipment_install'][$kind],'labor');
     }
-    if ($side['labor']) {
+    if ($side['labor']&&!isset($run['joniec'])) {
         $add('Montaż ogrodzenia',$run['span_cm']/100,'m',$p['mounting'][$type]*100,'labor');
         $add('Przygotowanie terenu',$run['span_cm']/100,'m',$s['prep'][$side['ground']],'prep');
     }
@@ -298,6 +332,12 @@ function plannerEstimate(array $project,array $p): array
         foreach ($lines as $item) $items[]=$item+['edge'=>$i+1];
         $label=$p['types'][$side['type']][0];
         $sides[]=['number'=>$i+1,'label'=>$label,'cm'=>$run['cm'],'span_cm'=>$run['span_cm'],'net'=>$net,'enabled'=>$run['enabled']];
+        if (isset($run['joniec'])) {
+            $j=$run['joniec'];
+            $sides[$i]['construction']=$j['name'].' · '.$j['settings']['post_sku'].' / '.$j['base']['sku']
+                .' · '.$p['joniec']['infills'][$j['settings']['infill']][0];
+            $sides[$i]['light_m']=mmLabel($j['clear_mm']);
+        }
         if (!$run['enabled']) continue;
         $byType[$label]['cm']=($byType[$label]['cm']??0)+$run['span_cm'];
         $byType[$label]['net']=($byType[$label]['net']??0)+$net;

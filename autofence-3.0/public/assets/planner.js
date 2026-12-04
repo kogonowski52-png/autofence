@@ -1,11 +1,14 @@
-import {endpoints, extent, fittedBox, localError, meters, plannerSide, renderPlannerCanvas, templateProject} from './planner-canvas.js?v=1004';
-import {download, exportPdf, materialCsv, planImage, saveFile} from './planner-documents.js?v=1004';
+import {endpoints, extent, fittedBox, localError, meters, plannerSide, renderPlannerCanvas, templateProject} from './planner-canvas.js?v=joniec';
+import {download, exportPdf, materialCsv, planImage, saveFile} from './planner-documents.js?v=joniec';
+import {initJoniecEditor} from './joniec-controls.js?v=joniec';
 
 const settings=JSON.parse(document.querySelector('#planner-data').textContent);
 const by=id=>document.getElementById(id);
 const root=by('property-planner'), canvas=by('planner-canvas'), viewport=by('planner-viewport');
+const joniec=initJoniecEditor(root.querySelector('[data-joniec-editor]'),settings.joniec.catalog,settings.joniec.defaults,
+    value=>edit(draft=>{draft.edges[activeEdge()].joniec=value;}));
 const currency=new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN'});
-const number=new Intl.NumberFormat('pl-PL',{maximumFractionDigits:2});
+const number=new Intl.NumberFormat('pl-PL',{maximumFractionDigits:3});
 const money=cents=>currency.format(cents/100);
 const lastKey='autofence.property.last.v1', libraryKey='autofence.property.projects.v1';
 const clone=structuredClone;
@@ -18,7 +21,7 @@ function writeStorage(key,value) {
     catch {return false;}
 }
 const recent=readStorage(lastKey,null);
-let project=clone(!settings.shared&&recent?.version===1&&Array.isArray(recent.points)&&Array.isArray(recent.edges)?recent:settings.starter);
+let project=clone(!settings.shared&&!settings.preset&&recent?.version===1&&Array.isArray(recent.points)&&Array.isArray(recent.edges)?recent:settings.starter);
 let history=[clone(project)], cursor=0;
 let estimate=null, request, requestTimer, revision=0, calculating=false;
 let selected=project.edges.length?{kind:'edge',index:0}:null, tool='select', clipboard=null;
@@ -80,8 +83,12 @@ function renderSelection() {
         setValue('planner-edge-length',extent(a,b)/100);
         setValue('planner-edge-angle',Number(angle(a,b).toFixed(1)));
         optionEntries(root.querySelector('[data-side="model"]'),Object.entries(settings.models[side.type]),side.model);
+        const masonry=side.type==='joniec';
+        by('planner-edge-fields').toggleAttribute('data-joniec-active',masonry);
+        joniec.show(masonry);
+        if(masonry)joniec.load(side.joniec??{...settings.joniec.defaults.horizon,infill:'wall'});
         for(const input of root.querySelectorAll('[data-side]')){
-            const value=side[input.dataset.side];
+            const value=side[input.dataset.side]??40;
             if(input.type==='checkbox')input.checked=!!value;
             else input.value=String(value);
         }
@@ -93,6 +100,10 @@ function renderSelection() {
         setValue('planner-point-y',project.points[index][1]/100);
     } else if(kind==='opening') {
         const hole=side.openings[index];
+        const actual=estimate?.layout.runs[idx]?.bays.find(b=>b.kind===hole.kind&&b.requested_offset===hole.offset);
+        const offsetNote=by('planner-joniec-offset');
+        offsetNote.hidden=!actual?.from_mm;
+        if(actual?.from_mm)offsetNote.textContent='Początek światła po uwzględnieniu słupków · '+meters(actual.offset);
         by('planner-selection-title').textContent=settings.openings[hole.kind];
         setValue('planner-opening-offset',hole.offset/100);
         by('planner-opening-width').parentElement.hidden=hole.kind==='gap';
@@ -219,6 +230,9 @@ const countsNames={spans:'Przęsła i panele',cuts:'Docinki',start:'Słupki pocz
     intermediate:'Słupki pośrednie',gate:'Słupki przy otworach',foundations:'Podmurówki',connectors:'Łączniki',clamps:'Obejmy',
     concrete:'Beton (m³)',blocks:'Bloczki',sliding:'Bramy przesuwne',swing:'Bramy dwuskrzydłowe',wicket:'Furtki',motor:'Napędy',
     intercom:'Wideodomofony',photocells:'Fotokomórki',lighting:'Oświetlenie',barrier:'Szlabany'};
+const masonryCounts={post_blocks:'Bloczki słupkowe',base_blocks:'Bloczki podmurówki',wall_blocks:'Bloczki muru',
+    post_caps:'Daszki słupkowe',wall_caps:'Daszki murkowe',steel_supports:'Stalowe słupki bramowe',
+    fill_litres:'Beton do zalania (l)',letterbox:'Skrzynki na listy'};
 function renderQuote() {
     const data=estimate;
     by('planner-total').querySelector('strong').textContent=money(data.total);
@@ -231,8 +245,10 @@ function renderQuote() {
         ...Object.entries(data.groups).filter(([,v])=>v>0).map(([k,v])=>[groupNames[k],money(v)]),
         ...Object.entries(data.by_type).map(([k,v])=>[k,meters(v.cm)+' · '+money(v.net)])
     ]);
-    boxes(by('planner-counts'),Object.entries(countsNames).map(([key,label])=>[label,number.format(data.stats[key]??0)]));
-    table(by('planner-side-rows'),data.sides.map(side=>[side.number,side.enabled?side.label:'Bez ogrodzenia',meters(side.cm),meters(side.span_cm),money(side.net)]));
+    const labels=data.sides.some(side=>side.construction)?{...countsNames,...masonryCounts}:countsNames;
+    boxes(by('planner-counts'),Object.entries(labels).map(([key,label])=>[label,number.format(data.stats[key]??0)]));
+    table(by('planner-side-rows'),data.sides.map(side=>[side.number,side.enabled?(side.construction??side.label):'Bez ogrodzenia',
+        meters(side.cm),side.light_m??meters(side.span_cm),money(side.net)]));
     table(by('planner-material-rows'),data.items.map(item=>[item.edge||'Całość',item.label,number.format(item.quantity),item.unit,money(item.price),money(item.amount)]));
     const warnings=by('planner-warnings');
     warnings.replaceChildren(...data.layout.warnings.map(text=>Object.assign(document.createElement('li'),{textContent:text})));
@@ -296,8 +312,15 @@ root.querySelectorAll('[data-side]').forEach(input=>input.onchange=()=>{
     const key=input.dataset.side, idx=activeEdge();
     edit(draft=>{
         const edge=draft.edges[idx];
-        edge[key]=input.type==='checkbox'?input.checked:(typeof edge[key]==='number'?Number(input.value):input.value);
-        if(key==='type') edge.model='standard';
+        edge[key]=input.type==='checkbox'?input.checked:(typeof edge[key]==='number'||['profile','spacing'].includes(key)?Number(input.value):input.value);
+        if(key==='type'){
+            edge.model='standard';
+            if(edge.type==='joniec'){
+                edge.joniec=clone(settings.joniec.defaults.horizon);
+                edge.profile=80;
+                edge.spacing=20;
+            }
+        }
     });
 });
 root.querySelectorAll('[data-ral]').forEach(button=>button.onclick=()=>edit(draft=>{draft.edges[activeEdge()].color=button.dataset.ral;}));
@@ -369,6 +392,10 @@ root.querySelectorAll('[data-add-opening]').forEach(button=>button.onclick=()=>{
 bindClick('planner-add-equipment',()=>{
     const idx=pickSide();if(idx===null)return;
     const side=project.edges[idx], kind=by('planner-equipment-type').value, length=extent(...endpoints(project,idx));
+    if(side.type==='joniec'&&kind.endsWith('-post')){
+        alertText('Zmień rozstaw lub parametry słupka w ustawieniach konstrukcji JONIEC.');
+        return;
+    }
     const possibilities=[Math.round(length/2),...side.openings.flatMap(o=>[o.offset,o.offset+o.width]),0,length];
     for(const offset of possibilities){
         const draft=clone(project);
@@ -597,7 +624,7 @@ async function toggle3d(enable) {
     loading3d=true;by('planner-mode-3d').disabled=true;alertText('');
     try{
         if(!viewer){
-            const {createViewer}=await import('./fence-3d.js?v=1004');
+            const {createViewer}=await import('./fence-3d.js?v=joniec');
             viewer=createViewer(webgl);
         }
         if(!estimate)return;
@@ -672,7 +699,7 @@ function withEstimate(id,action) {
 }
 async function sceneImage(data){
     if(in3d&&viewer&&data===estimate)return viewer.image();
-    const {createViewer}=await import('./fence-3d.js?v=1004');
+    const {createViewer}=await import('./fence-3d.js?v=joniec');
     const stage=Object.assign(document.createElement('div'),{className:'planner-pdf-stage'});
     document.body.append(stage);
     let temporary;

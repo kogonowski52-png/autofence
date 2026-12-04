@@ -5,6 +5,9 @@ const pln = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' 
 async function requestEstimate(form, scene, signal) {
     const query = new URLSearchParams(new FormData(form));
     if (!scene) query.set('scene', '0');
+    if(form.id==='quick-estimate' && query.get('type')==='joniec'){
+        query.set('j_base_layers',form.elements.foundation.checked?'1':'0');
+    }
     const response = await fetch('/api/konfigurator?' + query, {
         headers: { Accept: 'application/json' },
         signal
@@ -44,6 +47,7 @@ if (quick) {
             if (pending !== controller) return;
             document.querySelector('#materials').value = pln.format(payload.costs.materials / 100);
             document.querySelector('#labor-cost').value = pln.format(payload.costs.labor / 100);
+            document.querySelector('#total-label').textContent = payload.costs.vat_rate ? 'Razem brutto' : 'Razem netto';
             document.querySelector('#total').value = pln.format(payload.costs.total / 100);
             document.querySelector('#quick-quote').href = '/wycena?' + new URLSearchParams({ config: '1', ...payload.fields });
             result.hidden = false;
@@ -61,7 +65,8 @@ if (quick) {
         event.preventDefault();
         updateQuick();
     });
-    quick.addEventListener('change', () => {
+    quick.addEventListener('change', event => {
+        if(event.target===quick.elements.type)quick.elements.foundation.checked=event.target.value==='joniec';
         if (!result.hidden) updateQuick();
     });
     quick.addEventListener('input', () => {
@@ -149,7 +154,16 @@ if (configurator) {
     }
 
     function schedule(event) {
-        if (event.target === fields.type) replaceOptions(fields.model, models[fields.type.value], 'standard');
+        if (event.target === fields.type) {
+            const masonry=fields.type.value==='joniec';
+            replaceOptions(fields.model, models[fields.type.value], 'standard');
+            fields.basis.options[0].textContent=masonry?'Długość bez otworów, ze słupkami':'Długość samych przęseł';
+            if(masonry){
+                fields.basis.value='total';
+                fields.profile.value='80';
+                fields.spacing.value='20';
+            }
+        }
         syncMotor();
         syncPath();
         pending?.abort();
@@ -182,4 +196,16 @@ if (gateWidth) {
     const syncWidth = () => replaceOptions(gateWidth, widths[gateType.value], '400');
     gateType.addEventListener('change', syncWidth);
     syncWidth();
+}
+
+const calculatorFoundation=document.querySelector('[data-foundation-joniec]');
+if(calculatorFoundation){
+    const type=calculatorFoundation.form.elements.type;
+    const options={
+        standard:JSON.parse(calculatorFoundation.dataset.foundationStandard),
+        joniec:JSON.parse(calculatorFoundation.dataset.foundationJoniec),
+    };
+    type.addEventListener('change',()=>{
+        replaceOptions(calculatorFoundation,options[type.value==='joniec'?'joniec':'standard'],'none');
+    });
 }

@@ -1,12 +1,23 @@
 <?php
+$starter=plannerStarter();
+$sample=($_GET['preset']??'')==='joniec-front';
+if ($sample) {
+    $starter['name']='Front ROMA Horizon i boki panelowe';
+    $starter['edges'][0]['type']='joniec';
+    $starter['edges'][0]['profile']=80;
+    $starter['edges'][0]['spacing']=20;
+    $starter['edges'][0]['joniec']=joniecFrontPreset($pricing,'horizon',['intercom'=>1,'letterbox'=>1,'lighting'=>1]);
+}
 $plannerConfig=[
-    'starter'=>$sharedProject??plannerStarter(), 'shared'=>$sharedProject!==null,
+    'starter'=>$sharedProject??$starter, 'shared'=>$sharedProject!==null, 'preset'=>$sample,
     'types'=>array_map(static fn($v)=>$v[0],$pricing['types']),
     'models'=>array_map(static fn($v)=>array_map(static fn($model)=>$model[0],$v),$pricing['models']),
     'colors'=>$pricing['colors'],'openings'=>PLANNER_APERTURES,'widths'=>plannerOpeningOptions($pricing),
     'equipment'=>PLANNER_EQUIPMENT,'objects'=>PLANNER_OBJECTS,'variants'=>$pricing['planner']['variants'],
     'limits'=>['span'=>$pricing['planner']['minimum_span']],
     'demo'=>$pricing['demo'],'contact'=>array_values(array_filter([$config['phone'],$config['email']])),
+    'joniec'=>['catalog'=>$pricing['joniec'],'defaults'=>array_map(static fn($id)=>joniecDefaults($pricing['joniec'],$id),
+        array_combine(array_keys($pricing['joniec']['systems']),array_keys($pricing['joniec']['systems'])))],
 ];
 ?>
 <main id="tresc">
@@ -45,6 +56,7 @@ $plannerConfig=[
                             <label>Głęb. (m)<input id="planner-shape-d" type="number" value="30" min="1" max="1000" step="0.01"></label>
                         </div>
                         <button class="studio-button planner-wide" id="planner-template" type="button">Utwórz z szablonu</button>
+                        <?php if (!$sample): ?><a class="text-link" href="/planer-ogrodzenia?preset=joniec-front">Przykład · front JONIEC</a><?php endif; ?>
                     </fieldset>
                     <details class="planner-control-group" open>
                         <summary>Wjazd i wyposażenie</summary>

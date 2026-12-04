@@ -19,6 +19,7 @@ function fenceSpanEquation(array $counts): string
 
 function fenceDrawingSummary(array $scene): array
 {
+    if (isset($scene['runs'][0]['joniec'])) return joniecDrawingSummary($scene);
     $sizes = [];
     $cuts = [];
     $sides = [];
@@ -174,7 +175,7 @@ function fenceSvgInfill(array $style, string $family, int $cm, float $x, float $
     if ($w < 1) {
         return;
     }
-    if ($moving && in_array($form, ['concrete', 'block'], true)) {
+    if ($moving && $form === 'concrete') {
         // The gate uses matching steelwork, as in the 3D model for masonry systems.
         $form = 'horizontal';
         $density = 10;
@@ -219,16 +220,16 @@ function fenceSvgInfill(array $style, string $family, int $cm, float $x, float $
                 <path d="M<?= fenceSvgNumber(($i + .5) * $step - $bar / 2) ?> 5l<?= fenceSvgNumber($bar / 2) ?> -5l<?= fenceSvgNumber($bar / 2) ?> 5Z" fill="<?= $color ?>"/>
             <?php endif; ?>
         <?php endfor; ?>
-    <?php elseif ($form === 'concrete' || $form === 'block'): ?>
+    <?php elseif ($form === 'concrete'): ?>
         <?php
-        $rows = $form === 'block' ? (int) ceil($style['height'] / 20) : $density;
+        $rows = $density;
         $course = $h / $rows;
-        $brick = $form === 'block' ? $w * $style['block_width'] / $cm : $w * .37;
+        $brick = $w * .37;
         ?>
-        <rect width="<?= $w ?>" height="<?= $h ?>" fill="<?= $color ?>" opacity="<?= $form === 'block' ? '.72' : '.66' ?>"/>
+        <rect width="<?= $w ?>" height="<?= $h ?>" fill="<?= $color ?>" opacity=".66"/>
         <?php for ($row = 0; $row < $rows; $row++): ?>
             <rect y="<?= fenceSvgNumber($course * $row) ?>" width="<?= $w ?>" height="<?= fenceSvgNumber($course - .9) ?>" fill="#fff" opacity="<?= $row % 2 ? '.06' : '.14' ?>"/>
-            <?php if ($form === 'block' || $density === 5): ?>
+            <?php if ($density === 5): ?>
                 <?php for ($joint = $brick * ($row % 2 ? .5 : 1); $joint < $w - 1; $joint += $brick): ?>
                     <path d="M<?= fenceSvgNumber($joint) ?> <?= fenceSvgNumber($course * $row) ?>v<?= fenceSvgNumber($course - .5) ?>" stroke="#f7fafb" opacity=".63" stroke-width="1.15"/>
                 <?php endfor; ?>
@@ -237,10 +238,12 @@ function fenceSvgInfill(array $style, string $family, int $cm, float $x, float $
         <?php endfor; ?>
     <?php else: ?>
         <?php
-        $rows = $density;
-        $step = $h / $rows;
         $louver = $form === 'louver';
-        $bar = $step * ($louver ? .94 : .68);
+        $profile = min(90,$style['profile']);
+        $measured = !empty($style['profile_layout']);
+        $rows = $measured ? min(32,max(3,(int)floor($style['height']*10/($profile+$style['spacing']*1.65))+$density-7)) : $density;
+        $step = $h / $rows;
+        $bar = $louver ? $step*.94 : ($measured ? min($step*.8,$h*$profile*1.65/($style['height']*10)) : $step*.68);
         ?>
         <path d="M1 0v<?= $h ?>M<?= $w - 1 ?> 0v<?= $h ?>" stroke="<?= $color ?>" stroke-width="2.6"/>
         <?php for ($i = 0; $i < $rows; $i++): ?>
@@ -258,8 +261,9 @@ function fenceTechnicalElevation(array $scene, string $family): string
     $panels = [];
     $height = 0;
     foreach ($scene['runs'] as $run) {
-        $panels[] = ['kind' => 'elevation', 'run' => $run, 'y' => $height, 'height' => 264];
-        $height += 264;
+        $rowHeight=isset($run['joniec'])?306:264;
+        $panels[] = ['kind' => 'elevation', 'run' => $run, 'y' => $height, 'height' => $rowHeight];
+        $height += $rowHeight;
     }
     foreach ($scene['runs'] as $run) {
         foreach ($run['bays'] as $bay) {
@@ -274,4 +278,58 @@ function fenceTechnicalElevation(array $scene, string $family): string
     ob_start();
     require __DIR__ . '/views/fence-technical-svg.php';
     return trim(ob_get_clean());
+}
+
+function joniecDrawingSummary(array $scene): array
+{
+    $g=$scene['runs'][0]['joniec'];
+    $all=0;
+    $lights=0;
+    $counts=[];
+    $cut=[];
+    $postCount=0;
+    $sizes=[];
+    $holes=[];
+    $sides=[];
+    foreach ($scene['runs'] as $r) {
+        $all+=$r['cm']*10;
+        $lights+=$r['joniec']['clear_mm'];
+        $postCount+=count($r['posts']);
+        foreach ($r['bays'] as $b) {
+            if ($b['kind']==='span') {
+                $mm=$b['axis_mm'];
+                $counts[$mm]=($counts[$mm]??0)+1;
+                if ($b['cut']) $cut[$mm]=($cut[$mm]??0)+1;
+            } elseif (isset(FENCE_DRAWING_OPENINGS[$b['kind']])) {
+                $holes[FENCE_DRAWING_OPENINGS[$b['kind']][1]]=mmLabel($b['to_mm']-$b['from_mm']);
+            }
+        }
+        foreach ($r['posts'] as $post) {
+            $size=mmLabel($post['w_mm']).' × '.mmLabel($post['d_mm']);
+            $sizes[$size]=($sizes[$size]??0)+1;
+        }
+        $sides[]='Odcinek '.$r['number'].' · '.mmLabel($r['cm']*10).' · światła między słupkami '.mmLabel($r['joniec']['clear_mm']);
+    }
+    $equation=static function(array $numbers): string {
+        krsort($numbers,SORT_NUMERIC);
+        $parts=[];
+        foreach ($numbers as $mm=>$count) $parts[]=$count.' × '.mmLabel($mm);
+        return implode(' + ',$parts);
+    };
+    $posts=[];
+    foreach ($sizes as $size=>$qty) $posts[]=$qty.' × '.$size;
+    $fillHeight=match($g['settings']['infill']) {
+        'wall'=>mmLabel($g['base']['top_mm']),
+        'none'=>'Brak',
+        default=>mmLabel($g['infill']['height']*10),
+    };
+    return [
+        'metrics'=>['Długość całkowita'=>mmLabel($all),'Suma świateł pól'=>mmLabel($lights),
+            'Pola między słupkami'=>(string)array_sum($counts),'Rozstaw osiowy'=>meters($scene['details']['module']),
+            'Wysokość wypełnienia'=>$fillHeight,
+            'Wysokość słupka'=>mmLabel($g['post_h_mm']*$g['settings']['post_layers']+$g['post_cap_height_mm'])]+$holes,
+        'layout'=>$equation($counts),'cuts'=>$equation($cut)?:'Brak',
+        'posts'=>$postCount.' szt. · '.implode(' · ',$posts),
+        'sides'=>count($sides)>1?$sides:[],
+    ];
 }

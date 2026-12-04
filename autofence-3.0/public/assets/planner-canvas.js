@@ -136,7 +136,21 @@ export function renderPlannerCanvas(root,project,view,textScale,options,selectio
         const currentColor=options.colors[side.color]?.[1]??'#596879';
         const line=(start,end,attrs)=>svg('line',{x1:a[0]+dx*start,y1:a[1]+dy*start,x2:a[0]+dx*end,y2:a[1]+dy*end,...attrs});
         const layout=estimate?.layout.runs[i];
-        if(side.enabled) {
+        if(side.enabled&&layout?.joniec) {
+            const j=layout.joniec;
+            const geometry=svg('g',{transform:`translate(${a[0]} ${a[1]}) rotate(${Math.atan2(dy,dx)*180/Math.PI})`,'data-joniec-plan':i});
+            for(const bay of layout.bays){
+                if(bay.kind!=='span')continue;
+                const from=bay.from_mm/10,w=(bay.to_mm-bay.from_mm)/10;
+                if(bay.courses)geometry.append(svg('rect',{x:from,y:-j.base.d/20,width:w,height:j.base.d/10,fill:j.color,stroke:'#77818a','stroke-width':unit*.38}));
+                if(bay.metal)geometry.append(svg('path',{d:`M${from} 0h${w}`,stroke:currentColor,'stroke-width':unit*1.6}));
+            }
+            for(const post of layout.posts){
+                geometry.append(svg('rect',{x:post.x_mm/10,y:-post.d_mm/20,width:post.w_mm/10,height:post.d_mm/10,
+                    fill:post.kind==='steel'?currentColor:j.cap_color,stroke:post.role==='gate'?'#9d400e':'#334558','stroke-width':unit*.61}));
+            }
+            hit.append(geometry);
+        } else if(side.enabled) {
             const holes=[...side.openings].sort((x,y)=>x.offset-y.offset);
             let left=0;
             for(const hole of [...holes,{offset:length,width:0}]) {
@@ -156,18 +170,19 @@ export function renderPlannerCanvas(root,project,view,textScale,options,selectio
         }
         root.append(hit);
         if(!side.enabled)continue;
-        for(const post of layout?.posts??[]) {
+        for(const post of layout?.joniec?[]:layout?.posts??[]) {
             if(length/unit>185)root.append(svg('circle',{cx:a[0]+dx*post.offset,cy:a[1]+dy*post.offset,r:unit*1.7,fill:'#304052','pointer-events':'none'}));
         }
         for(const [j,hole] of side.openings.entries()){
             const group=svg('g',{'data-hit':'opening','data-index':j,'data-edge':i});
             const active=selection?.kind==='opening'&&selection.index===j&&selection.edge===i;
-            const bay=layout?.bays.find(item=>item.kind===hole.kind&&item.offset===hole.offset);
+            const bay=layout?.bays.find(item=>item.kind===hole.kind&&(item.requested_offset??item.offset)===hole.offset);
+            const start=bay?.offset??hole.offset;
             const color=bay?.blocked?'#a22224':'#168075';
-            group.append(line(hole.offset,hole.offset+hole.width,{stroke:active?'#ff710f':color,'stroke-width':unit*(active?6:4.7),'stroke-linecap':'round','stroke-dasharray':hole.kind==='gap'?`${unit*4} ${unit*4}`:'none'}),
-                line(hole.offset,hole.offset+hole.width,{stroke:'transparent','stroke-width':unit*20}));
+            group.append(line(start,start+hole.width,{stroke:active?'#ff710f':color,'stroke-width':unit*(active?6:4.7),'stroke-linecap':'round','stroke-dasharray':hole.kind==='gap'?`${unit*4} ${unit*4}`:'none'}),
+                line(start,start+hole.width,{stroke:'transparent','stroke-width':unit*20}));
             if(hole.width/unit>18){
-                const m=hole.offset+hole.width/2;
+                const m=start+hole.width/2;
                 group.append(svg('text',{x:a[0]+dx*m+dy*unit*12,y:a[1]+dy*m-dx*unit*13,fill:color,
                     'text-anchor':'middle','font-size':unit*10,'font-weight':800,'pointer-events':'none'},meters(hole.width)));
             }

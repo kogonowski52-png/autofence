@@ -31,7 +31,6 @@ function fenceScene(array $configuration, array $pricing): array
         'openings' => $openings,
         'plan' => $layout ? array_column($layout['runs'],'bays') : designPlan($configuration, $pricing),
         'details' => $configuration['design'] ?? [],
-        'block_width' => $pricing['design_rates']['block_widths'][$configuration['model']],
         'powered' => $configuration['motor'] !== 'none',
 
     ];
@@ -105,11 +104,11 @@ function fenceElevation(array $scene, string $family = ''): string
                 <?php for ($column = 0; $column < $density; $column++): ?>
                     <rect x="<?= round($left + $column * $width / $density, 2) ?>" y="<?= $top ?>" width="<?= round($width / $density * 0.66, 2) ?>" height="<?= $fillHeight ?>" fill="<?= $color ?>"/>
                 <?php endfor; ?>
-            <?php elseif ($kind === 'span' && in_array($style, ['concrete', 'block'], true)): ?>
+            <?php elseif ($kind === 'span' && $style === 'concrete'): ?>
                 <rect x="<?= $left ?>" y="<?= $top ?>" width="<?= $width ?>" height="<?= $fillHeight ?>" fill="<?= $color ?>" opacity=".79"/>
                 <?php for ($row = 0; $row < $density; $row++): $rowY = round($top + $row * $fillHeight / $density, 2); ?>
                     <path d="M<?= $left ?> <?= $rowY ?>H<?= $right ?>" stroke="#eef3ef" opacity=".45"/>
-                    <?php if ($style === 'block' || $density === 5): ?>
+                    <?php if ($density === 5): ?>
                         <path d="M<?= round($left + ($row % 2 ? .37 : .65) * $width, 2) ?> <?= $rowY ?>v<?= round($fillHeight / $density, 2) ?>" stroke="#eef3ef" opacity=".39"/>
                     <?php endif; ?>
                 <?php endfor; ?>

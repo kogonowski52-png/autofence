@@ -3,20 +3,23 @@ $values = fenceFields($configuration);
 $modelOptions = array_map(static fn(array $models) => array_map(static fn(array $model) => $model[0], $models), $pricing['models']);
 $drawingScene = fenceScene($configuration, $pricing);
 $drawing = fenceDrawingSummary($drawingScene);
+$joniecStudio=true;
+$joniecActive=$configuration['type']==='joniec';
+$joniecSettings=$configuration['joniec']??joniecDefaults($pricing['joniec']);
 ?>
 <main id="tresc">
     <?php pageHeading($page); ?>
     <div class="wrap workspace-section">
         <?php if ($configurationError): ?><p class="notice notice-error">Parametry z adresu są nieprawidłowe. Możesz skonfigurować ogrodzenie od początku.</p><?php endif; ?>
         <?php require __DIR__ . '/design-presets.php'; ?>
-        <form id="fence-configurator"  action="/konfigurator" method="get" class="config-layout" data-model-options="<?= e(json_encode($modelOptions, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) ?>">
+        <form id="fence-configurator"  action="/konfigurator" method="get" class="config-layout" <?= $joniecActive?'data-joniec-active':'' ?> data-model-options="<?= e(json_encode($modelOptions, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) ?>">
             <input type="hidden" name="advanced" value="1">
             <div class="config-controls" id="parametry">
                 <fieldset class="tool-card">
                     <legend><?= icon('panel') ?> Przęsła ogrodzenia</legend>
                     <div class="family-picker" aria-label="Wybór typu ogrodzenia" hidden>
                         <?php foreach ($pricing['types'] as $family=>[$name,,$style]): ?>
-                            <button type="button" class="studio-button" data-family="<?= e($family) ?>" aria-pressed="<?= $family===$values['type']?'true':'false' ?>"><?= icon(match($style){'mesh2d','mesh3d'=>'panel','concrete','block'=>'wall',default=>'slat'}) ?> <?= e($name) ?></button>
+                            <button type="button" class="studio-button" data-family="<?= e($family) ?>" aria-pressed="<?= $family===$values['type']?'true':'false' ?>"><?= icon(match($style){'mesh2d','mesh3d'=>'panel','concrete','joniec'=>'wall',default=>'slat'}) ?> <?= e($name) ?></button>
                         <?php endforeach; ?>
                     </div>
                     <div class="field-grid">
@@ -37,7 +40,7 @@ $drawing = fenceDrawingSummary($drawingScene);
                             </label>
                         <?php endforeach; ?>
                     </div>
-                    <label class="wide-field" for="fence-foundation">Podmurówka<select id="fence-foundation" name="foundation"><?php optionList(array_map(static fn(array $foundation) => $foundation[0], $pricing['foundations']), $values['foundation']); ?></select></label>
+                    <label class="wide-field joniec-generic" for="fence-foundation">Podmurówka<select id="fence-foundation" name="foundation"><?php optionList(array_map(static fn(array $foundation) => $foundation[0], $pricing['foundations']), $values['foundation']); ?></select></label>
                 </fieldset>
                 <fieldset class="tool-card">
                     <legend><?= icon('gate') ?> Wjazd i montaż</legend>
@@ -51,6 +54,7 @@ $drawing = fenceDrawingSummary($drawingScene);
                     </div>
                     <p class="field-hint" id="motor-hint">Napęd jest naliczany osobno dla każdej dodanej bramy. Ostateczny dobór zależy od parametrów wjazdu.</p>
                 </fieldset>
+                <?php require __DIR__ . '/joniec-controls.php'; ?>
                 <?php require __DIR__ . '/design-controls.php'; ?>
                 <a class="text-link mobile-config-link" href="#podglad-konfiguratora">Sprawdź podgląd i koszt <?= icon('arrow') ?></a>
                 <noscript><button class="button" type="submit">Przelicz i odśwież podgląd <?= icon('arrow') ?></button></noscript>
@@ -89,5 +93,8 @@ $drawing = fenceDrawingSummary($drawingScene);
             <a href="#podglad-konfiguratora" class="studio-button">Podgląd <?= icon('arrow') ?></a>
         </div>
         <script type="application/json" id="initial-design"><?= json_encode(['costs'=>$estimate,'fields'=>$values,'summary'=>fenceSummary($configuration,$pricing),'model3d'=>$drawingScene], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
+        <script type="application/json" id="joniec-catalog"><?= json_encode(['catalog'=>$pricing['joniec'],'initial'=>$joniecSettings,
+            'defaults'=>array_map(static fn($id)=>joniecDefaults($pricing['joniec'],$id),array_combine(array_keys($pricing['joniec']['systems']),array_keys($pricing['joniec']['systems'])))],
+            JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
     </div>
 </main>

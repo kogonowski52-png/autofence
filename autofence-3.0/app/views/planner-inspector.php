@@ -14,13 +14,19 @@
         <?php foreach ($pricing['colors'] as $code=>[$label,$hex]): ?><button class="studio-button" data-ral="<?= e($code) ?>" type="button" aria-label="RAL <?= e($code.' '.$label) ?>" title="RAL <?= e($code.' '.$label) ?>"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="3" fill="<?= e($hex) ?>"/></svg></button><?php endforeach; ?>
     </div>
     <label>Słupek<select data-side="post"><?php optionList(designOptions($pricing)['post'],60); ?></select></label>
-    <label>Podmurówka<select data-side="foundation"><?php optionList(array_map(static fn($v)=>$v[0],$pricing['foundations']),'none'); ?></select></label>
+    <label class="joniec-generic">Podmurówka<select data-side="foundation"><?php optionList(array_map(static fn($v)=>$v[0],$pricing['foundations']),'none'); ?></select></label>
     <div class="planner-pair">
-        <label>Wys. podmurówki<select data-side="base_height"><?php optionList(designOptions($pricing)['base_height'],20); ?></select></label>
+        <label class="joniec-generic">Wys. podmurówki<select data-side="base_height"><?php optionList(designOptions($pricing)['base_height'],20); ?></select></label>
         <label>Warunki<select data-side="ground"><?php optionList(designOptions($pricing)['ground'],'level'); ?></select></label>
     </div>
     <label class="planner-check"><input type="checkbox" data-side="labor"> Z montażem</label>
     <label class="planner-check"><input type="checkbox" data-side="enabled"> Ogrodzenie na tym boku</label>
+    <div class="joniec-pair joniec-optional">
+        <label>Profil<select data-side="profile"><?php optionList(designOptions($pricing)['profile'],40); ?></select></label>
+        <label>Prześwit<select data-side="spacing"><?php optionList(designOptions($pricing)['spacing'],40); ?></select></label>
+    </div>
+    <?php $joniecStudio=false; $joniecActive=false; $joniecSettings=joniecDefaults($pricing['joniec']);
+    require __DIR__.'/joniec-controls.php'; ?>
     <div class="planner-file-actions">
         <button class="studio-button" id="planner-apply-all" type="button">Zastosuj na wszystkich</button>
         <button class="studio-button" id="planner-copy-side" type="button">Skopiuj parametry</button>
@@ -34,6 +40,7 @@
 <fieldset id="planner-opening-fields" class="planner-control-group" hidden>
     <legend>Położenie otworu</legend>
     <label>Od początku odcinka (m)<input id="planner-opening-offset" type="number" min="0" step=".01"></label>
+    <p id="planner-joniec-offset" class="field-hint" hidden></p>
     <label>Szerokość <select id="planner-opening-width"></select></label>
     <label id="planner-gap-width-label" hidden>Szerokość przerwy (m)<input id="planner-gap-width" type="number" min=".5" max="15" step=".01"></label>
     <label id="planner-opening-direction-label">Kierunek <select id="planner-opening-direction"></select></label>

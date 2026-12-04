@@ -10,6 +10,8 @@
                         <?php foreach ($toolFields as $name => [$label, $control, $default, $options]):
                             $selected = $toolInput[$name] ?? $default;
                             $controlId = 'calc-' . $name;
+                            $foundationChoice=$name==='foundation' && in_array('joniec',$calculator['types']??[],true);
+                            $masonryOptions=['none'=>'Bez podmurówki','prefab'=>'JONIEC · jedna warstwa bloczków','stone'=>'JONIEC · dwie warstwy bloczków'];
                         ?>
                         <label for="<?= e($controlId) ?>"><?= e($label) ?>
                             <?php if ($control === 'number'): ?>
@@ -23,7 +25,10 @@
                             ?>
                                 <select id="<?= e($controlId) ?>" name="<?= e($name) ?>" data-gate-widths="<?= e(json_encode($widthLists, JSON_THROW_ON_ERROR)) ?>"><?php optionList($allWidths, $selected); ?></select>
                             <?php else: ?>
-                                <select id="<?= e($controlId) ?>" name="<?= e($name) ?>"><?php optionList($options, $selected); ?></select>
+                                <select id="<?= e($controlId) ?>" name="<?= e($name) ?>" <?php if ($foundationChoice): ?>
+                                    data-foundation-standard="<?= e(json_encode($options,JSON_THROW_ON_ERROR)) ?>"
+                                    data-foundation-joniec="<?= e(json_encode($masonryOptions,JSON_THROW_ON_ERROR)) ?>"<?php endif; ?>><?php
+                                    optionList($foundationChoice && ($toolInput['type']??'')==='joniec'?$masonryOptions:$options, $selected); ?></select>
                             <?php endif; ?>
                         </label>
                         <?php endforeach; ?>

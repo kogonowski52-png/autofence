@@ -15,6 +15,10 @@ function surface(kind) {
         const noise=seed/4294967296;
         const softness=(Math.cos(x*.17+y*.09)+Math.sin(y*.29-x*.06))*2.8;
         let tint=(kind==='steel'?225:kind==='concrete'?198:180)+softness+noise*(kind==='steel'?30:58);
+        if(kind==='masonry')tint=218+noise*31+softness*1.6;
+        if(kind==='scratch')tint=201+noise*26+18*Math.sin(y*2.7+x*.08)+softness*.8;
+        if(kind==='split')tint=166+noise*53+softness*3.5+11*Math.sin(x*.65+y*.39);
+        if(kind==='grain')tint=182+noise*66+softness*.9;
         if(kind==='pavers'){
             const joint=y%16<1||((x+(Math.floor(y/16)%2)*16)%32<1);
             tint=joint?135:190+noise*32+4*Math.sin(Math.floor(x/32)+Math.floor(y/16)*.4);
@@ -35,7 +39,7 @@ function surface(kind) {
 }
 
 export function paintBox(box, material, a, w, floor, height, style, detail) {
-    const {style:form,density,block_width:unit}=style;
+    const {style:form,density}=style;
     const profile=Math.min(.09,(style.profile||40)/1000);
     const spacing=(style.spacing||40)/1000;
     const middle=floor+height/2;
@@ -61,14 +65,11 @@ export function paintBox(box, material, a, w, floor, height, style, detail) {
         }
         return;
     }
-    if(form==='concrete'||form==='block'){
+    if(form==='concrete'){
         box(material.mortar,a+w/2,middle,0,w,height,.11);
-        const rows=form==='block'?Math.ceil(height/.2):density;
-        const columns=form==='block'?Math.max(1,Math.ceil(w/(unit/100))):1;
+        const rows=density;
         for(let j=0;j<rows;j++){
-            for(let i=0;i<columns;i++){
-                box(material.stone,a+w*(i+.5)/columns,floor+height*(j+.5)/rows,0,w/columns-.009,height/rows-.008,.151);
-            }
+            box(material.stone,a+w/2,floor+height*(j+.5)/rows,0,w-.009,height/rows-.008,.151);
         }
         box(material.stone,a+w/2,floor+height+.021,0,w,.04,.178);
         return;
@@ -96,9 +97,9 @@ export function sceneResources() {
             if(type&&!textures.has(type))textures.set(type,surface(type));
             const texture=textures.get(type);
             const properties={color,roughness,metalness,map:texture??null};
-            if(type==='steel'||type==='concrete'){
+            if(['steel','concrete','masonry','scratch','split','grain'].includes(type)){
                 properties.bumpMap=texture;
-                properties.bumpScale=type==='steel'?.009:.027;
+                properties.bumpScale={steel:.009,concrete:.027,masonry:.008,scratch:.017,split:.064,grain:.022}[type];
             }
             materials.set(key,new T.MeshStandardMaterial(properties));
         }
@@ -120,6 +121,12 @@ export function sceneResources() {
         fence(style){
             return {...palette,steel:material(style.color,.59,.26,'steel'), cap:material(style.color,.39,.33,'steel'),
                 stone:material(style.color,.97,0,'concrete')};
+        },
+        masonry(model){
+            const finish=model.texture==='smooth'?'masonry':model.texture;
+            const tones=[.91,.96,1,1.04].map(value=>material(new T.Color(model.color).multiplyScalar(value).getHexString().replace(/^/,'#'),.91,0,finish));
+            const cap=material(model.cap_color,.86,0,model.texture==='split'?'split':'masonry');
+            return {tones,cap};
         },
         dispose(){
             textures.forEach(texture=>texture.dispose());

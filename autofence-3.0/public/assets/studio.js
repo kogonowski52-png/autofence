@@ -1,4 +1,5 @@
-import {download, pdfLibrary, saveFile} from './planner-documents.js?v=1004';
+import {download, pdfLibrary, saveFile} from './planner-documents.js?v=joniec';
+import {initJoniecEditor} from './joniec-controls.js?v=joniec';
 
 const form = document.querySelector('#fence-configurator');
 const byId = id => document.getElementById(id);
@@ -56,7 +57,7 @@ byId('show-3d').addEventListener('click',async()=>{
     byId('studio-status').hidden=true;
     try{
         if(!viewer){
-            const {createViewer}=await import('./fence-3d.js?v=1004');
+            const {createViewer}=await import('./fence-3d.js?v=joniec');
             viewer=createViewer(byId('fence-webgl'));
         }
         mode(true);
@@ -113,6 +114,16 @@ if (matchMedia('(max-width: 700px)').matches) {
 const picker=document.querySelector('.family-picker');
 picker.hidden=false;
 const familySelect=byId('fence-type');
+const joniecData=JSON.parse(byId('joniec-catalog').textContent);
+const joniecEditor=initJoniecEditor(form.querySelector('[data-joniec-editor]'),joniecData.catalog,joniecData.defaults);
+joniecEditor.load(joniecData.initial);
+function syncJoniec(){
+    const active=familySelect.value==='joniec';
+    form.toggleAttribute('data-joniec-active',active);
+    joniecEditor.show(active);
+}
+familySelect.addEventListener('change',syncJoniec);
+syncJoniec();
 const setFamily=()=>picker.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.family===familySelect.value)));
 familySelect.addEventListener('change',setFamily);
 picker.addEventListener('click',event=>{
@@ -178,6 +189,13 @@ byId('load-design').onchange=async e=>{
         const keys=Object.keys(current.fields);
         const fields={advanced:'1'};
         for(const k of keys)if(typeof d.fields[k]==='string'||typeof d.fields[k]==='number')fields[k]=d.fields[k];
+        if(d.fields.type==='joniec'){
+            for(const k of Object.keys(joniecData.defaults.horizon)){
+                const name='j_'+k,value=d.fields[name];
+                if(typeof value==='string'||typeof value==='number')fields[name]=value;
+            }
+            if(!fields.j_system)fields.j_infill='wall';
+        }
         const response=await fetch('/api/konfigurator?'+new URLSearchParams({...fields,advanced:'1',scene:'0'}));
         if(!response.ok)throw new Error();
         location.href=designURL({...fields,advanced:'1'});

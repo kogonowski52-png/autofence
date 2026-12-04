@@ -40,15 +40,16 @@ if ($page['view'] === 'home') {
 <link rel="stylesheet" href="/assets/build-1002.css?v=1004">
 <script src="/assets/site.js?v=1004" defer></script>
 <?php if (in_array($page['view'], ['home', 'configurator', 'calculator'], true)): ?>
-<script src="/assets/tools.js?v=1004-drawing" defer></script>
+<script src="/assets/tools.js?v=joniec" defer></script>
 <?php endif; ?>
 <link rel="stylesheet" href="/assets/build-1003.css?v=1003">
 <link rel="stylesheet" href="/assets/build-1004.css?v=1004">
+<?php if (in_array($page['view'],['configurator','planner'],true)): ?><link rel="stylesheet" href="/assets/joniec.css?v=joniec"><?php endif; ?>
 <?php if ($page['view'] === 'configurator'): ?>
 <link rel="stylesheet" href="/assets/fence-drawing.css?v=1004-drawing">
-<script type="module" src="/assets/studio.js?v=1004-drawing"></script>
+<script type="module" src="/assets/studio.js?v=joniec"></script>
 <?php endif; ?>
-<?php if ($page['view'] === 'planner' && !$sharedError): ?><script type="module" src="/assets/planner.js?v=1004"></script><?php endif; ?>
+<?php if ($page['view'] === 'planner' && !$sharedError): ?><script type="module" src="/assets/planner.js?v=joniec"></script><?php endif; ?>
 </head>
 <body class="page-<?= e($page['view']) ?>">
 <a class="skip" href="#tresc">Przejdź do treści</a>

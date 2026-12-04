@@ -38,7 +38,7 @@
                     <label><input type="checkbox" name="labor" value="1"> Montaż</label>
                 </div>
                 <div class="estimate-values">
-                    <div>Materiały <output id="materials"></output></div><div>Montaż <output id="labor-cost"></output></div><div>Razem netto <output id="total"></output></div>
+                    <div>Materiały <output id="materials"></output></div><div>Montaż <output id="labor-cost"></output></div><div><span id="total-label">Razem netto</span> <output id="total"></output></div>
                 </div>
                 <p><?= $pricing['demo'] ? 'Stawki demonstracyjne. ' : '' ?>Szacunek według długości. Dokładny dobór słupków, docinek, transportu i VAT jest dostępny w konfiguratorze.</p>
                 <a class="button outline" href="/wycena" id="quick-quote">Zapytaj o wycenę <?= icon('arrow') ?></a>

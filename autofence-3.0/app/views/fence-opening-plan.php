@@ -3,6 +3,13 @@ $sliding = $bay['kind'] === 'sliding';
 $double = $bay['kind'] === 'swing';
 [$code, $name] = FENCE_DRAWING_OPENINGS[$bay['kind']];
 $inside = $bay['direction'] === 'inside';
+$supports = [];
+foreach ($run['posts'] as $candidate) {
+    if (!isset($candidate['x_mm'])) continue;
+    if ($candidate['x_mm']+$candidate['w_mm']===$bay['from_mm']) $supports['left']=$candidate;
+    if ($candidate['x_mm']===$bay['to_mm']) $supports['right']=$candidate;
+}
+$supportColor=static fn($side)=>($supports[$side]['kind']??'steel')==='masonry'?$run['joniec']['color']:'#273646';
 ?>
 <text x="29" y="32" fill="#223244" font-size="21" font-weight="800"><?= e($code . ' · ' . $name) ?></text>
 <text x="995" y="31" text-anchor="end" fill="#536477" font-size="17" font-weight="650">Rzut z góry · odcinek <?= $run['number'] ?></text>
@@ -27,12 +34,14 @@ $inside = $bay['direction'] === 'inside';
        data-track-free="<?= $bay['free'] ?>" data-track-shortage="<?= $insufficient ?>">
         <text x="30" y="76" fill="#6a461f" font-size="17" font-weight="750">Przesuw <?= $leftwards ? 'w lewo' : 'w prawo' ?></text>
         <text x="994" y="76" text-anchor="end" font-size="17" font-weight="750" fill="<?= $insufficient ? '#a22b29' : '#566979' ?>">
-            <?= e('Tor wymagany ' . meters($reserve) . ' · dostępne ' . meters($bay['free'])) ?>
+            <?= e('Tor wymagany ' . meters($reserve) . ' · dostępne ' . mmLabel((int)round($bay['free']*10))) ?>
         </text>
         <path d="M<?= $left - 38 ?> 113h38M<?= $right ?> 113h38" stroke="#697f90" stroke-width="4"/>
         <rect x="<?= $left ?>" y="100" width="<?= $width * $factor ?>" height="26" fill="#fff7eb" stroke="#d9aa87" stroke-dasharray="4 4"/>
-        <rect x="<?= $left - 12 ?>" y="97" width="12" height="32" rx="2" fill="#273646" stroke="#aa4a12" stroke-width="2"/>
-        <rect x="<?= $right ?>" y="97" width="12" height="32" rx="2" fill="#273646" stroke="#aa4a12" stroke-width="2"/>
+        <?php $pw1=isset($supports['left'])?max(11,$supports['left']['w_mm']*$factor/10):12;
+        $pw2=isset($supports['right'])?max(11,$supports['right']['w_mm']*$factor/10):12; ?>
+        <rect x="<?= $left - $pw1 ?>" y="97" width="<?= $pw1 ?>" height="32" rx="2" fill="<?= e($supportColor('left')) ?>" stroke="#aa4a12" stroke-width="2"/>
+        <rect x="<?= $right ?>" y="97" width="<?= $pw2 ?>" height="32" rx="2" fill="<?= e($supportColor('right')) ?>" stroke="#aa4a12" stroke-width="2"/>
         <rect x="<?= min($trackStart, $trackEnd) ?>" y="136" width="<?= $trackWidth ?>" height="21" fill="url(#fence-travel-hatch)" stroke="#b35c28" stroke-width="1.4" stroke-dasharray="5 4"/>
         <?php if ($insufficient): ?>
             <rect x="<?= min($freeEnd, $trackEnd) ?>" y="136" width="<?= abs($freeEnd - $trackEnd) ?>" height="21" fill="url(#fence-shortage-hatch)" stroke="#a22b29" data-track-blocked="true"/>
@@ -56,8 +65,9 @@ $inside = $bay['direction'] === 'inside';
         <?php endif; ?>
         <?php fenceSvgDimension($left, $right, 186, 'Światło wjazdu · ' . meters($width), '#9d400e'); ?>
         <?php fenceSvgDimension(min($left, $tailEnd), max($right, $tailEnd), 215, 'Skrzydło z przeciwwagą · ' . meters($reserve), '#47596c'); ?>
-        <text x="30" y="240" fill="<?= $insufficient ? '#a22b29' : '#536477' ?>" font-size="15" font-weight="700">
-            <?= e($insufficient ? 'Za krótki tor o ' . meters($insufficient) : 'Linia przerywana pokazuje tor przesuwu') ?>
+        <text x="30" y="240" fill="<?= $bay['blocked'] ? '#a22b29' : '#536477' ?>" font-size="15" font-weight="700">
+            <?= e($insufficient ? 'Za krótki tor o ' . mmLabel((int)round($insufficient*10))
+                : ($bay['blocked'] ? 'Kolizja na torze przesuwu' : 'Linia przerywana pokazuje tor przesuwu')) ?>
         </text>
         <text x="995" y="240" text-anchor="end" fill="#536477" font-size="15"><?= $powered ? 'Prowadzenie · napęd · listwa zębata' : 'Prowadzenie skrzydła' ?></text>
     </g>
@@ -77,8 +87,8 @@ $inside = $bay['direction'] === 'inside';
         <rect x="30" y="232" width="132" height="30" rx="4" fill="#eaf0f4"/>
         <text x="96" y="252" text-anchor="middle" fill="#465b6c" font-size="14" font-weight="800">ULICA</text>
         <path d="M<?= $left - 44 ?> <?= $axisY ?>h44M<?= $right ?> <?= $axisY ?>h44" stroke="#697f90" stroke-width="4"/>
-        <rect x="<?= $left - 13 ?>" y="<?= $axisY - 10 ?>" width="13" height="20" rx="2" fill="#273646" stroke="#aa4a12" stroke-width="1.7"/>
-        <rect x="<?= $right ?>" y="<?= $axisY - 10 ?>" width="13" height="20" rx="2" fill="#273646" stroke="#aa4a12" stroke-width="1.7"/>
+        <rect x="<?= $left - (isset($supports['left'])?25:13) ?>" y="<?= $axisY - 10 ?>" width="<?= isset($supports['left'])?25:13 ?>" height="20" rx="2" fill="<?= e($supportColor('left')) ?>" stroke="#aa4a12" stroke-width="1.7"/>
+        <rect x="<?= $right ?>" y="<?= $axisY - 10 ?>" width="<?= isset($supports['right'])?25:13 ?>" height="20" rx="2" fill="<?= e($supportColor('right')) ?>" stroke="#aa4a12" stroke-width="1.7"/>
         <?php for ($i = 0; $i < $halves; $i++):
             $pivot = $i === 0 ? $left : $right;
             $tip = $pivot + ($i === 0 ? 1 : -1) * $radius;

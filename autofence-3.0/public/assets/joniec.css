@@ -1,0 +1,27 @@
+.joniec-editor { border-color:#cdd7de; }
+.joniec-editor > summary, .joniec-subgroup > summary {
+    color:#263849; cursor:pointer; font-weight:800;
+}
+.joniec-editor > summary { font-size:17px; }
+.joniec-controls { display:grid; gap:9px; margin-top:12px; }
+.joniec-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.joniec-controls label { display:grid; gap:4px; min-width:0; color:#304557; font-weight:670; font-size:12px; }
+.joniec-controls select, .joniec-controls input {
+    min-width:0; width:100%; min-height:36px; border:1px solid #c8d3dd; background:#fff; border-radius:5px;
+    padding:5px 7px; color:#1e3040; font-size:13px;
+}
+.joniec-subgroup { background:#f3f6f7; border-radius:5px; padding:8px 10px; }
+.joniec-subgroup > .joniec-pair { margin-top:8px; }
+.joniec-subgroup > .field-hint { margin-top:6px; }
+.joniec-controls [data-joniec-dimensions] { padding:8px 10px; background:#eef2f4; border-radius:5px; color:#3e5366; }
+.joniec-optional { display:none; }
+[data-joniec-active] .joniec-optional { display:revert; }
+[data-joniec-active] .joniec-generic { display:none; }
+[data-joniec-active] .joniec-pair.joniec-optional { display:grid; }
+[data-joniec-active] .fence-drawing-legend .joniec-optional { display:flex; }
+.planner-pane .joniec-editor { margin-block:12px; }
+.planner-pane .joniec-editor .joniec-pair { grid-template-columns:1fr; }
+@media (min-width: 701px) {
+    [data-joniec-active] .config-output .scene-card { grid-column:1 / -1; grid-row:auto; }
+    [data-joniec-active] #fence-webgl { height:clamp(340px,34vw,525px); }
+}

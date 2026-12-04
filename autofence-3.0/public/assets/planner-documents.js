@@ -1,6 +1,6 @@
-import {exportPlannerCanvas,meters} from './planner-canvas.js?v=1004';
+import {exportPlannerCanvas,meters} from './planner-canvas.js?v=joniec';
 
-const number=new Intl.NumberFormat('pl-PL',{maximumFractionDigits:2});
+const number=new Intl.NumberFormat('pl-PL',{maximumFractionDigits:3});
 const money=cents=>numberMoney(cents)+' zł';
 const numberMoney=cents=>(cents/100).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2});
 const groups={materials:'Przęsła, słupki i mocowania',foundation:'Podmurówki',access:'Bramy, furtki i szlabany',
@@ -151,12 +151,13 @@ export async function exportPdf(estimate, options, {technical=false, plan=null, 
         if(plan)picture(plan);
     }
     section('Odcinki i technologie');
-    grid([['Bok',15],['Technologia i model',73],['Długość',24],['Przęsła',24],['Netto',44]],
+    grid([['Bok',15],['Technologia i model',73],['Długość',24],['Pola / przęsła',24],['Netto',44]],
         estimate.sides.map((side,i)=>{
             const edge=estimate.project.edges[i];
             const model=options.models[edge.type][edge.model];
-            return [side.number,side.enabled?side.label+' · '+model+' · RAL '+edge.color+' · '+meters(edge.height):'Bez ogrodzenia',
-                meters(side.cm),meters(side.span_cm),money(side.net)];
+            const name=side.construction??side.label;
+            return [side.number,side.enabled?name+' · '+model+' · RAL '+edge.color+' · '+meters(edge.height):'Bez ogrodzenia',
+                meters(side.cm),side.light_m??meters(side.span_cm),money(side.net)];
         }));
     if(estimate.layout.warnings.length){
         section('Uwagi do projektu');

@@ -137,11 +137,18 @@ function calculateTool(string $slug, array $calculator, array $pricing, array $q
     $materials = 0;
     $labor = 0;
     $configure = null;
+    $vat = null;
+    $configuration = null;
     if (isset($calculator['types'])) {
-        $configuration = fenceConfiguration($input, $pricing);
+        $extra=$input['type']==='joniec'
+            ? ['basis'=>'total','j_base_layers'=>['none'=>0,'prefab'=>1,'stone'=>2][$input['foundation']]]
+            : [];
+        $configuration = fenceConfiguration($input+$extra, $pricing);
+        if ($configuration===null) return [$input,null,'Podana długość nie mieści konstrukcji ogrodzenia.'];
         $estimate = estimateFence($configuration, $pricing);
         $materials = $estimate['materials'];
         $labor = $estimate['labor'];
+        $vat = $estimate['vat']??null;
         $configure = '/konfigurator?' . http_build_query(fenceFields($configuration));
     } elseif ($slug === 'panele-i-slupki') {
         $perRun = intdiv($length + (int)$input['width'] - 1, (int)$input['width']);
@@ -155,7 +162,14 @@ function calculateTool(string $slug, array $calculator, array $pricing, array $q
             'configure' => null,
         ], null];
     } elseif ($slug === 'montaz') {
-        $labor = meterRate($length, $pricing['mounting'][$input['type']] * $pricing['ground'][$input['ground']][1]);
+        if ($input['type']==='joniec') {
+            $configuration=fenceConfiguration($input+['labor'=>'1','basis'=>'total'],$pricing);
+            if ($configuration===null) return [$input,null,'Podana długość nie mieści konstrukcji ogrodzenia.'];
+            $labor=estimateFence($configuration,$pricing)['labor'];
+            $configure='/konfigurator?'.http_build_query(fenceFields($configuration));
+        } else {
+            $labor = meterRate($length, $pricing['mounting'][$input['type']] * $pricing['ground'][$input['ground']][1]);
+        }
     } elseif ($slug === 'brama') {
         $gate = $pricing['gates'][$input['gate']];
         $materials = $gate[1][$input['width']] * 100;
@@ -165,9 +179,11 @@ function calculateTool(string $slug, array $calculator, array $pricing, array $q
         $materials = $motor[1][$input['gate']] * (int)$input['count'] * 100;
         $labor = (int)$input['labor'] * $motor[2][$input['gate']] * (int)$input['count'] * 100;
     }
+    $lines=['Materiały / urządzenia' => money($materials), 'Robocizna' => money($labor)];
+    if ($vat!==null) $lines+=['Netto'=>money($materials+$labor),'VAT'=>money($vat)];
     return [$input, [
-        'value' => money($materials + $labor), 'label' => 'Koszt orientacyjny',
-        'lines' => ['Materiały / urządzenia' => money($materials), 'Robocizna' => money($labor)],
+        'value' => money($materials + $labor + ($vat??0)), 'label' => $vat===null?'Koszt orientacyjny':'Orientacyjne brutto',
+        'lines' => $lines,
         'configure' => $configure,
     ], null];
 }

@@ -130,8 +130,8 @@ $tests = [
         $cost=bill($plan);
         eq(count($cost['by_type']),4);
         eq($cost['layout']['corners'],4);
-        eq($cost['stats']['corner']??0,0);
-        eq($cost['stats']['start']+$cost['stats']['end'],8);
+        eq($cost['stats']['corner'],2);
+        eq($cost['stats']['start']+$cost['stats']['end'],6);
         eq(count($cost['layout']['warnings']),4);
     },
     'Dwie bramy, dwie furtki i jeden napęd trafiają do cennika raz' => function () {

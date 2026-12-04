@@ -190,7 +190,7 @@ function monitor(page){page.on('pageerror',error=>expectedClientErrors.push(erro
         }
         assert.equal(await page.locator('#planner-side-rows tr').count(),4);
         assert.match(await page.locator('#planner-side-rows').innerText(),/Palisada pozioma/);
-        assert.match(await page.locator('#planner-side-rows').innerText(),/Modułowe Joniec/);
+        assert.match(await page.locator('#planner-side-rows').innerText(),/ROMA Horizon/);
         await page.locator('#planner-edge-select').selectOption('0');
         await page.locator('[data-ral="6005"]').click();
         await page.locator('[data-side=post]').selectOption('80');
@@ -355,7 +355,7 @@ function monitor(page){page.on('pageerror',error=>expectedClientErrors.push(erro
         await mobile.locator('#planner-mode-3d').tap();
         await mobile.locator('#planner-webgl canvas').waitFor();
         await mobile.locator('#planner-mode-2d').tap();
-        await mobile.locator('.planner-inspector summary').tap();
+        await mobile.locator('.planner-inspector > summary').tap();
         assert.equal(await mobile.locator('#planner-edge-select').isVisible(),true);
         await mobile.close();
         passed('Telefon 390 px, zwijane panele, obsługa dotyku i przełączanie podglądu');

@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js';
 import {OrbitControls} from './orbit-controls.js';
-import {addEnvironment, boxBatch, paintBox, sceneResources} from './fence-mesh.js?v=1004';
+import {addEnvironment, boxBatch, paintBox, sceneResources} from './fence-mesh.js?v=joniec';
+import {buildJoniecShell, paintMountedJoniecDevice} from './joniec-mesh.js?v=joniec';
 
 const vector=([x,z])=>new T.Vector3(x/100,0,z/100);
 const centimeters=new Intl.NumberFormat('pl-PL',{maximumFractionDigits:2});
@@ -57,8 +58,9 @@ function buildHardware(box,p,entry,height,inward) {
 
 function makeOpening(run, parent, fixedBox, p, bay, detail) {
     const a=bay.offset/100,w=bay.cm/100;
-    const h=run.style.height/100;
-    const end=trimBay(run,bay.offset+bay.cm,-1),left=trimBay(run,bay.offset,1);
+    const h=bay.leaf_height_mm?bay.leaf_height_mm/1000:run.style.height/100;
+    const end=run.joniec ? .025 : trimBay(run,bay.offset+bay.cm,-1);
+    const left=run.joniec ? .025 : trimBay(run,bay.offset,1);
     const b=a+w-end;
     const sign=bay.direction==='left'?-1:1;
     const refs=[];
@@ -68,8 +70,8 @@ function makeOpening(run, parent, fixedBox, p, bay, detail) {
         parent.add(pivot);
         const batch=boxBatch(pivot);
         const box=batch.box;
-        const style=['concrete','block'].includes(run.style.style)
-            ? {...run.style,style:'horizontal',density:10}:run.style;
+        const style=run.joniec?.gate??(run.style.style==='concrete'
+            ? {...run.style,style:'horizontal',density:10}:run.style);
         paintBox(box,p,start,width,.104,h-.121,style,detail);
         for(const s of [start,start+width])box(p.steel,s,h/2+.033,0,.043,h-.046,.063);
         for(const y of [.098,h+.017])box(p.steel,start+width/2,y,0,width+.04,.05,.077);
@@ -102,7 +104,7 @@ function makeOpening(run, parent, fixedBox, p, bay, detail) {
     } else if(bay.kind==='sliding'){
         const free=bay.blocked?Math.max(0,bay.free/100-.09):bay.tail/100;
         const tail=Math.min(bay.tail/100,free);
-        const x=a+left,z=run.inward*.16;
+        const x=a+left,z=run.inward*(bay.lane_mm?bay.lane_mm/1000:.16);
         const width=b-x;
         const pivot=leaf(0,width,x,z);
         if(tail>.04){
@@ -117,6 +119,12 @@ function makeOpening(run, parent, fixedBox, p, bay, detail) {
         for(const offset of [sign*.22,sign*.55]){
             fixedBox(p.hardware,(sign===1?b:x)+offset,.056,z,.12,.11,.155);
         }
+        if(bay.support_depth_mm){
+            const pier=a+(sign===1?w+.09:-.09);
+            const back=run.inward*bay.support_depth_mm/2000;
+            fixedBox(p.zinc,pier,h*.84,back,.18,.12,.022);
+            fixedBox(p.hardware,pier,h*.84,(back+z)/2,.12,.065,Math.abs(z-back)+.027);
+        }
         if(bay.motor!=='none')fixedBox(p.ash,(sign===1?b:x)+sign*.18,.164,z+run.inward*.16,.30,.32,.24);
         refs.push(f=>{pivot.position.x=x+sign*w*f;});
     } else {
@@ -125,11 +133,19 @@ function makeOpening(run, parent, fixedBox, p, bay, detail) {
         for(const half of pair?[0,1]:[0]){
             const pivotX=half?b:a+left;
             const width=pair?(half?b-middle:middle-pivotX)-.025:b-pivotX-.023;
-            const z=run.inward*.018;
-            const pivot=leaf(half?-width:0,width,pivotX,z);
-            for(const level of [.24,h*.78])fixedBox(p.zinc,pivotX,level,z,.075,.056,.075);
-            if(pair&&bay.motor!=='none')fixedBox(p.hardware,pivotX+(half?-.27:.27),.29,run.inward*.11,.48,.061,.08);
             const inward=run.inward*(bay.direction==='inside'?1:-1);
+            const z=bay.hinge_mm?inward*bay.hinge_mm/1000:run.inward*.018;
+            const pivot=leaf(half?-width:0,width,pivotX,z);
+            for(const level of [.24,h*.78]){
+                fixedBox(p.zinc,pivotX,level,z,.075,.056,.075);
+                if(bay.support_depth_mm){
+                    const back=inward*bay.support_depth_mm/2000;
+                    const pier=pivotX+(half ? .085 : -.085);
+                    fixedBox(p.zinc,pier,level,back,.14,.12,.022);
+                    fixedBox(p.hardware,(pier+pivotX)/2,level,(back+z)/2,.11,.048,Math.abs(z-back)+.03);
+                }
+            }
+            if(pair&&bay.motor!=='none')fixedBox(p.hardware,pivotX+(half?-.27:.27),.29,run.inward*.11,.48,.061,.08);
             refs.push(f=>{pivot.rotation.y=-inward*(half?-1:1)*Math.PI*.5*f;});
         }
     }
@@ -140,7 +156,7 @@ function makeOpening(run, parent, fixedBox, p, bay, detail) {
     return refs;
 }
 
-function buildRun(root, run, palette, detail, motions) {
+function buildRun(root, run, resources, detail, motions) {
     if(!run.enabled)return;
     const group=new T.Group();
     group.position.copy(vector(run.from));
@@ -150,9 +166,12 @@ function buildRun(root, run, palette, detail, motions) {
     root.add(group);
     const batch=boxBatch(group);
     const {box}=batch,h=run.style.height/100,base=run.style.foundation/100;
-    run.posts.forEach(post=>buildPost(box,palette,post,h+base+.060));
+    const palette=resources.fence(run.style);
+    if(run.joniec)buildJoniecShell(box,run,palette,resources.masonry(run.joniec),detail);
+    else run.posts.forEach(post=>buildPost(box,palette,post,h+base+.060));
     for(const bay of run.bays){
         if(bay.kind==='span'){
+            if(run.joniec)continue;
             const first=trimBay(run,bay.offset,1),last=trimBay(run,bay.offset+bay.cm,-1);
             const a=bay.offset/100+first,w=bay.cm/100-first-last;
             if(w<.025)continue;
@@ -161,7 +180,7 @@ function buildRun(root, run, palette, detail, motions) {
                 box(palette.base,a+w/2,base+.009,0,w,.018,.172);
             }
             paintBox(box,palette,a,w,base+.027,h,run.style,detail);
-            if(detail>0&&!['concrete','block'].includes(run.style.style)){
+            if(detail>0&&run.style.style!=='concrete'){
                 const levels=run.style.style.startsWith('mesh')?[.21,.51,.81]:[.16,.83];
                 for(const level of levels)for(const edge of [a,a+w]){
                     box(palette.cap,edge,base+h*level,0,.039,.037,.067);
@@ -173,7 +192,10 @@ function buildRun(root, run, palette, detail, motions) {
             motions.set(bay.id,{set,blocked:bay.blocked??false,fraction:0,next:0});
         }
     }
-    for(const item of run.equipment)buildHardware(box,palette,item,h+base,run.inward);
+    for(const item of run.equipment){
+        if(item.depth_mm)paintMountedJoniecDevice(box,palette,item,run.inward);
+        else buildHardware(box,palette,item,h+base,run.inward);
+    }
     batch.flush();
 }
 
@@ -310,7 +332,7 @@ export function createViewer(container) {
             bounds.expandByPoint(new T.Vector3(x/100+dx,height,y/100+dz));
         });
         if(bounds.isEmpty())bounds.set(new T.Vector3(-3,0,-3),new T.Vector3(3,2,3));
-        bounds.max.y=Math.max(bounds.max.y,2.1,...data.runs.map(r=>(r.style.height+r.style.foundation)/100+.21));
+        bounds.max.y=Math.max(bounds.max.y,2.1,...data.runs.map(r=>r.joniec?r.joniec.max_height_mm/1000+.12:(r.style.height+r.style.foundation)/100+.21));
         bounds.getCenter(center);bounds.getSize(size);
     }
 
@@ -322,7 +344,7 @@ export function createViewer(container) {
         clearInstances(model);clearInstances(surround);clearDimensions(measures);
         stepping.clear();
         motions=new Map();
-        for(const run of data.runs)buildRun(model,run,resources.fence(run.style),detail,motions);
+        for(const run of data.runs)buildRun(model,run,resources,detail,motions);
         motions.forEach((state,id)=>{
             if(previous.has(id)&&!state.blocked){
                 state.next=state.fraction=previous.get(id).next;
@@ -401,17 +423,19 @@ export function createViewer(container) {
                 if(name==='detail'){
                     const opening=run.bays.find(bay=>openingTypes.includes(bay.kind));
                     const mid=opening?(opening.offset+opening.cm*.5)/100:Math.min(run.cm/200,1.45);
-                    low=a.clone().addScaledVector(along,mid-1.42);
-                    high=a.clone().addScaledVector(along,mid+1.42);
+                    const margin=run.joniec&&opening?Math.max(1.42,opening.cm/200+.85):1.42;
+                    low=a.clone().addScaledVector(along,mid-margin);
+                    high=a.clone().addScaledVector(along,mid+margin);
                 }
                 area=new T.Box3().setFromPoints([low,high]);
-                area.max.y=(run.style.height+run.style.foundation)/100+.18;
+                area.max.y=run.joniec?run.joniec.max_height_mm/1000+.12:(run.style.height+run.style.foundation)/100+.18;
                 area.min.addScalar(-.14);
                 area.getCenter(centerTarget);
             }
         }
-        const up={perspective:.98,street:.28,front:.19,yard:.48,top:10,side:.24,detail:.55}[name]??.84;
-        const angle={perspective:.83,street:.52,front:0,yard:-.41,top:0,side:.05,detail:.63}[name]??.6;
+        const masonryStudio=run?.joniec && !('objects' in data);
+        const up={perspective:.98,street:masonryStudio ? .18 : .28,front:.19,yard:.48,top:10,side:.24,detail:.55}[name]??.84;
+        const angle={perspective:.83,street:masonryStudio ? .32 : .52,front:0,yard:-.41,top:0,side:.05,detail:.63}[name]??.6;
         const direction=outward.clone().multiplyScalar(name==='yard'?-1:1).addScaledVector(along,angle);
         if(name==='top')direction.multiplyScalar(.015);
         direction.y=up;

@@ -1,0 +1,142 @@
+<?php
+declare(strict_types=1);
+
+function joniecMaterialBill(array $side,array $run,array $pricing): array
+{
+    $catalog = $pricing['joniec'];
+    $g = $run['joniec'];
+    $j = $g['settings'];
+    $rates = $catalog['rates'];
+    $items = [];
+    $stats = [];
+    $add = static function(string $label,int|float $quantity,string $unit,int $rate,string $group='materials') use (&$items): void {
+        plannerItem($items,$label,$quantity,$unit,$rate,$group);
+    };
+
+    $postPieces = $pierCaps = $steel = $masonryPosts = 0;
+    $sealedArea = 0.0;
+    $verticalLength = 0.0;
+    foreach ($run['posts'] as $post) {
+        $stats[$post['role']] = ($stats[$post['role']]??0)+1;
+        if ($post['kind']==='steel') {
+            $steel++;
+            continue;
+        }
+        $masonryPosts++;
+        $postPieces+=$post['layers'];
+        $pierCaps+=$post['cap']['count']??0;
+        $sealedArea += ($post['w_mm']+$post['d_mm'])*2*$post['h_mm']/1000000;
+        $verticalLength += ($post['h_mm']+$j['footing_depth'])/1000*$j['vertical_rods'];
+    }
+    $stats['post_blocks']=$postPieces;
+    $stats['post_caps']=$pierCaps;
+    $stats['steel_supports']=$steel;
+    $postUnit = str_contains($j['post_sku'],'+')?'kpl.':'szt.';
+    $add('Bloczki słupkowe · '.$j['post_sku'],$postPieces,$postUnit,$catalog['blocks'][$j['post_sku']][4]);
+    if ($pierCaps) {
+        $sku=$catalog['blocks'][$j['post_sku']][3];
+        $add('Daszki słupkowe · '.$sku,$pierCaps,'szt.',$catalog['caps'][$sku][3]);
+    }
+    $add('Niezależne stalowe słupki bramowe',$steel,'szt.',$rates['steel_support']);
+
+    $base = $g['base'];
+    $wall = $j['infill']==='wall';
+    $wallPieces = $basePieces = $baseCaps = 0;
+    $infill = $catalog['infills'][$j['infill']][1] ?? null;
+    $metalLength = $masonryLength = 0.0;
+    $cutCount = 0;
+    $infillCount = 0;
+    $byWidth = [];
+    $chamberLitres = 0.0;
+    $missing = [];
+    $postLitres = $catalog['chambers'][$j['post_sku']]??($j['post_litres']===''?null:$j['post_litres']);
+    if ($postPieces && $postLitres===null) {
+        $missing[$j['post_sku']]=true;
+    } elseif ($postPieces) {
+        $chamberLitres += $postPieces*$postLitres;
+    }
+    $baseLitres = $catalog['chambers'][$base['sku']]??($j['base_litres']===''?null:$j['base_litres']);
+    foreach ($run['bays'] as $bay) {
+        if ($bay['kind']!=='span') {
+            continue;
+        }
+        $width = $bay['to_mm']-$bay['from_mm'];
+        if ($bay['courses']) {
+            $pieces = (int)ceil($width/$base['w'])*$bay['courses'];
+            if ($wall) {
+                $wallPieces+=$pieces;
+            } else {
+                $basePieces+=$pieces;
+            }
+            $baseCaps += $base['cap']?(int)ceil($width/$base['cap']['w']):0;
+            $masonryLength += $width/1000;
+            $sealedArea += $bay['courses']*$base['h']*$width*2/1000000;
+            if ($baseLitres===null) {
+                $missing[$base['sku']]=true;
+            } else {
+                $chamberLitres += ($width/$base['w'])*$bay['courses']*$baseLitres;
+            }
+        }
+        if ($infill!==null) {
+            $metalLength += $width/1000;
+            $infillCount++;
+            $cutCount+=(int)$bay['cut'];
+            $byWidth[$width] = ($byWidth[$width]??0)+1;
+        }
+    }
+    if ($byWidth) {
+        $meter = $pricing['types'][$infill][1]*$pricing['heights'][$side['height']]
+            + 100*($pricing['models'][$infill][$side['model']][1]+$pricing['colors'][$side['color']][2]);
+        $factor = str_starts_with($g['infill']['style'],'mesh') ? 1
+            : (100+intdiv($g['infill']['profile']-40,4)+intdiv(40-$g['infill']['spacing'],4))/100;
+        foreach ($byWidth as $width=>$count) {
+            $add('Przęsło metalowe · '.mmLabel($width),$count,'szt.',(int)round($meter*$width/1000*$factor));
+        }
+    }
+    $stats += ['blocks'=>$postPieces+$wallPieces+$basePieces,'base_blocks'=>$basePieces,'wall_blocks'=>$wallPieces,
+        'wall_caps'=>$baseCaps,'spans'=>$infillCount,'cuts'=>$cutCount];
+    $add('Bloczki podmurówki · '.$base['sku'],$basePieces,'szt.',$catalog['blocks'][$base['sku']][4],'foundation');
+    $add('Bloczki muru · '.$base['sku'],$wallPieces,'szt.',$catalog['blocks'][$base['sku']][4]);
+    if ($baseCaps) {
+        $add('Daszki murkowe · '.$base['cap']['sku'],$baseCaps,'szt.',$catalog['caps'][$base['cap']['sku']][3],'foundation');
+    }
+
+    $jointArea = $masonryLength*$base['d']/1000+($pierCaps? $masonryPosts*$catalog['blocks'][$j['post_sku']][0]*$catalog['blocks'][$j['post_sku']][1]/1000000:0);
+    $add('Klej montażowy do daszków i połączeń',ceil($stats['blocks']/14+($baseCaps+$pierCaps)/8),'kart.',$rates['glue']);
+    $add('Kotwy chemiczne do mocowań',$infillCount*4,'szt.',$rates['chemical']);
+    $add('Uchwyty i mocowania przęseł',$infillCount*4,'szt.',$rates['mount']);
+    $gateCount=count(array_filter($run['bays'],static fn($b)=>in_array($b['kind'],['sliding','swing','wicket'],true)));
+    $add('Mocowania bram i furtek',$gateCount,'kpl.',$rates['mount']*7);
+    if ($gateCount && !$steel) {
+        $add('Kotwy chemiczne w słupkach przy otworach',$gateCount*4,'szt.',$rates['chemical']);
+    }
+
+    $width = $j['footing_width']/1000;
+    $depth = $j['footing_depth']/1000;
+    $footingLength = array_sum(array_map(static fn(array $a)=>$a[1]-$a[0],$g['footings']))/1000;
+    $foundation = $footingLength*$width*$depth;
+    $stats['concrete']=round($foundation+$chamberLitres/1000,3);
+    $stats['foundations']=count($g['footings']);
+    $stats['fill_litres']=round($chamberLitres,2);
+    $add('Beton fundamentowy',round($foundation,3),'m³',$pricing['design_rates']['concrete'],'foundation');
+    $fillLabel = $j['post_litres']===''&&$j['base_litres']==='' ? 'Beton do zalewania bloczków' : 'Beton do zalewania · część wg podanej pojemności';
+    $add($fillLabel,round($chamberLitres/1000,3),'m³',$pricing['design_rates']['concrete'],'foundation');
+    foreach (array_keys($missing) as $sku) {
+        $items[] = ['label'=>'Beton do zalewania · '.$sku.' · ilość do potwierdzenia',
+            'quantity'=>0,'unit'=>'m³','price'=>0,'amount'=>0,'group'=>'foundation'];
+    }
+    $add('Izolacja pozioma fundamentu',round($footingLength*$width,2),'m²',$rates['waterproof'],'foundation');
+    $add('Impregnat do bloczków i daszków',round(($sealedArea+$jointArea)*.22,2),'l',$rates['treatment']);
+    $unitWeight = static fn(int $diameter): float => M_PI*($diameter/2000)**2*7850;
+    $add('Zbrojenie pionowe Ø'.$j['vertical_diameter'],round($verticalLength*$unitWeight($j['vertical_diameter']),2),'kg',$rates['rebar_kg'],'foundation');
+    $horizontal = $footingLength*$j['horizontal_rods'];
+    $add('Zbrojenie poziome Ø'.$j['horizontal_diameter'],round($horizontal*$unitWeight($j['horizontal_diameter']),2),'kg',$rates['rebar_kg'],'foundation');
+    if ($side['labor']) {
+        $add('Roboty ziemne',round($foundation,3),'m³',$rates['earthworks'],'prep');
+        $add('Wykonanie fundamentu',round($footingLength,2),'m',$rates['footing_labor'],'labor');
+        $add('Murowanie · słupki, podmurówka i mur',$stats['blocks'],'moduł',$rates['masonry_labor'],'labor');
+        $add('Montaż przęseł',round($metalLength,2),'m',$pricing['mounting'][$infill??'joniec']*100,'labor');
+        $add('Utrudnienia terenowe',$footingLength,'m',$pricing['design_rates']['prep'][$side['ground']],'prep');
+    }
+    return [$items,$stats];
+}

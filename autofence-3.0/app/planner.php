@@ -12,7 +12,7 @@ const PLANNER_APERTURES = [
     'sliding'=>'Brama przesuwna','swing'=>'Brama dwuskrzydłowa','wicket'=>'Furtka','barrier'=>'Szlaban','gap'=>'Przerwa technologiczna',
 ];
 const PLANNER_EQUIPMENT = [
-    'special-post'=>'Słupek specjalny','masonry-post'=>'Słupek murowany','intercom'=>'Wideodomofon','photocells'=>'Fotokomórki','lighting'=>'Oświetlenie',
+    'special-post'=>'Słupek specjalny','masonry-post'=>'Słupek murowany','intercom'=>'Wideodomofon','photocells'=>'Fotokomórki','lighting'=>'Oświetlenie','letterbox'=>'Skrzynka na listy',
 ];
 
 function plannerSideDefaults(): array
@@ -99,6 +99,15 @@ function normalizePlannerSide(mixed $raw, array $p, int $length): array
         $value=$raw[$key]??$side[$key];
         if (!allowedKey($value,$choices)) throw new DomainException('Nieprawidłowa opcja: '.$key.'.');
         $side[$key]=is_int($side[$key])?(int)$value:(string)$value;
+    }
+    if ($side['type']==='joniec') {
+        $options=$raw['joniec']??['infill'=>'wall','base_layers'=>$side['foundation']==='none'?0:2];
+        if (!is_array($options)) throw new DomainException('Nieprawidłowa konfiguracja murków JONIEC.');
+        $side['joniec']=normalizeJoniec($options,$p['joniec']);
+        foreach (['profile'=>[20,40,80],'spacing'=>[20,40,60]] as $key=>$values) {
+            $value=(int)($raw[$key]??40);
+            $side[$key]=in_array($value,$values,true)?$value:40;
+        }
     }
     $widths=plannerOpeningOptions($p);
     $openings=[]; $markers=[]; $equipment=[];

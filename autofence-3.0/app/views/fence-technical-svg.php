@@ -31,7 +31,7 @@
             <?php
             $run = $panel['run'];
             if ($panel['kind'] === 'elevation') {
-                require __DIR__ . '/fence-elevation-row.php';
+                require __DIR__ . (isset($run['joniec'])?'/joniec-elevation.php':'/fence-elevation-row.php');
             } else {
                 $bay = $panel['bay'];
                 require __DIR__ . '/fence-opening-plan.php';
