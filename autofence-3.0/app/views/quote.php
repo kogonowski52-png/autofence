@@ -27,7 +27,10 @@ $quoteErrors = $quote['errors'];
                             <input type="hidden" name="config" value="1">
                             <?php foreach (fenceFields($quote['fence']) as $field => $value): ?><input type="hidden" name="<?= e($field) ?>" value="<?= e($value) ?>"><?php endforeach; ?>
                         <?php endif; ?>
-                        <div class="trap-field" aria-hidden="true"><label>Witryna<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+                        <?php if ($quote['planner']): ?>
+                            <input type="hidden" name="planner_project" value="<?= e(json_encode($quote['planner']['project'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE)) ?>">
+                        <?php endif; ?>
+                        <div class="trap-field"  aria-hidden="true"><label>Witryna<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
                         <fieldset <?= $quote['enabled'] ? '' : 'disabled' ?>>
                             <div class="field-grid">
                                 <?php foreach ([
@@ -51,8 +54,8 @@ $quoteErrors = $quote['errors'];
                                     <?php if (isset($quoteErrors['project_type'])): ?><p class="field-error" id="error-project"><?= e($quoteErrors['project_type']) ?></p><?php endif; ?>
                                 </div>
                                 <div class="form-field full-field">
-                                    <label for="quote-message">Opis projektu<?= $quote['fence'] ? ' (opcjonalnie)' : '' ?></label>
-                                    <textarea id="quote-message" name="message" rows="5" maxlength="2000" <?= $quote['fence'] ? '' : 'required minlength="10"' ?>
+                                    <label for="quote-message">Opis projektu<?= ($quote['fence']||$quote['planner']) ? ' (opcjonalnie)' : '' ?></label>
+                                    <textarea id="quote-message" name="message" rows="5" maxlength="2000" <?= ($quote['fence']||$quote['planner']) ? '' : 'required minlength="10"' ?>
                                         placeholder="Podaj wymiary, termin lub informacje o terenie." <?= isset($quoteErrors['message']) ? 'aria-invalid="true" aria-describedby="error-message"' : '' ?>><?= e($quoteFields['message'] ?? '') ?></textarea>
                                     <?php if (isset($quoteErrors['message'])): ?><p class="field-error" id="error-message"><?= e($quoteErrors['message']) ?></p><?php endif; ?>
                                 </div>
@@ -64,8 +67,19 @@ $quoteErrors = $quote['errors'];
                     </form>
                 </section>
                 <aside class="tool-card summary-card" aria-labelledby="quote-summary-title">
-                    <h2 id="quote-summary-title"><?= $quote['fence'] ? 'Dołączona konfiguracja' : 'Przygotuj dobre zapytanie' ?></h2>
-                    <?php if ($quote['fence']): ?>
+                    <h2 id="quote-summary-title"><?= $quote['planner']?'Dołączony projekt działki':($quote['fence']?'Dołączona konfiguracja':'Przygotuj dobre zapytanie') ?></h2>
+                    <?php if ($quote['planner']): $plan=$quote['planner']; ?>
+                        <p><?= e($plan['project']['name']) ?></p>
+                        <dl class="cost-lines">
+                            <div><dt>Długość ogrodzenia</dt><dd><?= e(meters($plan['fence_cm'])) ?></dd></div>
+                            <div><dt>Długość przęseł</dt><dd><?= e(meters($plan['layout']['span_cm'])) ?></dd></div>
+                            <div><dt>Netto</dt><dd><?= e(money($plan['net'])) ?></dd></div>
+                            <div><dt>VAT</dt><dd><?= e(money($plan['vat'])) ?></dd></div>
+                        </dl>
+                        <div class="cost-total"><span>Suma brutto</span><strong id="planner-quote-total"><?= e(money($plan['total'])) ?></strong></div>
+                        <?php if ($pricing['demo']): ?><p class="field-hint">Ceny demonstracyjne</p><?php endif; ?>
+                        <a class="text-link" href="/planer-ogrodzenia">Wróć do planera <?= icon('arrow') ?></a>
+                    <?php elseif ($quote['fence']): ?>
                         <dl class="cost-lines">
                             <?php foreach (fenceSummary($quote['fence'], $pricing) as $label => $value): ?><div><dt><?= e($label) ?></dt><dd><?= e($value) ?></dd></div><?php endforeach; ?>
                         </dl>

@@ -165,8 +165,7 @@ dialog > img { height: min(25vh, 220px); object-fit: cover; }
     .estimate form { gap: 16px; }
     .category-label, .advantage { gap: 9px; padding-inline: 9px; }
 }
-@media (max-width: 900px) {
-    :root { --top: 58px; --scale: 1px; }
+@media (max-width: 1020px) {
     .header-inner { grid-template-columns: 1fr auto auto; gap: 12px; }
     .header-cta { grid-row: 1; grid-column: 2; padding-inline: 12px; }
     .mobile-toggle { grid-row: 1; grid-column: 3; display: grid; place-items: center; width: 43px; height: 43px; padding: 0; background: white; border: 1px solid var(--line); border-radius: 5px; }
@@ -174,6 +173,9 @@ dialog > img { height: min(25vh, 220px); object-fit: cover; }
     .navigation.active { display: block; }
     .navigation > a, .nav-group > summary { min-height: 44px; padding: 8px 4px; border-top: 1px solid var(--line); }
     .mega { position: static; transform: none; width: 100%; box-shadow: none; grid-template-columns: repeat(auto-fit,minmax(135px,1fr)); padding: 8px; }
+}
+@media (max-width: 900px) {
+    :root { --top: 58px; --scale: 1px; }
     .hero-inner { width: 92%; }
     .estimate { width: 90%; }
     .estimate form { gap: 11px; padding-inline: 12px; }

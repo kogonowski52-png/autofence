@@ -9,6 +9,10 @@ $pricing = require __DIR__ . '/config/pricing.php';
 require __DIR__ . '/app/content.php';
 require __DIR__ . '/app/estimates.php';
 require __DIR__ . '/app/design.php';
+require __DIR__ . '/app/fence-geometry.php';
+require __DIR__ . '/app/planner.php';
+require __DIR__ . '/app/planner-estimate.php';
+require __DIR__ . '/app/planner-api.php';
 require __DIR__ . '/app/calculators.php';
 require __DIR__ . '/app/fence-scene.php';
 require __DIR__ . '/app/quotes.php';
@@ -24,6 +28,11 @@ if (!$config['index']) {
     header('X-Robots-Tag: noindex, nofollow');
 }
 
+if (in_array($path,['/api/planer','/api/planer/warianty','/api/planer/udostepnij'],true)) {
+    handlePlannerAPI($path,$method,$config,$pricing);
+    return;
+}
+
 if ($path === '/api/konfigurator') {
     header('X-Robots-Tag: noindex');
     header('Cache-Control: no-store');
@@ -37,7 +46,7 @@ if ($path === '/api/konfigurator') {
     $configuration = fenceConfiguration($_GET, $pricing);
     if ($configuration === null) {
         http_response_code(422);
-        echo '{"error":"Sprawdź długość po odjęciu otworów, sumę własnych odcinków i przypisanie automatyki do bramy."}';
+        echo '{"error":"Sprawdź wymiary, sumę własnych odcinków i przypisanie automatyki do bramy. Otwory muszą zmieścić się na wybranym boku, a każde pole przęsła musi mieć co najmniej 0,50 m."}';
         return;
     }
     $payload = ['costs' => estimateFence($configuration, $pricing), 'fields' => fenceFields($configuration)];
@@ -54,7 +63,7 @@ $base = rtrim($config['url'], '/');
 $projects = array_column(json_decode(file_get_contents(__DIR__ . '/app/projects.json'), true, 512, JSON_THROW_ON_ERROR),null,'slug');
 $projectCategories=['palisadowe'=>'Palisadowe','zaluzjowe'=>'Żaluzjowe','murowane'=>'Murowane i mieszane'];
 $projectServices=['ogrodzenie'=>'Ogrodzenia','brama'=>'Bramy','furtka'=>'Furtki','wideodomofon'=>'Wideodomofony'];
-$publicPaths = ['/', '/konfigurator', '/kalkulatory', '/poradniki', '/realizacje'];
+$publicPaths = ['/', '/konfigurator', '/planer-ogrodzenia', '/kalkulatory', '/poradniki', '/realizacje'];
 foreach ($projects as $slug=>$project) $publicPaths[]='/realizacje/'.$slug;
 foreach (array_keys($calculators) as $slug) {
     $publicPaths[] = '/kalkulatory/' . $slug;
@@ -107,6 +116,24 @@ if ($redirectedGone) {
     $configurationError = $configuration === null;
     $configuration ??= fenceConfiguration(['advanced'=>'1','length'=>'16'], $pricing);
     $estimate = estimateFence($configuration, $pricing);
+} elseif ($path === '/planer-ogrodzenia') {
+    $page=array_replace($page, ['view'=>'planner','title'=>'Planer ogrodzenia działki 2D i 3D',
+        'heading'=>'AutoFence Smart Property Planner',
+        'description'=>'Zaprojektuj ogrodzenie całej działki online. Narysuj obwód, rozplanuj bramy i furtki, zobacz model 3D i oblicz koszt materiałów oraz montażu.',
+        'lead'=>'Narysuj działkę, zaplanuj wjazd i policz koszt ogrodzenia dla każdego boku.',
+        'crumbs'=>[['Planer ogrodzenia działki',$path]]]);
+    $sharedProject=null;
+    $sharedError=false;
+    if ($_GET) header('X-Robots-Tag: noindex, follow');
+    if (isset($_GET['projekt'])) {
+        header('X-Robots-Tag: noindex, nofollow');
+        header('Cache-Control: no-store');
+        header('Referrer-Policy: no-referrer');
+        try {
+            $sharedProject=is_string($_GET['projekt'])?readSharedPlanner($_GET['projekt'],$config,$pricing):null;
+        } catch (Throwable $e) { error_log('AutoFence shared plan could not be loaded'); }
+        if (!$sharedProject) { http_response_code(404); $sharedError=true; }
+    }
 } elseif ($path === '/kalkulatory') {
     $page = array_replace($page, ['view' => 'calculators', 'title' => 'Kalkulatory kosztów i materiałów', 'description' => 'Oblicz koszt ogrodzenia, bramy i automatyki, oszacuj robociznę lub policz panele i słupki.', 'crumbs' => [['Kalkulatory', $path]]]);
 } elseif (str_starts_with($path, '/kalkulatory/') && isset($calculators[substr($path, strlen('/kalkulatory/'))])) {

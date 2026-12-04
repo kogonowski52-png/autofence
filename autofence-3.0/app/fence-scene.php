@@ -13,7 +13,13 @@ function fenceScene(array $configuration, array $pricing): array
     if ($configuration['wicket']) {
         $openings[] = ['kind' => 'wicket', 'width' => ($configuration['design']['wicket_width'] ?? $pricing['wicket']['width']), 'powered' => false];
     }
+    $project=isset($configuration['design'])?studioProperty($configuration,$pricing):null;
+    $layout=$project?plannerRuns($project,$pricing):null;
     return [
+        'runs'=>$layout['runs']??[],
+        'warnings'=>$layout['warnings']??[],
+        'boundary'=>$project['points']??[],
+        'closed'=>$project['closed']??false,
         'length' => $configuration['length_cm'],
         'height' => $configuration['height'],
         'foundation' => $configuration['foundation'] === 'none' ? 0 : ($configuration['design']['base_height'] ?? $pricing['foundations'][$configuration['foundation']][2]),
@@ -21,7 +27,7 @@ function fenceScene(array $configuration, array $pricing): array
         'density' => $pricing['models'][$configuration['type']][$configuration['model']][2],
         'color' => $pricing['colors'][$configuration['color']][1],
         'openings' => $openings,
-        'plan' => designPlan($configuration, $pricing),
+        'plan' => $layout ? array_column($layout['runs'],'bays') : designPlan($configuration, $pricing),
         'details' => $configuration['design'] ?? [],
         'block_width' => $pricing['design_rates']['block_widths'][$configuration['model']],
         'powered' => $configuration['motor'] !== 'none',

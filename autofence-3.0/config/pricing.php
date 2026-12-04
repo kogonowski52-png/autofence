@@ -56,5 +56,13 @@ return [
         'intercom'=>102000,'intercom_install'=>22000,'prep'=>['level'=>0,'slope'=>1700,'complex'=>3100],
         'transport'=>310,'vat'=>23,
     ],
+    'planner' => [
+        'minimum_span'=>50, 'sliding_tail_percent'=>33,
+        'barrier'=>[250=>285000,300=>320000,400=>380000],
+        'equipment'=>['special-post'=>14500,'masonry-post'=>46800,'intercom'=>102000,'photocells'=>24900,'lighting'=>33000],
+        'equipment_install'=>['special-post'=>7500,'masonry-post'=>19000,'intercom'=>22000,'photocells'=>11500,'lighting'=>9000],
+        'barrier_install'=>56000,
+        'variants'=>['economy'=>'Ekonomiczny','standard'=>'Standardowy','premium'=>'Premium','installed'=>'Z montażem','materials'=>'Bez montażu'],
+    ],
     'demo' => true,
 ];

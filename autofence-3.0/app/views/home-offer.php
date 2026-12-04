@@ -27,6 +27,17 @@
     </div>
     <p class="section-note">Karty pokazują przykładowe wypełnienia. Zdjęcie palisady pochodzi z galerii Bramtex.</p>
 </section>
+<section class="config-promo planner-promo home-section" aria-labelledby="planner-promo-heading" data-reveal>
+    <div class="config-promo-copy">
+        <h2 class="ruled" id="planner-promo-heading">Zaplanuj ogrodzenie całej działki</h2>
+        <p>Wprowadź wymiary, rozmieść bramę i furtki oraz dobierz ogrodzenie osobno do każdego boku. Zobacz rzut 2D, przejdź do widoku 3D i pobierz kosztorys z zestawieniem materiałów.</p>
+        <a href="/planer-ogrodzenia" class="button">Otwórz planer działki <?= icon('arrow') ?></a>
+    </div>
+    <figure class="planner-promo-image">
+        <?= photo('real-palisada-przy-chodniku', 'Palisada na froncie posesji przy chodniku', '(max-width: 760px) 90vw, 46vw') ?>
+        <figcaption>Realizacja Bramtex</figcaption>
+    </figure>
+</section>
 <section id="porownanie" class="home-section compare-section" aria-labelledby="compare-heading" data-reveal>
     <div class="section-heading"><div><h2 class="ruled" id="compare-heading">Najpopularniejsze rodzaje ogrodzeń</h2><p>Porównaj stopień osłony, charakter wypełnienia i najczęstsze zastosowania.</p></div></div>
     <div class="comparison-table">

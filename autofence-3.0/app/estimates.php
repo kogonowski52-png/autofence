@@ -146,7 +146,10 @@ function fenceSummary(array $configuration, array $pricing): array
         $d=$configuration['design'];
         $summary['Cała linia z otworami']=meters($configuration['length_cm']+$configuration['sliding']+$configuration['swing']+$configuration['wicket']*$d['wicket_width']);
         $summary['Rozstaw słupków']=meters($d['module']);
-        $summary['Narożniki']=(string)$d['corners'];
+        $summary['Narożniki']=$d['path_mode']==='rectangle'?'4':(string)$d['corners'];
+        if ($d['path_mode']==='rectangle') {
+            $summary['Wymiary działki']=meters(decimalCentimeters($d['plot_width'],100,125000)).' × '.meters(decimalCentimeters($d['plot_depth'],100,125000));
+        }
         if ($d['segments']!=='') $summary['Odcinki przęseł']=str_replace(';',' + ',str_replace('.',',',$d['segments'])).' m';
         $summary['Dojazd']=str_replace('.',',',$d['distance']).' km';
     }

@@ -1,9 +1,10 @@
+import {download, pdfLibrary, saveFile} from './planner-documents.js?v=1004';
+
 const form = document.querySelector('#fence-configurator');
 const byId = id => document.getElementById(id);
 let current = JSON.parse(byId('initial-design').textContent);
 let viewer;
 let visible = false;
-let library;
 const variants = [];
 const sceneCard = document.querySelector('.scene-card');
 const amount = value => new Intl.NumberFormat('pl-PL', {style:'currency',currency:'PLN'}).format(value/100);
@@ -23,7 +24,15 @@ function refresh() {
     body.replaceChildren();
     for(const item of costs().items) row(body,[item.label,item.quantity,item.unit,amount(item.price),amount(item.amount)]);
     byId('document-totals').replaceChildren(...summarize().map(text=>Object.assign(document.createElement('strong'),{textContent:text})));
-    byId('gate-motion').hidden=!model().openings.length;
+    const openingLabel={sliding:'Brama przesuwna',swing:'Brama dwuskrzydłowa',wicket:'Furtka'};
+    const openings=model().runs.flatMap(run=>run.bays.filter(bay=>openingLabel[bay.kind]));
+    const chooser=byId('studio-opening'), previous=chooser.value;
+    chooser.replaceChildren(new Option('Wszystkie',''),...openings.map(bay=>new Option(openingLabel[bay.kind]+(bay.blocked?' (kolizja)':''),bay.id)));
+    chooser.value=openings.some(bay=>bay.id===previous)?previous:'';
+    byId('gate-motion').hidden=byId('studio-opening-label').hidden=!openings.length;
+    const warnings=byId('studio-warnings');
+    warnings.replaceChildren(...model().warnings.map(warning=>Object.assign(document.createElement('li'),{textContent:warning})));
+    warnings.hidden=!model().warnings.length;
     byId('mobile-design-total').textContent=amount(costs().total);
     if(visible) viewer.build(model());
 }
@@ -33,7 +42,7 @@ function mode(enable) {
     byId('fence-webgl').hidden=!enable;
     byId('fence-preview').hidden=enable;
     byId('camera-tools').hidden=!enable;
-    byId('studio-full').hidden=!enable||!sceneCard.requestFullscreen;
+    byId('studio-full').hidden=!enable;
     byId('show-3d').textContent=viewer?'Widok 3D':'Uruchom 3D';
     byId('show-3d').setAttribute('aria-pressed',String(enable));
     byId('show-2d').setAttribute('aria-pressed',String(!enable));
@@ -44,9 +53,8 @@ byId('show-3d').addEventListener('click',async()=>{
     button.disabled=true;
     byId('studio-status').hidden=true;
     try{
-        mode(true);
         if(!viewer){
-            const {createViewer}=await import('./fence-3d.js');
+            const {createViewer}=await import('./fence-3d.js?v=1004');
             viewer=createViewer(byId('fence-webgl'));
         }
         mode(true);
@@ -60,13 +68,36 @@ byId('show-3d').addEventListener('click',async()=>{
 });
 byId('show-2d').addEventListener('click',()=>mode(false));
 byId('camera-view').addEventListener('change',e=>viewer?.view(e.target.value));
-byId('camera-reset').addEventListener('click',()=>{byId('camera-view').value='street';viewer?.view('street');});
+byId('camera-reset').addEventListener('click',()=>{byId('camera-view').value='street';viewer?.fit();});
+byId('studio-quality').addEventListener('change',e=>viewer?.quality(e.target.value));
+byId('studio-dimensions').addEventListener('change',e=>viewer?.dimensions(e.target.checked));
 byId('show-environment').addEventListener('change',e=>viewer?.environment(e.target.checked));
-byId('gate-motion').addEventListener('click',()=>viewer?.animate());
-byId('studio-full').addEventListener('click',async()=>{
-    try { if(document.fullscreenElement) await document.exitFullscreen(); else await sceneCard.requestFullscreen(); }
-    catch {byId('studio-status').textContent='Przeglądarka odmówiła przełączenia pełnego ekranu.';byId('studio-status').hidden=false;}
+byId('gate-motion').addEventListener('click',()=>{
+    const id=byId('studio-opening').value;
+    const moved=id?viewer?.toggleGate(id):viewer?.animate();
+    byId('studio-status').textContent='Brak miejsca na otwarcie. Sprawdź uwagę pod podglądem.';
+    byId('studio-status').hidden=!!moved;
 });
+function expandStudio(expanded){
+    sceneCard.classList.toggle('studio-expanded',expanded);
+    document.body.classList.toggle('planner-modal-open',expanded);
+    byId('studio-full').textContent=expanded?'Opuść pełny ekran':'Pełny ekran';
+}
+document.addEventListener('fullscreenchange',()=>{byId('studio-full').textContent=document.fullscreenElement?'Opuść pełny ekran':'Pełny ekran';});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sceneCard.classList.contains('studio-expanded'))expandStudio(false);});
+byId('studio-full').addEventListener('click',async()=>{
+    try {
+        if(document.fullscreenElement)await document.exitFullscreen();
+        else if(sceneCard.classList.contains('studio-expanded'))expandStudio(false);
+        else if(sceneCard.requestFullscreen&&document.fullscreenEnabled)await sceneCard.requestFullscreen();
+        else expandStudio(true);
+    } catch {expandStudio(true);}
+});
+byId('fence-webgl').addEventListener('webglcontextlost',()=>{
+    viewer?.destroy();viewer=null;mode(false);
+    byId('studio-status').textContent='WebGL został zatrzymany. Aktywny jest schemat 2D.';
+    byId('studio-status').hidden=false;
+},true);
 form.addEventListener('autofence:estimate',e=>{current=e.detail;refresh();});
 refresh();
 if (matchMedia('(max-width: 700px)').matches) {
@@ -89,15 +120,6 @@ picker.addEventListener('click',event=>{
     familySelect.dispatchEvent(new Event('change',{bubbles:true}));
 });
 
-function download(url,name) {
-    const a=Object.assign(document.createElement('a'),{href:url,download:name});
-    a.click();
-}
-function save(content,type,name) {
-    const url=URL.createObjectURL(new Blob([content],{type}));
-    download(url,name);
-    setTimeout(()=>URL.revokeObjectURL(url),2000);
-}
 function guard(action) {
     return async () => {
         if(!chosen()){report('Zaczekaj na poprawną wycenę.');return;}
@@ -118,9 +140,9 @@ async function snapshot() {
 byId('download-image').onclick=guard(async()=>download(await snapshot(),'autofence-projekt.png'));
 byId('download-materials').onclick=guard(()=>{
     const csv=[['Pozycja','Ilość','Jednostka','Cena netto PLN','Wartość netto PLN'],...costs().items.map(i=>[i.label,i.quantity,i.unit,(i.price/100).toFixed(2),(i.amount/100).toFixed(2)])];
-    save('\uFEFF'+csv.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\r\n'),'text/csv;charset=utf-8','autofence-materialy.csv');
+    saveFile('\uFEFF'+csv.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\r\n'),'text/csv;charset=utf-8','autofence-materialy.csv');
 });
-byId('save-design').onclick=guard(()=>save(JSON.stringify({version:1,fields:current.fields},null,2),'application/json','autofence-projekt.json'));
+byId('save-design').onclick=guard(()=>saveFile(JSON.stringify({version:1,fields:current.fields},null,2),'application/json','autofence-projekt.json'));
 function designURL(fields) {return '/konfigurator?'+new URLSearchParams(fields);}
 byId('load-design').onchange=async e=>{
     const f=e.target.files[0];
@@ -161,17 +183,6 @@ function showVariants(){
         remove.onclick=()=>{variants.splice(i,1);showVariants();};
         card.append(label,link,remove);root.append(card);
     });
-}
-async function pdfLibrary(){
-    if(!library)library=Promise.all([
-        new Promise((resolve,reject)=>{
-            const s=document.createElement('script');s.src='/assets/jspdf.umd.min.js';s.onload=resolve;s.onerror=reject;document.head.append(s);
-        }),
-        fetch('/assets/DejaVuSans.ttf').then(async r=>{if(!r.ok)throw new Error();return new Promise((resolve,reject)=>r.blob().then(blob=>{
-            const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(blob);
-        },reject));})
-    ]).then(([,font])=>font).catch(err=>{library=null;throw err;});
-    return library;
 }
 byId('download-pdf').onclick=guard(async()=>{
     const button=byId('download-pdf');button.disabled=true;

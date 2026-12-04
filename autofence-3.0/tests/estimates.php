@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 require __DIR__ . '/../app/estimates.php';
 require __DIR__ . '/../app/design.php';
+require __DIR__ . '/../app/fence-geometry.php';
+require __DIR__ . '/../app/planner.php';
+require __DIR__ . '/../app/planner-estimate.php';
 require __DIR__ . '/../app/calculators.php';
 require __DIR__ . '/../app/fence-scene.php';
 require __DIR__ . '/../app/views/components.php';

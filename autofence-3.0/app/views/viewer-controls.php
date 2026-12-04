@@ -6,9 +6,13 @@
 <div id="fence-webgl" hidden></div>
 <div id="fence-preview"><?= fenceElevation(fenceScene($configuration, $pricing)) ?></div>
 <div class="studio-toolbar" id="camera-tools" hidden>
-    <label>Widok <select id="camera-view"><option value="street">Od ulicy</option><option value="front">Od frontu</option><option value="yard">Od posesji</option><option value="top">Z góry</option><option value="detail">Detal</option></select></label>
-    <button class="studio-button" type="button" id="camera-reset">Reset</button>
-    <button class="studio-button" type="button" id="gate-motion" hidden>Bramy i furtka</button>
+    <label>Widok <select id="camera-view"><option value="street">Od ulicy</option><option value="perspective">Perspektywa</option><option value="front">Od frontu</option><option value="yard">Od posesji</option><option value="top">Z góry</option><option value="detail">Detal</option></select></label>
+    <button class="studio-button" type="button" id="camera-reset">Dopasuj projekt</button>
+    <label>Jakość <select id="studio-quality"><option value="auto">Automatyczna</option><option value="low">Niska</option><option value="medium">Średnia</option><option value="high">Wysoka</option></select></label>
+    <label><input id="studio-dimensions" type="checkbox"> Wymiary</label>
     <label><input id="show-environment" type="checkbox" checked> Otoczenie</label>
+    <label id="studio-opening-label" hidden>Otwór <select id="studio-opening"><option value="">Wszystkie</option></select></label>
+    <button class="studio-button" type="button" id="gate-motion" hidden>Otwórz / zamknij</button>
 </div>
 <p class="notice notice-error studio-notice" id="studio-status" role="status" hidden></p>
+<ul class="planner-warnings studio-notice" id="studio-warnings" hidden></ul>

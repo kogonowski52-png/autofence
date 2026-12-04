@@ -1,6 +1,6 @@
-# AutoFence 3.0 – Build 1003 – Premium 3D Configurator & Real Projects
+# AutoFence 3.0 – Build 1004 – Smart Property Planner & 3D Professional
 
-Konfigurator Three.js/WebGL z zapasowym widokiem SVG, kalkulatory PHP, galeria realizacji Bramtex, formularz wyceny MariaDB i instalator przeglądarkowy. Lokalny zestaw bibliotek zawiera licencje w `docs/`. Cena i VAT w kosztorysie mają charakter demonstracyjny.
+Planer całej działki jest dostępny pod adresem `/planer-ogrodzenia`. Rzut 2D, podgląd 3D i kosztorys korzystają z jednego modelu odcinków, otworów i słupków. Pakiet zawiera również konfigurator ogrodzeń, kalkulatory PHP, galerię Bramtex, formularz bazodanowy i instalator przeglądarkowy. Licencje lokalnych bibliotek są w `docs/`.
 
 ## Wdrożenie na home.pl
 
@@ -13,19 +13,22 @@ Ustaw wersję PHP w panelu. Jeśli potrzebujesz ustawienia dla osobnego katalogu
 3. Na stronie `/instalator` sprawdź środowisko, wpisz ustawienia bazy i użyj przycisku testu połączenia. Wprowadź adres HTTPS i dane administratora, a następnie zatwierdź instalację. Instalator tworzy tabele, zapisuje lokalną konfigurację, usuwa klucz i blokuje kolejne uruchomienia.
 4. Przed włączeniem produkcyjnego formularza uzupełnij `quote_operator` oraz `quote_contact` w `config/local.php`. Tryb `quote_demo` służy wyłącznie do oddzielnej bazy z próbnymi danymi. Indeksowanie jest domyślnie wyłączone.
 
-Instalator pokazuje efektywne `memory_limit` i `max_execution_time` z bieżącego procesu. Limity planu i silnika należy potwierdzić na konkretnej usłudze. Migracje wykonują krótkie zapytania. Rysowanie 3D, generowanie PDF i eksport obrazu wykonuje przeglądarka, więc na hostingu wystarczą pliki PHP i MySQL. Przy braku WebGL działa widok SVG.
+Instalator pokazuje efektywne `memory_limit` i `max_execution_time`. Limity planu i silnika potwierdź na konkretnej usłudze. Aplikacja ogranicza projekt JSON do 128 KiB i kompiluje go w ramach jednego żądania PHP. Ustawienia `post_max_size` oraz limit treści żądania muszą także pomieścić zakodowany formularz wyceny z załączonym planem. Rysowanie 3D, PDF, CSV i obrazy powstają w przeglądarce przy użyciu lokalnych plików. Przy braku WebGL 2 dostępne są plan SVG, kosztorys i PDF z rzutem 2D.
 
 ## Aktualizacje
 
-Przed aktualizacją wykonaj eksport bazy w phpMyAdmin i zachowaj kopię `config/local.php`. Wgraj nowe pliki aplikacji z zachowaniem lokalnej konfiguracji. Zaloguj się do `/administracja` i zastosuj oczekujące migracje. Pierwsze przejście z Build 1002 wymaga uzbrojenia instalatora prywatnym kluczem. Wtedy instalator używa zachowanego połączenia. Identyfikatory wykonanych migracji znajdują się w `af_migrations`. Migracje tego wydania dodają tabele i nie modyfikują zapisanych wycen. Kolejne zmiany schematu należy składać jako nowe migracje, sprawdzone na kopii bazy. Zmiany SQL powinny być powtarzalne, ponieważ MySQL może zatwierdzić DDL poza transakcją.
+Przed aktualizacją wykonaj eksport bazy w phpMyAdmin i zachowaj kopię `config/local.php`. Wgraj nowe pliki aplikacji z zachowaniem lokalnej konfiguracji. Zaloguj się do `/administracja` i zastosuj oczekujące migracje. Przy przejściu z Build 1002 bez konta administratora użyj instalatora i prywatnego klucza. Instalator użyje zachowanego połączenia. Identyfikatory wykonanych migracji znajdują się w `af_migrations`. Migracja 1004 dodaje tabelę `af_shared_plans`. Konto aplikacji potrzebuje do tej tabeli uprawnień `SELECT`, `INSERT` i `DELETE`. Konto stosujące migrację potrzebuje również uprawnień do tworzenia tabel. Tabele klientów i wycen zachowują dotychczasowe dane. Dodawaj kolejne zmiany jako powtarzalne migracje sprawdzone na kopii bazy, ponieważ MySQL może zatwierdzić DDL poza transakcją.
 
-Zapisane projekty przenosi się w plikach JSON. Link udostępnia wyłącznie parametry techniczne. Dane klientów i utrwalona wycena trafiają do bazy wyłącznie przez istniejący formularz. Katalog produktów jest w `app/content.php`.
+Projekty planera można przenosić przez plik JSON w formacie `version: 1`. Zapis automatyczny i biblioteka pozostają w tej przeglądarce. Link udostępnia techniczne parametry projektu przez 30 dni. Dostęp do projektu ma osoba z linkiem. Formularz zapisuje pełny projekt i kosztorys w istniejącym polu JSON zgłoszenia. Treści produktowe znajdują się w `app/content.php`, a demonstracyjny cennik i stawka VAT w `config/pricing.php`.
 
 ## Test lokalny i kolejne buildy
 
 ```sh
 php -S 127.0.0.1:3000 -t public router.php
 php tests/estimates.php
+php tests/planner.php
 ```
+
+Test przeglądarkowy `tests/planner-browser.cjs` uruchamia się na osobnej instancji z testową bazą i oprogramowaniem deweloperskim Playwright z Chromium oraz Poppler. `AF_URL` wskazuje testowaną instancję. `AF_SEND_TEST_QUOTE=1` wykonuje próbny zapis w tej bazie.
 
 W Cloud zachowuj adres podglądu HTTP na porcie 3000 i osobną bazę demonstracyjną. Po każdym etapie wykonaj testy poprzednich funkcji, sprawdź port, zapisz kod na GitHubie i utwórz tag. Wdrożenie produkcyjne następuje po akceptacji właściciela.

@@ -139,6 +139,24 @@ function handleQuote(array $config, array $pricing, string $method): array
     $hasConfiguration = ($source['config'] ?? '') === '1';
     $fence = $hasConfiguration ? fenceConfiguration($source, $pricing) : null;
     $estimate = $fence === null ? null : estimateFence($fence, $pricing);
+    $planner=null;
+    $planError='';
+    if ($post&&array_key_exists('planner_project',$source)) {
+        try {
+            $planner=plannerEstimate(normalizePlanner(plannerJSON($source['planner_project']),$pricing),$pricing);
+            if (!$planner['items']) throw new DomainException('Dodaj odcinek z ogrodzeniem przed wysłaniem projektu.');
+            $groups=$planner['groups'];
+            $estimate=[
+                'items'=>$planner['items'],'net'=>$planner['net'],'vat'=>$planner['vat'],'total'=>$planner['total'],'vat_rate'=>$planner['vat_rate'],
+                'materials'=>$groups['materials']+$groups['foundation']+$groups['access']+$groups['motor']+$groups['equipment'],
+                'labor'=>$groups['labor']+$groups['prep']+$groups['transport'],'sides'=>$planner['sides'],
+            ];
+            $fence=null;
+        } catch (DomainException $e) { $planError=$e->getMessage();$planner=null; }
+    }
+    $attachment=$planner?['planner_project'=>$planner['project']]:$fence;
+    // Receiving a technical plan only populates the form. Submission still requires CSRF verification.
+    $submit=$post&&($source['planner_transfer']??'')!=='1';
     $fields = ['project_type' => allowedKey($source['project_type'] ?? '', PROJECT_TYPES) ? $source['project_type'] : 'dom'];
     if (!$post && isset($config['quote_project_title'])) $fields['message']='Proszę o wycenę ogrodzenia podobnego do realizacji: ' . $config['quote_project_title'] . '.';
     $topics = [
@@ -153,10 +171,12 @@ function handleQuote(array $config, array $pricing, string $method): array
     if ($reference) {
         unset($_SESSION['quote_reference']);
     }
+    if ($planError!=='') $errors['configuration']=$planError;
     $privacy = false;
     $notice = '';
-    if ($post) {
-        [$fields, $errors] = validateQuote($source, $fence, $hasConfiguration);
+    if ($submit) {
+        [$fields, $errors] = validateQuote($source, $attachment, $hasConfiguration);
+        if ($planError!=='') $errors['configuration']=$planError;
         $privacy = ($source['privacy'] ?? '') === '1';
         $token = $source['csrf'] ?? '';
         if (!$enabled) {
@@ -179,7 +199,7 @@ function handleQuote(array $config, array $pricing, string $method): array
             try {
                 $ip = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: 'local';
                 $clientKey = hash_hmac('sha256', $ip, $config['quote_rate_key'], true);
-                $reference = saveQuote(quoteConnection($config['database']), $clientKey, $fields, $fence, $estimate);
+                $reference = saveQuote(quoteConnection($config['database']), $clientKey, $fields, $attachment, $estimate);
                 if ($reference !== null) {
                     $_SESSION['quote_reference'] = $reference;
                     $_SESSION['quote_last_sent'] = time();
@@ -199,5 +219,5 @@ function handleQuote(array $config, array $pricing, string $method): array
         }
     }
     $token = $enabled ? quoteToken() : '';
-    return compact('enabled', 'fence', 'estimate', 'fields', 'errors', 'reference', 'privacy', 'notice', 'token');
+    return compact('enabled', 'fence', 'planner', 'estimate', 'fields', 'errors', 'reference', 'privacy', 'notice', 'token');
 }

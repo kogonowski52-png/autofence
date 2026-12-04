@@ -1,30 +1,53 @@
-# AutoFence 3.0 – Build 1003 – Premium 3D Configurator & Real Projects
+# AutoFence 3.0 – Build 1004 – Smart Property Planner & 3D Professional
 
-## Dostarczone elementy
+## Środowisko testowe
 
-- Lokalny Three.js/WebGL i OrbitControls, geometria ośmiu rodzin i dwóch modeli dla każdej, widoki kamery, zoom, obrót, przesuwanie, otoczenie, animowanie otworów, światło i cienie dla odpowiednich ustawień jakości. Tryb SVG korzysta z tego samego projektu i jest dostępny bez WebGL. WebGL ładuje się po wybraniu trybu 3D.
-- Centralna wycena w PHP obejmująca pozycje materiałów i montażu, docinki, narożniki, szerokości otworów, przygotowanie terenu, transport, netto, VAT i brutto. Parametr „długość razem z otworami” odejmuje szerokości bram i furtki przed obliczaniem przęseł. Szybka wycena i kalkulatory Build 1002 nadal korzystają z wcześniejszego formatu orientacyjnego.
-- PDF z obrazem i pozycjami, CSV, PNG, zapis i odczyt JSON, link z parametrami bez danych osobowych, porównanie maksymalnie trzech wariantów. Formularz ponownie liczy cenę na serwerze i przechowuje konfigurację oraz zestawienie w bazie.
-- 18 unikatowych zdjęć z galerii właściciela Bramtex w trzech wersjach WebP. Adres źródłowy każdego zdjęcia znajduje się w `app/projects.json`. Centrum realizacji oferuje filtry, opisy, powiększenie, nawigację i linki do przygotowania podobnego projektu.
-- Instalator i panel migracji dla home.pl z weryfikacją środowiska, testem połączenia, schematem, kontem administratora, autoryzacją i jednokrotną instalacją. Instrukcje i źródła dotyczące home.pl są w README.
+4 grudnia 2026 r. Weryfikacja odbyła się na testowym serwerze PHP 8.2.36 i osobnej bazie MariaDB. Sprawdzono także dostęp z Apache 2.4 z przykładowymi limitami PHP 128 MB i 30 s. Testy przeglądarkowe uruchomiono w Chromium z WebGL 2 oraz w oddzielnej sesji z wyłączonym WebGL. Telefon sprawdzono w trybie dotykowym przy szerokości 390 px.
 
-## Kontrola jakości
+## Scenariusze PHP
 
-| Sprawdzenie | Wynik |
+26 scenariuszy modelu i wyceny. Kod i oczekiwane wartości są w `tests/planner.php`.
+
+| Zakres | Sprawdzone scenariusze |
 | --- | --- |
-| Chromium i WebGL | 16 modeli w 8 rodzinach, zmiana geometrii po modyfikacji, animacja, widok detalu i przejście 2D–3D. Zrzuty wykonano w działającej przeglądarce. |
-| Pliki projektu | Pobrano PDF z Unicode i obrazem, zapisano JSON i ponownie wczytano parametry. Sprawdzono dodanie wariantu. |
-| PHP | Testy wyceny jednostkowej, otworów, nieregularnych odcinków, sumy netto i VAT, oraz siedem kontrolnych wyników kalkulatorów Build 1002. |
-| Panel i migracje | Na osobnej bazie MariaDB sprawdzono instalację, logowanie, blokadę ponownej instalacji i powtórzenie migracji. Dodano schemat do bazy testowego podglądu bez zmiany liczby istniejących wycen. |
-| Formularz | Przekazano zmieniony projekt z konfiguratora i zapisano zgłoszenie syntetyczne. Numer zgłoszenia i zawartość bazy zweryfikowano po stronie serwera. |
-| Routing | Lokalny Apache 2.4 z PHP 8.2 obsłużył reguły adresów, dokumenty, lokalne biblioteki i blokadę katalogów prywatnych. |
-| SEO | 33 adresy w mapie witryny testowej, metadane SSR, canonical i noindex dla parametrów konfiguratora. Strona główna nie pobiera Three.js. |
-| Galeria i regresje | Filtrowanie i nawigacja zdjęć, podstrony, szybki kalkulator, menu, galeria na stronie głównej i trasy Build 1002. Konfigurator sprawdzono też przy szerokości 390 px. |
-| Lighthouse mobilny na lokalnej kopii z indeksowaniem | Wydajność 94, dostępność 100, dobre praktyki 100, SEO 100. LCP 3,0 s w tym pomiarze, powyżej celu 2,5 s. |
+| Geometria | Prostokąt 20 × 30 m, kwadrat 10 × 10 m z bramą 4 m, domknięcie prostokąta w starszym konfiguratorze, furtka przy końcu ostatniego boku, kształt L, wielokąt nieregularny, otwarte 100 m i 500 m. |
+| Słupki i otwory | Współdzielone narożniki, styk czterech różnych technologii, wiele bram i furtek, przerwa, szlaban, montaż osprzętu i dwa rodzaje słupków specjalnych. |
+| Kolizje | Otwór przy narożniku, zmiana kierunku przesuwu, słupek na torze, pokrywające się tory dwóch bram, budynek na torze, uderzenie furtki w obiekt, przecięcie i nakładanie boków. |
+| Wymiary | Docinka po redystrybucji, błędna wysokość, bok poniżej minimum, otwór poza bokiem, nakładanie otworów i wyłączony bok zachowujący obwód. |
+| Koszty i dane | Materiały, podmurówki, montaż, przygotowanie terenu, transport, kontrola VAT i sumy w groszach, ponowne wczytanie JSON, odrzucenie nieznanej wersji, warianty z montażem i bez. |
 
-## Ograniczenia
+Istniejący `tests/estimates.php` sprawdza też wcześniejsze sygnatury i wyniki, w tym 4 250 zł netto szybkiej wyceny za domyślne 50 m.
 
-- Kosztorys i 3D są poglądowe. Odcinki łączą się pod kątem prostym, a otwory mają pozycje początek, środek lub koniec. Warunki terenu zmieniają koszt przygotowania. Obliczeniowego modelu topografii i kontroli mechanicznej kolizji skrzydeł jeszcze nie wykonano.
-- Zapis projektu działa jako plik JSON i link. Konto projektu synchronizowane między urządzeniami nie jest dostępne. Dołączone dane kontaktowe są zapisywane tylko w formularzu wyceny.
-- Ceny, VAT i część zdjęć katalogowych to materiały demonstracyjne. Zdjęcia z galerii nie określają adresu inwestycji ani producenta detali, jeśli źródło ich nie potwierdza.
-- Zgodność potwierdzono lokalnie na PHP 8.2, Apache oraz MariaDB. Docelowego konta Hosting WWW Start, LiteSpeed oraz osobnych uruchomień PHP 8.3 i 8.4 nie testowano.
+## Testy funkcjonalne
+
+| Nr | Sprawdzenie |
+| ---: | --- |
+| 1 | Strona główna, zdjęcie Bramtex, link do planera, metadane SSR i projekt przykładowy. |
+| 2 | Rzut 2D i widok 3D w tym samym obszarze roboczym. |
+| 3 | Niezależny ruch bramy i furtki, zmiany kamer, wymiary, jakość, otoczenie i pełny ekran. |
+| 4 | Siedem szablonów geometrycznych z wymiarami użytkownika. |
+| 5 | Projekt od zera, domknięcie po przyciągnięciu narożnika, przeciąganie punktu, obwód otwarty i zamknięty, cofanie i ponawianie. |
+| 6 | Zmiana długości i kąta, model 500 m, usuwanie ogrodzenia na boku i przywracanie. |
+| 7 | Cztery różne technologie, zmiana RAL, podmurówki, rozstawu i terenu, kopiowanie na wybrany bok i na wszystkie. |
+| 8 | Dodanie bramy, napędu, furtki i lampy, przeniesienie otworu myszką, odrzucenie nakładania. |
+| 9 | Dodanie garażu, zmiana wymiaru i obrotu z zachowaniem ceny, pięć wariantów serwerowych. |
+| 10 | Lokalny zapis, duplikat, pobranie z biblioteki i przywrócenie po odświeżeniu. |
+| 11 | Reset, eksport i import JSON oraz zgodność wartości z API. |
+| 12 | Pobranie CSV, PNG 2D i 3D, projektu PDF i kosztorysu PDF. Odczyt sum oraz sprawdzenie obecności obu obrazów w projekcie PDF przez Poppler. |
+| 13 | Utworzenie linku w MariaDB, odczyt w nowej sesji, usunięcie nazwy, nagłówki prywatności i odrzucenie nieznanego identyfikatora. |
+| 14 | Walidacja HTTP metody, formatu i nakładających się otworów. |
+| 15 | Przekazanie kompletnego projektu, weryfikacja ceny, POST formularza i potwierdzenie. Osobny odczyt z MariaDB potwierdził identyczny JSON projektu oraz kwoty netto, VAT i brutto. |
+| 16 | Telefon 390 px i dotyk, zwijanie paneli, przełączenie 2D i 3D bez poziomego przewijania. |
+| 17 | Przeglądarka bez WebGL, dostępny edytor 2D i PDF z rzutem. |
+
+## Regresja i hosting
+
+- Sprawdzono 18 zachowanych zdjęć realizacji, filtry, dialog zdjęć, karty produktów, stronę główną i szybki kalkulator. W konfiguratorze przetestowano osiem rodzin ogrodzeń, oba modele każdej, animowanie otworów, eksport PDF i JSON, porównanie i formularz. Sprawdzono też kalkulatory i treści towarzyszące.
+- Stronę główną sprawdzono przy dziesięciu szerokościach od 360 do 2560 px. Siedem kalkulatorów zwróciło oczekiwane wyniki i odrębne metadane. Formularz odrzuca błędny token, wypełnienie pola antyspamowego i błędny e-mail. Mapa witryny testowej zawiera 34 publiczne trasy z planerem.
+- W osobnej kopii Apache sprawdzono dostępność nowych tras i lokalnych bibliotek, ochronę katalogów prywatnych, test połączenia MySQL z formularza instalatora, instalację z pustej bazy, utworzenie konta, ponowną blokadę instalatora i idempotencję migracji z panelu. Nowy schemat rejestruje wersje 1002, 1003 i 1004.
+- Podgląd na porcie 3000 używa oddzielnej bazy demonstracyjnej. Produkcyjne wdrożenie wymaga osobnego uruchomienia na koncie właściciela.
+- Na docelowym koncie home.pl Hosting WWW Start, w LiteSpeed oraz w osobnych uruchomieniach PHP 8.3 i 8.4 nie wykonywano testów. Instrukcja wdrożenia odsyła do oficjalnych artykułów dotyczących MySQL, phpMyAdmin, PHP i konfiguracji .htaccess.
+
+## Ograniczenia użytkowe
+
+Wersja 1 projektu obsługuje do 40 punktów, 45 obiektów otoczenia i 5 000 m przebiegu. Zapis przeglądarki działa w tym urządzeniu i profilu. Link udostępnia dane techniczne przez 30 dni. Rysowanie i wycena działają również bez WebGL, a render 3D wymaga WebGL 2. Wymiary rysunku i ostrzeżenia mają charakter poglądowy. Dobór technologii, miejsca na osprzęt i rzeczywistych prześwitów wymaga pomiaru i dokumentacji producenta. Ceny i VAT są demonstracyjne.

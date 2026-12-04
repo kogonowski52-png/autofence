@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 function migrationFiles(): array
 {
-    return ['1002'=>__DIR__.'/../database/schema.sql','1003'=>__DIR__.'/../database/migrations/1003.sql'];
+    return ['1002'=>__DIR__.'/../database/schema.sql','1003'=>__DIR__.'/../database/migrations/1003.sql','1004'=>__DIR__.'/../database/migrations/1004.sql'];
 }
 
 function migrateDatabase(PDO $db): array

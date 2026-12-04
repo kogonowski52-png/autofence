@@ -91,6 +91,12 @@ if (configurator) {
         fields.motor.disabled = noGates;
     }
 
+    function syncPath() {
+        const rectangle = fields.path_mode.value === 'rectangle';
+        for (const key of ['length','basis','corners','segments']) fields.namedItem(key).disabled = rectangle;
+        for (const key of ['plot_width','plot_depth']) fields.namedItem(key).disabled = !rectangle;
+    }
+
     async function updateConfigurator(controller) {
         try {
             const payload = await requestEstimate(configurator, true, controller.signal);
@@ -127,6 +133,7 @@ if (configurator) {
     function schedule(event) {
         if (event.target === fields.type) replaceOptions(fields.model, models[fields.type.value], 'standard');
         syncMotor();
+        syncPath();
         pending?.abort();
         clearTimeout(timer);
         transfer.disabled = true;
@@ -145,6 +152,7 @@ if (configurator) {
     }
 
     syncMotor();
+    syncPath();
     configurator.addEventListener('input', schedule);
     configurator.addEventListener('change', schedule);
 }
