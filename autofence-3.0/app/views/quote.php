@@ -69,7 +69,7 @@ $quoteErrors = $quote['errors'];
                         <dl class="cost-lines">
                             <?php foreach (fenceSummary($quote['fence'], $pricing) as $label => $value): ?><div><dt><?= e($label) ?></dt><dd><?= e($value) ?></dd></div><?php endforeach; ?>
                         </dl>
-                        <div class="cost-total"><span>Szacunek orientacyjny</span><strong><?= e(money($quote['estimate']['total'])) ?></strong></div>
+                        <div class="cost-total"><span><?= isset($quote['estimate']['vat']) ? 'Suma brutto (orientacyjnie)' : 'Szacunek orientacyjny' ?></span><strong><?= e(money($quote['estimate']['total'])) ?></strong></div>
                         <?php if ($pricing['demo']): ?><p class="field-hint">Ceny demonstracyjne</p><?php endif; ?>
                         <a class="text-link" href="/konfigurator?<?= e(http_build_query(fenceFields($quote['fence']))) ?>">Edytuj konfigurację <?= icon('arrow') ?></a>
                         <a class="text-link" href="/wycena">Wycena bez konfiguracji <?= icon('arrow') ?></a>

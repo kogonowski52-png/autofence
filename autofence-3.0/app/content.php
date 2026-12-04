@@ -38,7 +38,7 @@ $faqs += [
 
 $products = [
     ['name' => 'Panel ogrodzeniowy Forma 3D', 'series' => 'System panelowy', 'image' => 'product-panel', 'type' => 'panelowe-3d', 'model' => 'standard', 'spec' => ['Siatka z przetłoczeniami', 'Przejrzyste wypełnienie'], 'copy' => 'Modułowy panel na boczne i tylne odcinki posesji.'],
-    ['name' => 'Palisada pozioma Linia 80', 'series' => 'System palisadowy', 'image' => 'product-slat', 'type' => 'palisadowe-poziome', 'model' => 'standard', 'spec' => ['Profile poziome', 'Spójny front z bramą'], 'copy' => 'Szerokie poziome profile do nowoczesnego frontu posesji.'],
+    ['name' => 'Palisada pozioma Linia 80', 'series' => 'System palisadowy', 'image' => 'real-palisada-mur-grafitowy', 'type' => 'palisadowe-poziome', 'model' => 'standard', 'spec' => ['Profile poziome', 'Spójny front z bramą'], 'copy' => 'Szerokie poziome profile do nowoczesnego frontu posesji.'],
     ['name' => 'Beton Kamień Warstwowy', 'series' => 'System betonowy', 'image' => 'product-concrete', 'type' => 'betonowe', 'model' => 'standard', 'spec' => ['Pełne wypełnienie', 'Faktura kamienia'], 'copy' => 'Pełna osłona ogrodu i tarasu o wyrazistej fakturze.'],
 ];
 
@@ -77,17 +77,17 @@ $articles = [
 
 $cards = [
     ['Ogrodzenia<br>panelowe', 'Ogrodzenia panelowe', 'mesh', 'panel', ['panelowe-2d', 'panelowe-3d']],
-    ['Ogrodzenia<br>palisadowe', 'Ogrodzenia palisadowe', 'slats', 'slat', ['palisadowe-poziome', 'palisadowe-pionowe', 'zaluzjowe', 'frontowe', 'przesla']],
-    ['Ogrodzenia<br>betonowe / Joniec', 'Ogrodzenia betonowe / Joniec', 'concrete', 'wall', ['betonowe', 'joniec']],
-    ['Bramy<br>przesuwne', 'Bramy przesuwne', 'gate', 'gate', ['bramy-przesuwne', 'bramy-dwuskrzydlowe', 'furtki', 'szlabany', 'napedy']],
-    ['Wideodomofony', 'Wideodomofony', 'intercom', 'intercom', ['wideodomofony']],
+    ['Ogrodzenia<br>palisadowe', 'Ogrodzenia palisadowe', 'real-palisada-murek-jasny', 'slat', ['palisadowe-poziome', 'palisadowe-pionowe', 'zaluzjowe', 'frontowe', 'przesla']],
+    ['Ogrodzenia<br>betonowe / Joniec', 'Ogrodzenia betonowe / Joniec', 'real-mur-kamienny-i-brama', 'wall', ['betonowe', 'joniec']],
+    ['Bramy<br>przesuwne', 'Bramy przesuwne', 'real-brama-z-przeciwwaga', 'gate', ['bramy-przesuwne', 'bramy-dwuskrzydlowe', 'furtki', 'szlabany', 'napedy']],
+    ['Wideodomofony', 'Wideodomofony', 'real-wideodomofon-w-slupku', 'intercom', ['wideodomofony']],
     ['Monitoring', 'Monitoring', 'camera', 'camera', ['monitoring']],
 ];
 $gallery = [
-    ['gallery-wall', 'Palisada żaluzjowa', 'Palisady'],
-    ['gallery-mesh', 'Panele stalowe przy ogrodzie', 'Panele'],
-    ['concrete', 'Modułowe ogrodzenie betonowe', 'Beton'],
-    ['gallery-gate', 'Brama przesuwna na podjeździe', 'Bramy'],
+    ['real-palisada-murek-jasny', 'Palisada pozioma z jasnym murkiem', 'Palisady'],
+    ['real-zaluzja-slupki-szare', 'Ogrodzenie żaluzjowe przy podjeździe', 'Żaluzje'],
+    ['real-mur-kamienny-i-brama', 'Zabudowa z bloczków z bramą', 'Beton'],
+    ['real-brama-z-przeciwwaga', 'Brama przesuwna z przeciwwagą', 'Bramy'],
 ];
 $menus = ['Ogrodzenia' => [0, 1, 2], 'Bramy i furtki' => [3], 'Automatyka' => [3, 4, 5]];
 

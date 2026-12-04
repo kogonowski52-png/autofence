@@ -1,0 +1,216 @@
+const form = document.querySelector('#fence-configurator');
+const byId = id => document.getElementById(id);
+let current = JSON.parse(byId('initial-design').textContent);
+let viewer;
+let visible = false;
+let library;
+const variants = [];
+const sceneCard = document.querySelector('.scene-card');
+const amount = value => new Intl.NumberFormat('pl-PL', {style:'currency',currency:'PLN'}).format(value/100);
+const report = message => { byId('document-status').textContent=message; };
+const chosen = () => !byId('configuration-transfer').disabled;
+const model = () => current.model3d;
+const costs = () => current.costs;
+const summarize = () => [`Netto ${amount(costs().net)}`,`VAT ${costs().vat_rate}% · ${amount(costs().vat)}`,`Brutto ${amount(costs().total)}`];
+
+function row(container, values, tag='td') {
+    const tr=document.createElement('tr');
+    for(const text of values){const td=document.createElement(tag);td.textContent=text;tr.append(td);}
+    container.append(tr);
+}
+function refresh() {
+    const body=byId('material-rows');
+    body.replaceChildren();
+    for(const item of costs().items) row(body,[item.label,item.quantity,item.unit,amount(item.price),amount(item.amount)]);
+    byId('document-totals').replaceChildren(...summarize().map(text=>Object.assign(document.createElement('strong'),{textContent:text})));
+    byId('gate-motion').hidden=!model().openings.length;
+    byId('mobile-design-total').textContent=amount(costs().total);
+    if(visible) viewer.build(model());
+}
+function mode(enable) {
+    visible=enable;
+    byId('scene-mode').textContent=enable?'3D':'2D';
+    byId('fence-webgl').hidden=!enable;
+    byId('fence-preview').hidden=enable;
+    byId('camera-tools').hidden=!enable;
+    byId('studio-full').hidden=!enable||!sceneCard.requestFullscreen;
+    byId('show-3d').textContent=viewer?'Widok 3D':'Uruchom 3D';
+    byId('show-3d').setAttribute('aria-pressed',String(enable));
+    byId('show-2d').setAttribute('aria-pressed',String(!enable));
+}
+byId('show-3d').addEventListener('click',async()=>{
+    if(visible)return;
+    const button=byId('show-3d');
+    button.disabled=true;
+    byId('studio-status').hidden=true;
+    try{
+        mode(true);
+        if(!viewer){
+            const {createViewer}=await import('./fence-3d.js');
+            viewer=createViewer(byId('fence-webgl'));
+        }
+        mode(true);
+        viewer.build(model());
+    }catch(error){
+        console.warn('AutoFence: WebGL unavailable',error);
+        mode(false);
+        byId('studio-status').textContent='Nie można uruchomić WebGL. Możesz projektować w widoku 2D.';
+        byId('studio-status').hidden=false;
+    }finally{button.disabled=false;}
+});
+byId('show-2d').addEventListener('click',()=>mode(false));
+byId('camera-view').addEventListener('change',e=>viewer?.view(e.target.value));
+byId('camera-reset').addEventListener('click',()=>{byId('camera-view').value='street';viewer?.view('street');});
+byId('show-environment').addEventListener('change',e=>viewer?.environment(e.target.checked));
+byId('gate-motion').addEventListener('click',()=>viewer?.animate());
+byId('studio-full').addEventListener('click',async()=>{
+    try { if(document.fullscreenElement) await document.exitFullscreen(); else await sceneCard.requestFullscreen(); }
+    catch {byId('studio-status').textContent='Przeglądarka odmówiła przełączenia pełnego ekranu.';byId('studio-status').hidden=false;}
+});
+form.addEventListener('autofence:estimate',e=>{current=e.detail;refresh();});
+refresh();
+if (matchMedia('(max-width: 700px)').matches) {
+    document.querySelectorAll('.config-controls fieldset').forEach((fieldset,index)=>{
+        const wrapper=document.createElement('details'), summary=document.createElement('summary');
+        wrapper.className='compact-control-group';wrapper.open=index===0;
+        summary.textContent=fieldset.querySelector('legend').textContent.trim();
+        fieldset.before(wrapper);wrapper.append(summary,fieldset);
+    });
+}
+const picker=document.querySelector('.family-picker');
+picker.hidden=false;
+const familySelect=byId('fence-type');
+const setFamily=()=>picker.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.family===familySelect.value)));
+familySelect.addEventListener('change',setFamily);
+picker.addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if(!button)return;
+    familySelect.value=button.dataset.family;
+    familySelect.dispatchEvent(new Event('change',{bubbles:true}));
+});
+
+function download(url,name) {
+    const a=Object.assign(document.createElement('a'),{href:url,download:name});
+    a.click();
+}
+function save(content,type,name) {
+    const url=URL.createObjectURL(new Blob([content],{type}));
+    download(url,name);
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function guard(action) {
+    return async () => {
+        if(!chosen()){report('Zaczekaj na poprawną wycenę.');return;}
+        try {await action();}
+        catch {report('Nie udało się wykonać operacji. Spróbuj ponownie.');}
+    };
+}
+function svgSource(){return new XMLSerializer().serializeToString(byId('fence-preview').querySelector('svg'));}
+async function snapshot() {
+    if(visible&&viewer)return viewer.image();
+    const img=new Image();
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgSource());
+    await img.decode();
+    const canvas=Object.assign(document.createElement('canvas'),{width:820,height:290});
+    canvas.getContext('2d').drawImage(img,0,0);
+    return canvas.toDataURL('image/png');
+}
+byId('download-image').onclick=guard(async()=>download(await snapshot(),'autofence-projekt.png'));
+byId('download-materials').onclick=guard(()=>{
+    const csv=[['Pozycja','Ilość','Jednostka','Cena netto PLN','Wartość netto PLN'],...costs().items.map(i=>[i.label,i.quantity,i.unit,(i.price/100).toFixed(2),(i.amount/100).toFixed(2)])];
+    save('\uFEFF'+csv.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\r\n'),'text/csv;charset=utf-8','autofence-materialy.csv');
+});
+byId('save-design').onclick=guard(()=>save(JSON.stringify({version:1,fields:current.fields},null,2),'application/json','autofence-projekt.json'));
+function designURL(fields) {return '/konfigurator?'+new URLSearchParams(fields);}
+byId('load-design').onchange=async e=>{
+    const f=e.target.files[0];
+    e.target.value='';
+    if(!f)return;
+    try{
+        if(f.size>10000)throw new Error();
+        const d=JSON.parse(await f.text());
+        if(d.version!==1||!d.fields||typeof d.fields!=='object')throw new Error();
+        const keys=Object.keys(current.fields);
+        const fields={advanced:'1'};
+        for(const k of keys)if(typeof d.fields[k]==='string'||typeof d.fields[k]==='number')fields[k]=d.fields[k];
+        const response=await fetch('/api/konfigurator?'+new URLSearchParams({...fields,advanced:'1',scene:'0'}));
+        if(!response.ok)throw new Error();
+        location.href=designURL({...fields,advanced:'1'});
+    }catch{report('Plik projektu jest niepoprawny.');}
+};
+byId('share-design').onclick=guard(async()=>{
+    const url=new URL(designURL(current.fields),location.origin).href;
+    try{await navigator.clipboard.writeText(url);report('Skopiowano link do projektu.');}
+    catch {
+        const input=Object.assign(document.createElement('input'),{value:url,readOnly:true});
+        byId('document-status').replaceChildren(input);input.select();
+    }
+});
+byId('compare-design').onclick=guard(()=>{
+    if(variants.length>=3){report('Usuń jeden wariant, aby dodać kolejny.');return;}
+    variants.push({fields:current.fields,summary:current.summary,cost:costs().total});
+    showVariants();
+});
+function showVariants(){
+    const root=byId('variants');root.replaceChildren();
+    variants.forEach((v,i)=>{
+        const card=document.createElement('div'), label=document.createElement('strong'),link=document.createElement('a'),remove=document.createElement('button');
+        label.textContent=`Wariant ${i+1} · ${v.summary.Ogrodzenie} · ${amount(v.cost)} brutto `;
+        link.href=designURL(v.fields);link.textContent='Wczytaj';
+        remove.type='button';remove.className='studio-button';remove.textContent='Usuń wariant';
+        remove.onclick=()=>{variants.splice(i,1);showVariants();};
+        card.append(label,link,remove);root.append(card);
+    });
+}
+async function pdfLibrary(){
+    if(!library)library=Promise.all([
+        new Promise((resolve,reject)=>{
+            const s=document.createElement('script');s.src='/assets/jspdf.umd.min.js';s.onload=resolve;s.onerror=reject;document.head.append(s);
+        }),
+        fetch('/assets/DejaVuSans.ttf').then(async r=>{if(!r.ok)throw new Error();return new Promise((resolve,reject)=>r.blob().then(blob=>{
+            const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(blob);
+        },reject));})
+    ]).then(([,font])=>font).catch(err=>{library=null;throw err;});
+    return library;
+}
+byId('download-pdf').onclick=guard(async()=>{
+    const button=byId('download-pdf');button.disabled=true;
+    try {
+        const [font, image]=await Promise.all([pdfLibrary(),snapshot()]);
+        const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true,putOnlyUsedFonts:true});
+        doc.addFileToVFS('AutoFence.ttf',font);doc.addFont('AutoFence.ttf','AutoFence','normal');doc.setFont('AutoFence');
+        const header=()=>{
+            doc.setFillColor(29,35,41);doc.rect(0,0,210,23,'F');doc.setTextColor(255,255,255);doc.setFontSize(18);
+            doc.text('Auto',21,15);doc.setTextColor(255,120,40);doc.text('Fence',36,15);
+            for(let i=0;i<4;i++){doc.setFillColor(i<2?255:255,i<2?255:120,i<2?255:40);doc.rect(11+i*2,8-(i%2),1.3,9,'F');}
+            doc.setTextColor(29,35,41);
+        };
+        header();doc.setFontSize(15);doc.text('Projekt i kosztorys ogrodzenia',13,34);
+        doc.setFontSize(9);doc.text('Wycena orientacyjna · stawki demonstracyjne · PLN',13,41);
+        const imageSize=doc.getImageProperties(image);
+        const scale=Math.min(184/imageSize.width,66/imageSize.height);
+        doc.addImage(image,'PNG',13,47,imageSize.width*scale,imageSize.height*scale);
+        let y=50+imageSize.height*scale;
+        doc.setFontSize(8);
+        for(const [key,value] of Object.entries(current.summary)){
+            doc.text(doc.splitTextToSize(key+'  '+value,182),13,y);
+            y+=5;
+        }
+        const heading=()=>{
+            doc.setFillColor(242,243,244);doc.rect(13,y-4,184,6,'F');
+            doc.text('Pozycja',15,y);doc.text('Ilość',115,y);doc.text('Netto / jedn.',145,y);doc.text('Netto',180,y);y+=7;
+        };
+        if(y>245){doc.addPage();header();y=35;} heading();
+        for(const item of costs().items){
+            if(y>270){doc.addPage();header();y=35;heading();}
+            doc.text(doc.splitTextToSize(item.label,96),15,y);
+            doc.text(item.quantity+' '+item.unit,115,y);
+            doc.text(amount(item.price),169,y,{align:'right'});
+            doc.text(amount(item.amount),195,y,{align:'right'});y+=6;
+        }
+        if(y>257){doc.addPage();header();y=35;}
+        for(const line of summarize()){doc.setFontSize(10);doc.text(line,195,y+4,{align:'right'});y+=6;}
+        doc.save('autofence-kosztorys.pdf');
+        report('Dokument PDF jest gotowy.');
+    }finally{button.disabled=false;}
+});

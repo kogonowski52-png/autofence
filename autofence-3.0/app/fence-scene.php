@@ -11,16 +11,21 @@ function fenceScene(array $configuration, array $pricing): array
         }
     }
     if ($configuration['wicket']) {
-        $openings[] = ['kind' => 'wicket', 'width' => $pricing['wicket']['width'], 'powered' => false];
+        $openings[] = ['kind' => 'wicket', 'width' => ($configuration['design']['wicket_width'] ?? $pricing['wicket']['width']), 'powered' => false];
     }
     return [
         'length' => $configuration['length_cm'],
         'height' => $configuration['height'],
-        'foundation' => $pricing['foundations'][$configuration['foundation']][2],
+        'foundation' => $configuration['foundation'] === 'none' ? 0 : ($configuration['design']['base_height'] ?? $pricing['foundations'][$configuration['foundation']][2]),
         'style' => $pricing['types'][$configuration['type']][2],
         'density' => $pricing['models'][$configuration['type']][$configuration['model']][2],
         'color' => $pricing['colors'][$configuration['color']][1],
         'openings' => $openings,
+        'plan' => designPlan($configuration, $pricing),
+        'details' => $configuration['design'] ?? [],
+        'block_width' => $pricing['design_rates']['block_widths'][$configuration['model']],
+        'powered' => $configuration['motor'] !== 'none',
+
     ];
 }
 
@@ -51,6 +56,26 @@ function fenceElevation(array $scene): string
         ];
     }
     array_splice($segments, (int)ceil($count / 2), 0, $openingSegments);
+    if ($scene['details']) {
+        $segments = [];
+        foreach ($scene['plan'] as $run) {
+            $length = 0;
+            foreach ($run as $bay) {
+                if ($bay['kind'] === 'span') {
+                    $length += $bay['cm'];
+                    continue;
+                }
+                if ($length) $segments[] = ['kind'=>'span','width'=>$length*$spanWidth*$count/$scene['length'],'powered'=>false];
+                $length = 0;
+                $segments[] = [
+                    'kind'=>$bay['kind'],'width'=>$openingWidth*$bay['cm']/$openingTotal,
+                    'powered'=>$bay['kind']!=='wicket'&&$scene['powered'],
+                ];
+            }
+            if ($length) $segments[] = ['kind'=>'span','width'=>$length*$spanWidth*$count/$scene['length'],'powered'=>false];
+        }
+    }
+
 
     ob_start();
     ?>

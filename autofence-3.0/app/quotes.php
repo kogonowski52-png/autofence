@@ -83,6 +83,7 @@ function quoteConnection(array $database): PDO
     return new PDO($database['dsn'], $database['user'], $database['password'], [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_EMULATE_PREPARES => false,
+        PDO::ATTR_TIMEOUT => 4,
     ]);
 }
 
@@ -108,6 +109,7 @@ function saveQuote(PDO $db, string $key, array $fields, ?array $fence, ?array $e
         $insert = $db->prepare('INSERT INTO quote_requests
             (reference, created_at, full_name, email, phone, locality, project_type, message, configuration_json, materials_cents, labor_cents, total_cents)
             VALUES (?, UTC_TIMESTAMP(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+        if ($fence !== null && isset($estimate['items'])) $fence['estimate_details']=$estimate;
         $insert->execute([
             $reference, $fields['full_name'], $fields['email'], $fields['phone'], $fields['locality'],
             $fields['project_type'], $fields['message'],
@@ -138,6 +140,7 @@ function handleQuote(array $config, array $pricing, string $method): array
     $fence = $hasConfiguration ? fenceConfiguration($source, $pricing) : null;
     $estimate = $fence === null ? null : estimateFence($fence, $pricing);
     $fields = ['project_type' => allowedKey($source['project_type'] ?? '', PROJECT_TYPES) ? $source['project_type'] : 'dom'];
+    if (!$post && isset($config['quote_project_title'])) $fields['message']='Proszę o wycenę ogrodzenia podobnego do realizacji: ' . $config['quote_project_title'] . '.';
     $topics = [
         'wideodomofon' => 'Proszę o wycenę wideodomofonu dla mojego wjazdu.',
         'monitoring' => 'Proszę o wycenę monitoringu dla mojej posesji.',

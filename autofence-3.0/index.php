@@ -8,9 +8,11 @@ if (is_file(__DIR__ . '/config/local.php')) {
 $pricing = require __DIR__ . '/config/pricing.php';
 require __DIR__ . '/app/content.php';
 require __DIR__ . '/app/estimates.php';
+require __DIR__ . '/app/design.php';
 require __DIR__ . '/app/calculators.php';
 require __DIR__ . '/app/fence-scene.php';
 require __DIR__ . '/app/quotes.php';
+require __DIR__ . '/app/install.php';
 require __DIR__ . '/app/views/components.php';
 
 $path = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/') ?: '/';
@@ -35,12 +37,13 @@ if ($path === '/api/konfigurator') {
     $configuration = fenceConfiguration($_GET, $pricing);
     if ($configuration === null) {
         http_response_code(422);
-        echo '{"error":"Sprawdź długość i wybrane opcje. Automatyka wymaga dodania bramy."}';
+        echo '{"error":"Sprawdź długość po odjęciu otworów, sumę własnych odcinków i przypisanie automatyki do bramy."}';
         return;
     }
     $payload = ['costs' => estimateFence($configuration, $pricing), 'fields' => fenceFields($configuration)];
     if (($_GET['scene'] ?? '') !== '0') {
-        $payload['scene'] = fenceElevation(fenceScene($configuration, $pricing));
+        $payload['model3d'] = fenceScene($configuration, $pricing);
+        $payload['scene'] = fenceElevation($payload['model3d']);
         $payload['summary'] = fenceSummary($configuration, $pricing);
     }
     echo json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
@@ -48,7 +51,11 @@ if ($path === '/api/konfigurator') {
 }
 
 $base = rtrim($config['url'], '/');
-$publicPaths = ['/', '/konfigurator', '/kalkulatory', '/poradniki'];
+$projects = array_column(json_decode(file_get_contents(__DIR__ . '/app/projects.json'), true, 512, JSON_THROW_ON_ERROR),null,'slug');
+$projectCategories=['palisadowe'=>'Palisadowe','zaluzjowe'=>'Żaluzjowe','murowane'=>'Murowane i mieszane'];
+$projectServices=['ogrodzenie'=>'Ogrodzenia','brama'=>'Bramy','furtka'=>'Furtki','wideodomofon'=>'Wideodomofony'];
+$publicPaths = ['/', '/konfigurator', '/kalkulatory', '/poradniki', '/realizacje'];
+foreach ($projects as $slug=>$project) $publicPaths[]='/realizacje/'.$slug;
 foreach (array_keys($calculators) as $slug) {
     $publicPaths[] = '/kalkulatory/' . $slug;
 }
@@ -76,7 +83,7 @@ if (isset($config['redirects'][$path]) && preg_match('~^/(?!/)[^\r\n]*$~D', $con
     header('Location: ' . $config['redirects'][$path], true, 301);
     return;
 }
-if ($method !== 'GET' && $method !== 'HEAD' && !($method === 'POST' && $path === '/wycena')) {
+if ($method !== 'GET' && $method !== 'HEAD' && !($method === 'POST' && in_array($path,['/wycena','/instalator','/administracja'],true))) {
     header('Allow: ' . ($path === '/wycena' ? 'GET, HEAD, POST' : 'GET, HEAD'));
     http_response_code(405);
     return;
@@ -91,13 +98,14 @@ if ($redirectedGone) {
     $page = array_replace($page, ['view' => 'home', 'title' => 'Ogrodzenia Łomża – produkcja, sprzedaż i montaż', 'description' => 'Ogrodzenia panelowe, palisadowe i betonowe, bramy oraz automatyka. Porównaj koszty, skonfiguruj ogrodzenie i zamów wycenę w Łomży i okolicach.']);
 } elseif ($path === '/konfigurator') {
     $page = array_replace($page, [
-        'view' => 'configurator', 'title' => 'Konfigurator ogrodzeń 2D',
-        'description' => 'Zaprojektuj ogrodzenie z podglądem 2D. Dobierz przęsła, kolor RAL, podmurówkę, bramę, furtkę i montaż, a następnie oblicz koszty.',
-        'crumbs' => [['Konfigurator 2D', $path]],
+        'view' => 'configurator', 'title' => 'Konfigurator ogrodzeń 3D',
+        'description' => 'Zaprojektuj ogrodzenie z podglądem 3D i 2D. Dobierz przęsła, kolor RAL, podmurówkę, bramę, furtkę i montaż, a następnie oblicz koszty.',
+        'crumbs' => [['Konfigurator 3D', $path]],
     ]);
-    $configuration = fenceConfiguration($_GET, $pricing);
+    if ($_GET && $config['index']) header('X-Robots-Tag: noindex, follow');
+    $configuration = fenceConfiguration(['advanced'=>'1'] + $_GET + ['length'=>'16'], $pricing);
     $configurationError = $configuration === null;
-    $configuration ??= fenceConfiguration([], $pricing);
+    $configuration ??= fenceConfiguration(['advanced'=>'1','length'=>'16'], $pricing);
     $estimate = estimateFence($configuration, $pricing);
 } elseif ($path === '/kalkulatory') {
     $page = array_replace($page, ['view' => 'calculators', 'title' => 'Kalkulatory kosztów i materiałów', 'description' => 'Oblicz koszt ogrodzenia, bramy i automatyki, oszacuj robociznę lub policz panele i słupki.', 'crumbs' => [['Kalkulatory', $path]]]);
@@ -115,8 +123,31 @@ if ($redirectedGone) {
 } elseif (str_starts_with($path, '/poradniki/') && isset($articles[substr($path, 11)])) {
     $article = $articles[substr($path, 11)];
     $page = array_replace($page, ['view' => 'article', 'title' => $article['title'], 'description' => $article['description'], 'image' => $article['image'] . '-640', 'crumbs' => [['Poradniki', '/poradniki'], [$article['title'], $path]]]);
+} elseif ($path === '/realizacje' || (str_starts_with($path,'/realizacje/') && isset($projects[substr($path,strlen('/realizacje/'))]))) {
+    $project=$projects[substr($path,strlen('/realizacje/'))] ?? null;
+    $name=$project ? $project['title'] : 'Realizacje ogrodzeń i bram';
+    $page=array_replace($page, ['view'=>$project?'project':'projects','title'=>$name,
+        'description'=>$project?'Zdjęcie wybranego detalu z galerii Bramtex. Zobacz typ ogrodzenia i dobierz wymiary podobnego projektu w konfiguratorze.':'Zobacz rzeczywiste zdjęcia ogrodzeń, bram, furtek i wyposażenia z galerii Bramtex. Filtruj przykłady według typu ogrodzenia i usługi.',
+        'image'=>$project?'real-'.$project['slug'].'-640':'real-mur-kamienny-i-brama-640',
+        'crumbs'=>$project?[['Realizacje','/realizacje'],[$name,$path]]:[['Realizacje',$path]]]);
+    $projectType=allowedKey($_GET['typ'] ?? '',$projectCategories)?$_GET['typ']:'';
+    $projectService=allowedKey($_GET['usluga'] ?? '',$projectServices)?$_GET['usluga']:'';
+    $visibleProjects=array_filter($projects,static fn($r)=>(!$projectType||$r['category']===$projectType)&&(!$projectService||$r['service']===$projectService));
+    if ($_GET && !$project) header('X-Robots-Tag: noindex, follow');
+} elseif ($path === '/instalator' || $path === '/administracja') {
+    setupSession($config);
+    if ($path==='/instalator') {
+        $page=array_replace($page,['view'=>'install','title'=>'Instalator AutoFence','lead'=>'Sprawdź PHP, połącz bazę danych i utwórz konto administratora.','crumbs'=>[['Instalator',$path]]]);
+        $install=installer($config,$method);
+    } else {
+        $page=array_replace($page,['view'=>'admin','title'=>'Administracja AutoFence','lead'=>'Bezpieczny dostęp do aktualizacji bazy danych.','crumbs'=>[['Administracja',$path]]]);
+        $admin=adminPanel($config,$method);
+    }
 } elseif ($path === '/wycena') {
     $page = array_replace($page, ['view' => 'quote', 'title' => 'Zamów wycenę ogrodzenia', 'description' => 'Przekaż wymiary, opisz inwestycję lub dołącz konfigurację ogrodzenia do indywidualnej wyceny.', 'crumbs' => [['Zamów wycenę', $path]]]);
+    if (isset($_GET['realizacja']) && allowedKey($_GET['realizacja'],$projects)) {
+        $config['quote_project_title']=$projects[$_GET['realizacja']]['title'];
+    }
     $quote = handleQuote($config, $pricing, $method);
     header('X-Robots-Tag: noindex, nofollow');
 } elseif ($path === '/prywatnosc') {

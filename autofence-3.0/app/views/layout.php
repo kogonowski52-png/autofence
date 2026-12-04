@@ -36,12 +36,14 @@ if ($page['view'] === 'home') {
 <script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@graph' => $schema], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 <?php endif; ?>
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=1002">
-<link rel="stylesheet" href="/assets/build-1002.css?v=1002">
-<script src="/assets/site.js?v=1002" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=1003">
+<link rel="stylesheet" href="/assets/build-1002.css?v=1003">
+<script src="/assets/site.js?v=1003" defer></script>
 <?php if (in_array($page['view'], ['home', 'configurator', 'calculator'], true)): ?>
-<script src="/assets/tools.js?v=1002" defer></script>
+<script src="/assets/tools.js?v=1003" defer></script>
 <?php endif; ?>
+<link rel="stylesheet" href="/assets/build-1003.css?v=1003">
+<?php if ($page['view'] === 'configurator'): ?><script type="module" src="/assets/studio.js?v=1003"></script><?php endif; ?>
 </head>
 <body class="page-<?= e($page['view']) ?>">
 <a class="skip" href="#tresc">Przejdź do treści</a>
@@ -63,14 +65,14 @@ if ($page['view'] === 'home') {
                     </div>
                 </details>
             <?php endforeach; ?>
-            <a href="/#realizacje">Realizacje</a>
+            <a href="/realizacje">Realizacje</a>
             <a href="/konfigurator" <?= $page['view'] === 'configurator' ? 'aria-current="page"' : '' ?>>Konfigurator</a>
             <a href="/kalkulatory" <?= in_array($page['view'], ['calculator', 'calculators'], true) ? 'aria-current="page"' : '' ?>>Kalkulatory</a>
         </nav>
         <a class="button header-cta" href="/wycena">Darmowa wycena <?= icon('arrow') ?></a>
     </div>
 </header>
-<?php require __DIR__ . '/' . $page['view'] . '.php'; ?>
+<?php require __DIR__ . '/' . ($page['view']==='project'?'projects':$page['view']) . '.php'; ?>
 <footer class="footer">
     <div class="wrap footer-layout">
         <div class="footer-brand">
@@ -84,12 +86,12 @@ if ($page['view'] === 'home') {
             <a href="/#oferta">Ogrodzenia, bramy i automatyka</a>
             <a href="/#polecane">Polecane produkty</a>
             <a href="/#porownanie">Porównanie systemów</a>
-            <a href="/#realizacje">Galeria wizualizacji</a>
+            <a href="/realizacje">Galeria realizacji</a>
             <a href="/#dla-firm">Oferta dla inwestycji</a>
         </div>
         <div>
             <h2>Narzędzia</h2>
-            <a href="/konfigurator">Konfigurator ogrodzeń 2D</a>
+            <a href="/konfigurator">Konfigurator ogrodzeń 3D</a>
             <a href="/kalkulatory">Kalkulatory kosztów i materiałów</a>
             <a href="/kalkulatory/panele-i-slupki">Liczba paneli i słupków</a>
             <a href="/kalkulatory/montaz">Koszt montażu</a>
@@ -104,7 +106,7 @@ if ($page['view'] === 'home') {
             <a href="/prywatnosc">Informacja o danych</a>
         </div>
     </div>
-    <div class="wrap footer-bottom"><span>AutoFence 3.0</span><span>Build 1002 · Premium Visual Expansion</span></div>
+    <div class="wrap footer-bottom"><span>AutoFence 3.0</span><span>Build 1003 · Premium 3D Configurator &amp; Real Projects</span></div>
 </footer>
 <nav class="mobile-bar" aria-label="Szybkie działania">
     <a href="/wycena"><?= icon('pin') ?> Wycena</a>

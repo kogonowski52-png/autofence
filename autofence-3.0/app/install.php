@@ -1,0 +1,176 @@
+<?php
+declare(strict_types=1);
+
+function migrationFiles(): array
+{
+    return ['1002'=>__DIR__.'/../database/schema.sql','1003'=>__DIR__.'/../database/migrations/1003.sql'];
+}
+
+function migrateDatabase(PDO $db): array
+{
+    $lockName='af_schema_'.substr(hash('sha256',(string)$db->query('SELECT DATABASE()')->fetchColumn()),0,28);
+    $lock=$db->prepare('SELECT GET_LOCK(?, 3)');
+    $lock->execute([$lockName]);
+    if ((int)$lock->fetchColumn()!==1) throw new RuntimeException('Migration lock unavailable');
+    try {
+        $db->exec('CREATE TABLE IF NOT EXISTS af_migrations (version VARCHAR(24) PRIMARY KEY, applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB');
+        $done=array_fill_keys($db->query('SELECT version FROM af_migrations')->fetchAll(PDO::FETCH_COLUMN),true);
+        $record=$db->prepare('INSERT INTO af_migrations (version) VALUES (?)');
+        $applied=[];
+        foreach (migrationFiles() as $version=>$file) {
+            if (isset($done[$version])) continue;
+            $sql=file_get_contents($file);
+            if ($sql===false) throw new RuntimeException('Missing migration');
+            // These reviewed migrations contain declarative DDL without semicolons in literals.
+            foreach (explode(';',$sql) as $statement) {
+                if (trim($statement)!=='') $db->exec($statement);
+            }
+            $record->execute([(string)$version]); $applied[]=(string)$version;
+        }
+        return $applied;
+    } finally {
+        $release=$db->prepare('SELECT RELEASE_LOCK(?)');
+        $release->execute([$lockName]);
+    }
+}
+
+function setupSession(array $config): void
+{
+    session_name('AFAdministration');
+    if (!session_start([
+        'use_strict_mode'=>1,'use_only_cookies'=>1,'cookie_secure'=>parse_url($config['url'], PHP_URL_SCHEME)==='https',
+        'cookie_httponly'=>1,'cookie_samesite'=>'Strict','cookie_path'=>'/',
+    ])) throw new RuntimeException('Session unavailable');
+    $_SESSION['setup_token'] ??= bin2hex(random_bytes(32));
+    header('Cache-Control: no-store');
+    header('X-Robots-Tag: noindex, nofollow');
+}
+
+function setupText(array $source,string $key): string
+{
+    return is_string($source[$key] ?? null) ? $source[$key] : '';
+}
+
+function setupProtection(): void
+{
+    if (!hash_equals($_SESSION['setup_token'],setupText($_POST,'csrf'))) {
+        http_response_code(403);
+        throw new RuntimeException('Invalid token');
+    }
+}
+
+function installChecks(): array
+{
+    return [
+        'PHP 8.2 lub nowsze (obecnie '.PHP_VERSION.')'=>PHP_VERSION_ID>=80200,
+        'PDO MySQL'=>extension_loaded('pdo_mysql'),
+        'Zapisywalny katalog config'=>is_writable(__DIR__.'/../config'),
+        'Plik reguł .htaccess'=>is_file(__DIR__.'/../.htaccess'),
+    ];
+}
+
+function installer(array $config,string $method): array
+{
+    $checks=installChecks();
+    $state=['checks'=>$checks,'installed'=>!empty($config['install_finalized']),'test'=>false,'message'=>'','error'=>false];
+    if($state['installed']) {http_response_code(410);return $state;}
+    $path=__DIR__.'/../config';
+    $file=$path.'/setup-key.php';
+    $key=is_file($file)?require $file:'';
+    $state['armed']=is_string($key)&&strlen($key)>=24;
+    if($method!=='POST')return $state;
+    $lock=null;
+    try {
+        setupProtection();
+        if(!$state['armed']||!hash_equals($key,setupText($_POST,'key'))||in_array(false,$checks,true))throw new RuntimeException('Installer requirements unmet');
+        $host=trim(setupText($_POST,'host'));
+        $name=trim(setupText($_POST,'database'));
+        $user=trim(setupText($_POST,'db_user'));
+        if($config['database']['dsn']!=='') {
+            $database=$config['database'];
+        } else {
+            if(!preg_match('/\A[a-z0-9._-]{1,253}\z/i',$host)||!preg_match('/\A[a-z0-9_-]{1,64}\z/i',$name)||$user==='')throw new RuntimeException('Invalid database settings');
+            $database=['dsn'=>"mysql:host=$host;dbname=$name;charset=utf8mb4",'user'=>$user,'password'=>setupText($_POST,'db_password')];
+        }
+        $db=quoteConnection($database);
+        $db->query('SELECT 1');
+        if(setupText($_POST,'action')==='test'){
+            $state['test']=true;$state['message']='Połączenie z bazą działa. W celu instalacji ponownie wprowadź dane i zatwierdź.';return $state;
+        }
+        $url=rtrim(trim(setupText($_POST,'domain')),'/');
+        $parts=parse_url($url);
+        $localhost=in_array($parts['host']??'',['localhost','127.0.0.1'],true);
+        if(!filter_var($url,FILTER_VALIDATE_URL)||(!($parts['scheme']==='https')&&!($localhost&&$parts['scheme']==='http'))||isset($parts['path'])||isset($parts['user'])||isset($parts['query'])||isset($parts['fragment']))throw new RuntimeException('Invalid site origin');
+        $email=trim(setupText($_POST,'admin_email'));$password=setupText($_POST,'admin_password');
+        if(!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($email)>254||strlen($password)<12||strlen($password)>72)throw new RuntimeException('Invalid administrator');
+        $lock=fopen($path.'/.install.lock','c');
+        if(!$lock||!flock($lock,LOCK_EX|LOCK_NB))throw new RuntimeException('Installation is locked');
+        $localFile=$path.'/local.php';
+        $existing=is_file($localFile)?require $localFile:[];
+        if(!empty($existing['install_finalized']))throw new RuntimeException('Already installed');
+        migrateDatabase($db);
+        $insert=$db->prepare('INSERT INTO af_admins(email,password_hash) VALUES(?,?) ON DUPLICATE KEY UPDATE email=email');
+        $insert->execute([$email,password_hash($password,PASSWORD_DEFAULT)]);
+        $check=$db->prepare('SELECT password_hash FROM af_admins WHERE email=?');
+        $check->execute([$email]);
+        if(!password_verify($password,(string)$check->fetchColumn()))throw new RuntimeException('Existing account requires original password');
+        $new=array_replace($existing,[
+            'url'=>$url,'index'=>false,'database'=>$database,'install_finalized'=>true,
+            'quote_rate_key'=>$config['quote_rate_key'] ?: bin2hex(random_bytes(32)),
+        ]);
+        $temp=tempnam($path,'af-install-');
+        if($temp===false)throw new RuntimeException('Temporary file unavailable');
+        try {
+            chmod($temp,0600);
+            if(file_put_contents($temp,"<?php\nreturn ".var_export($new,true).";\n")===false||!rename($temp,$localFile))throw new RuntimeException('Cannot write configuration');
+        } finally {if(is_file($temp))unlink($temp);}
+        unlink($file);
+        $state['installed']=true;$state['message']='Zakończono instalację. Konto administratora jest gotowe, a instalator został zamknięty.';
+    } catch (Throwable $e) {
+        $state['error']=true;$state['message']='Nie udało się wykonać operacji. Sprawdź klucz, adres, uprawnienia MySQL i dane administratora.';
+        if(http_response_code()!==403)http_response_code(422);
+    } finally {
+        if(is_resource($lock))fclose($lock);
+    }
+    return $state;
+}
+
+function adminPanel(array $config,string $method): array
+{
+    $state=['message'=>'','error'=>false,'authorized'=>false,'versions'=>[]];
+    if(empty($config['install_finalized']))return $state;
+    try {
+        $db=quoteConnection($config['database']);
+        if(time()-($_SESSION['af_admin_time']??0)>1800)unset($_SESSION['af_admin']);
+        if($method==='POST') {
+            setupProtection();
+            $action=setupText($_POST,'action');
+            if($action==='login') {
+                $ip=hash_hmac('sha256',$_SERVER['REMOTE_ADDR']??'local',$config['quote_rate_key']);
+                $bucket=intdiv(time(),600);
+                $upsert=$db->prepare('INSERT INTO af_admin_limits VALUES(?,?,1) ON DUPLICATE KEY UPDATE attempts=IF(bucket=VALUES(bucket),attempts+1,1), bucket=VALUES(bucket)');
+                $upsert->execute([$ip,$bucket]);
+                $limit=$db->prepare('SELECT attempts FROM af_admin_limits WHERE visitor=?');$limit->execute([$ip]);
+                if((int)$limit->fetchColumn()>10)throw new RuntimeException('Rate limit');
+                $account=$db->prepare('SELECT id,password_hash FROM af_admins WHERE email=?');$account->execute([trim(setupText($_POST,'email'))]);
+                $admin=$account->fetch(PDO::FETCH_ASSOC);
+                if(!$admin||!password_verify(setupText($_POST,'password'),$admin['password_hash']))throw new RuntimeException('Invalid login');
+                session_regenerate_id(true);
+                $_SESSION['af_admin']=$admin['id'];
+                $_SESSION['af_admin_time']=time();
+            } elseif($action==='logout') {
+                unset($_SESSION['af_admin']);session_regenerate_id(true);
+            } elseif($action==='migrate'&&!empty($_SESSION['af_admin'])) {
+                $state['message']=migrateDatabase($db)?'Zastosowano nowe migracje.':'Schemat jest aktualny.';
+            }
+        }
+        $state['authorized']=!empty($_SESSION['af_admin']);
+        if($state['authorized']){
+            $_SESSION['af_admin_time']=time();
+            $state['versions']=$db->query('SELECT version FROM af_migrations ORDER BY version')->fetchAll(PDO::FETCH_COLUMN);
+        }
+    } catch(Throwable $e) {
+        $state['error']=true;$state['message']='Operacja nie powiodła się. Sprawdź dane logowania lub uprawnienia bazy.';
+    }
+    return $state;
+}

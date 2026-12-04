@@ -79,7 +79,7 @@ if (form) {
             const image = photo.querySelector('img');
             image.src = link.href;
             image.alt = link.querySelector('img').alt;
-            photo.querySelector('figcaption').textContent = image.alt + ' · Wizualizacja demonstracyjna';
+            photo.querySelector('figcaption').textContent = image.alt + ' · Zdjęcie z galerii Bramtex';
             photo.showModal();
         });
     });
@@ -128,5 +128,31 @@ if ('IntersectionObserver' in window && !motion.matches) {
             observer.disconnect();
             document.querySelectorAll('.reveal-pending').forEach(section => section.classList.remove('reveal-pending'));
         }
+    });
+}
+
+const projectDialog = document.querySelector('#project-viewer');
+if(projectDialog) {
+    const list=[...document.querySelectorAll('[data-project-image]')];
+    let index=0;
+    function projectPhoto(step) {
+        index=(index+step+list.length)%list.length;
+        const item=list[index], image=document.querySelector('#project-photo');
+        image.src=item.href; image.alt=item.dataset.caption;
+        document.querySelector('#project-caption').textContent=item.dataset.caption+' · '+(index+1)+' / '+list.length;
+    }
+    list.forEach((item,i)=>item.addEventListener('click',event=>{event.preventDefault();index=i;projectPhoto(0);projectDialog.showModal();}));
+    document.querySelector('#project-prev').onclick=()=>projectPhoto(-1);
+    document.querySelector('#project-next').onclick=()=>projectPhoto(1);
+    const full=document.querySelector('#project-fullscreen');
+    if(projectDialog.requestFullscreen){
+        full.hidden=false;
+        full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await projectDialog.requestFullscreen();}catch{full.hidden=true;}};
+    }
+    projectDialog.addEventListener('close',()=>{if(document.fullscreenElement===projectDialog)document.exitFullscreen().catch(()=>{});});
+    document.querySelector('#project-close').onclick=()=>projectDialog.close();
+    projectDialog.addEventListener('keydown',event=>{
+        if(event.key==='ArrowLeft')projectPhoto(-1);
+        if(event.key==='ArrowRight')projectPhoto(1);
     });
 }

@@ -112,6 +112,7 @@ if (configurator) {
                 row.append(term, detail);
                 return row;
             }));
+            configurator.dispatchEvent(new CustomEvent('autofence:estimate', { detail: payload }));
             transfer.disabled = false;
         } catch (error) {
             if (pending !== controller || error.name === 'AbortError') return;
@@ -133,7 +134,7 @@ if (configurator) {
         status.hidden = true;
         if (!configurator.checkValidity()) {
             output.removeAttribute('aria-busy');
-            status.textContent = 'Wpisz długość od 1 do 5000 m z dokładnością do 0,01 m.';
+            status.textContent = 'Sprawdź zakresy pól liczbowych i wybrane opcje.';
             status.hidden = false;
             return;
         }

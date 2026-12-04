@@ -37,10 +37,17 @@ function logo(): string
     return '<span class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M1 14 8 12v24l-7 2zm10-5 7-2v26l-7 2z"/><path fill="#ff6900" d="m21 2 7-1v32l-7-2zm10 3 7 3v29l-7-2z"/></svg>Auto<span>Fence</span></span>';
 }
 
+function photoDimensions(string $name): array
+{
+    static $dimensions=[];
+    return $dimensions[$name] ??= (getimagesize(__DIR__ . '/../../public/assets/' . $name . '-640.webp') ?: [640,360]);
+}
+
 function photo(string $name, string $alt, string $sizes = '(max-width: 650px) 48vw, 25vw'): string
 {
     $path = '/assets/' . e($name);
-    return '<img src="' . $path . '-640.webp" srcset="' . $path . '-320.webp 320w, ' . $path . '-640.webp 640w" sizes="' . e($sizes) . '" width="640" height="360" alt="' . e($alt) . '" loading="lazy" decoding="async">';
+    [$width,$height]=photoDimensions($name);
+    return '<img src="' . $path . '-640.webp" srcset="' . $path . '-320.webp 320w, ' . $path . '-640.webp 640w" sizes="' . e($sizes) . '" width="' . e($width) . '" height="' . e($height) . '" alt="' . e($alt) . '" loading="lazy" decoding="async">';
 }
 
 function breadcrumbs(array $items): string
@@ -75,4 +82,11 @@ function optionList(array $options, mixed $selected): void
         <option value="<?= e($value) ?>" <?= (string)$value === (string)$selected ? 'selected' : '' ?>><?= e($label) ?></option>
         <?php
     }
+}
+
+function realPhoto(array $item, string $sizes='(max-width: 700px) 45vw, 30vw'): string
+{
+    $file='/assets/real-' . $item['slug'];
+    [$width,$height]=photoDimensions('real-'.$item['slug']);
+    return '<img src="'.e($file).'-640.webp" srcset="'.e($file).'-320.webp 320w, '.e($file).'-640.webp 640w, '.e($file).'-1200.webp 1200w" sizes="'.e($sizes).'" alt="'.e($item['title']).'" loading="lazy" decoding="async" width="'.e($width).'" height="'.e($height).'">';
 }

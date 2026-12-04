@@ -1,13 +1,14 @@
-Options -Indexes
 RewriteEngine On
 RewriteRule ^(?:app|config|database|storage|docs|tests)(?:/|$) - [F,NC]
 RewriteRule ^(?:README\.md|router\.php|\.) - [F,NC]
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^assets/([a-zA-Z0-9_-]+\.(?:css|js|svg|webp|woff2))$ public/assets/$1 [END]
-RewriteRule ^ index.php [END]
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^public/assets/[a-zA-Z0-9._-]+\.(?:css|js|svg|webp|woff2|ttf)$ - [L]
+RewriteRule ^assets/([a-zA-Z0-9._-]+\.(?:css|js|svg|webp|woff2|ttf))$ public/assets/$1 [L]
+RewriteRule ^ index.php [L]
 
 <IfModule mod_headers.c>
-    <FilesMatch "\.(css|js|svg|webp|woff2)$">
+    <FilesMatch "\.(css|js|svg|webp|woff2|ttf)$">
         Header set Cache-Control "public, max-age=604800"
         Header set X-Content-Type-Options "nosniff"
     </FilesMatch>

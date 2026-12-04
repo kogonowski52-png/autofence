@@ -50,5 +50,11 @@ return [
         'intensive' => ['Do intensywnego użytkowania', ['sliding' => 1990, 'swing' => 2350], ['sliding' => 450, 'swing' => 560]],
     ],
     'panel_widths' => [200, 250, 300],
+    'design_rates' => [
+        'posts'=>[60=>5800,80=>8100,120=>12200], 'clamp'=>570, 'fastener'=>860,
+        'block_widths'=>['standard'=>40,'premium'=>60],'block_height'=>20,'block'=>2150,'block_premium'=>1200,'concrete'=>41000,'concrete_per_post'=>0.032,
+        'intercom'=>102000,'intercom_install'=>22000,'prep'=>['level'=>0,'slope'=>1700,'complex'=>3100],
+        'transport'=>310,'vat'=>23,
+    ],
     'demo' => true,
 ];

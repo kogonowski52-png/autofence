@@ -53,7 +53,7 @@ function fenceConfiguration(array $input, array $pricing): ?array
     foreach (['height', 'sliding', 'swing', 'wicket', 'labor'] as $name) {
         $configuration[$name] = (int)$configuration[$name];
     }
-    return $configuration;
+    return ($input['advanced'] ?? null) === '1' ? normalizeDesign($input, $configuration, $pricing) : $configuration;
 }
 
 function fenceFields(array $configuration): array
@@ -61,6 +61,12 @@ function fenceFields(array $configuration): array
     $fields = $configuration;
     $fields['length'] = number_format($configuration['length_cm'] / 100, 2, '.', '');
     unset($fields['length_cm']);
+    if (isset($fields['design'])) {
+        $design = $fields['design'];
+        unset($fields['design'], $design['measurement_cm']);
+        $fields += $design + ['advanced'=>'1'];
+        $fields['length'] = number_format($configuration['design']['measurement_cm']/100, 2, '.', '');
+    }
     return $fields;
 }
 
@@ -71,6 +77,7 @@ function meterRate(int $centimeters, int $centsPerMeter): int
 
 function estimateFence(array $configuration, array $pricing): array
 {
+    if (isset($configuration['design'])) return detailedEstimate($configuration,$pricing);
     $type = $configuration['type'];
     $length = $configuration['length_cm'];
     $height = $pricing['heights'][$configuration['height']];
@@ -130,10 +137,18 @@ function fenceSummary(array $configuration, array $pricing): array
         $summary['Brama dwuskrzydłowa'] = meters($configuration['swing']);
     }
     if ($configuration['wicket']) {
-        $summary['Furtka'] = meters($pricing['wicket']['width']);
+        $summary['Furtka'] = meters($configuration['design']['wicket_width'] ?? $pricing['wicket']['width']);
     }
     if ($configuration['motor'] !== 'none') {
         $summary['Automatyka'] = $pricing['motors'][$configuration['motor']][0];
+    }
+    if (isset($configuration['design'])) {
+        $d=$configuration['design'];
+        $summary['Cała linia z otworami']=meters($configuration['length_cm']+$configuration['sliding']+$configuration['swing']+$configuration['wicket']*$d['wicket_width']);
+        $summary['Rozstaw słupków']=meters($d['module']);
+        $summary['Narożniki']=(string)$d['corners'];
+        if ($d['segments']!=='') $summary['Odcinki przęseł']=str_replace(';',' + ',str_replace('.',',',$d['segments'])).' m';
+        $summary['Dojazd']=str_replace('.',',',$d['distance']).' km';
     }
     $summary['Montaż'] = $configuration['labor'] ? 'Z montażem' : 'Same materiały';
     return $summary;

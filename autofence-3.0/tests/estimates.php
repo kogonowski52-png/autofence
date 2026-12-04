@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../app/estimates.php';
+require __DIR__ . '/../app/design.php';
 require __DIR__ . '/../app/calculators.php';
 require __DIR__ . '/../app/fence-scene.php';
 require __DIR__ . '/../app/views/components.php';
@@ -44,3 +45,14 @@ $input['joining'] = 'separate';
 expect($result['lines']['Słupki'], '18 szt.', 'Independent end posts');
 
 echo "OK — wyceny w groszach, dane konfiguracji, SVG i obliczenia paneli.\n";
+
+$design = fenceConfiguration(['advanced'=>'1','basis'=>'total','length'=>'20','sliding'=>400,'wicket'=>1,'segments'=>'6;5;4'], $pricing);
+expect($design['length_cm'],1500,'Subtract openings once from total length');
+expect($design['design']['corners'],2,'Corner count inferred from unequal segments');
+expect(fenceConfiguration(fenceFields($design),$pricing),$design,'Advanced configuration round trip');
+$lines = array_merge(...designPlan($design,$pricing));
+expect(array_sum(array_column($lines,'cm')),2000,'Full plan includes both openings exactly once');
+$invoice = estimateFence($design,$pricing);
+expect($invoice['net'],array_sum(array_column($invoice['items'],'amount')),'Itemized net sum in cents');
+expect($invoice['total'],$invoice['net']+$invoice['vat'],'Gross cost includes VAT once');
+expect(fenceConfiguration(['advanced'=>'1','length'=>'20','segments'=>'12;12'],$pricing),null,'Reject segment sum inconsistent with stated length');

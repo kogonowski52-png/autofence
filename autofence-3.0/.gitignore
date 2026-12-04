@@ -1,3 +1,6 @@
 /config/local.php
 /storage/*
 !/storage/.htaccess
+/config/setup-key.php
+/config/.install.lock
+/config/af-install-*

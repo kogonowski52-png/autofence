@@ -1,6 +1,6 @@
 <main id="tresc">
     <section class="hero" aria-labelledby="hero-title">
-        <img class="hero-photo" src="/assets/hero-1920.webp" srcset="/assets/hero-768.webp 768w, /assets/hero-1280.webp 1280w, /assets/hero-1920.webp 1920w" sizes="100vw" width="1920" height="586" alt="Wizualizacja nowoczesnego domu z antracytową bramą przesuwną i ogrodzeniem palisadowym" fetchpriority="high">
+        <img class="hero-photo" src="/assets/hero-1920.webp" srcset="/assets/hero-480.webp 480w, /assets/hero-768.webp 768w, /assets/hero-1280.webp 1280w, /assets/hero-1920.webp 1920w" sizes="100vw" width="1920" height="586" alt="Front posesji z ciemną bramą i słupkami z jasnych bloczków" fetchpriority="high">
         <div class="hero-inner">
             <h1 id="hero-title">Nowoczesne ogrodzenia,<br> bramy i automatyka</h1>
             <p>Kompleksowe rozwiązania dla Twojej posesji –<br> Łomża i okolice.</p>
@@ -14,7 +14,7 @@
                 <li><?= icon('pin') ?><span>Łomża<br> i okolice</span></li>
             </ul>
         </div>
-        <span class="hero-caption">Wizualizacja demonstracyjna</span>
+        <span class="hero-caption">Zdjęcie z galerii Bramtex</span>
     </section>
     <section class="estimate" id="kalkulator" aria-labelledby="calc-title">
         <form id="quick-estimate" method="get" action="/konfigurator">
@@ -54,7 +54,7 @@
         <div class="categories">
             <?php foreach ($cards as $i => [$label, $name, $image, $symbol]): ?>
             <a class="category" href="<?= e($categoryLinks[$i]) ?>" data-category="<?= $i ?>">
-                <?= photo($image, 'Wizualizacja – ' . $name, '(max-width: 620px) 46vw, (max-width: 980px) 31vw, 15vw') ?>
+                <?= photo($image, 'Przykład – ' . $name, '(max-width: 620px) 46vw, (max-width: 980px) 31vw, 15vw') ?>
                 <span class="category-label"><?= icon($symbol) ?><strong><?= $label ?></strong><?= icon('chevron', 'category-arrow') ?></span>
             </a>
             <?php endforeach; ?>
@@ -75,12 +75,13 @@
         <section id="realizacje" class="projects home-section" aria-labelledby="gallery-title">
             <div class="projects-intro">
                 <h2 class="ruled" id="gallery-title">Realizacje</h2>
-                <p>Zobacz przykłady ogrodzeń,<br> bram i automatyki.<br> Wizualizacje demonstracyjne.</p>
+                <p>Zobacz przykłady ogrodzeń,<br> bram i automatyki.<br> Zdjęcia z galerii Bramtex.</p>
+                <a class="text-link" href="/realizacje">Centrum realizacji <?= icon('arrow') ?></a>
                 <a href="/assets/gallery-wall-640.webp" class="button outline small" data-gallery>Otwórz galerię <?= icon('arrow') ?></a>
             </div>
             <?php foreach ($gallery as $i => [$image, $name]): ?>
                 <a class="project" href="/assets/<?= e($image) ?>-640.webp" data-photo="<?= $i ?>" aria-label="<?= e($name) ?> – otwórz wizualizację">
-                    <?= photo($image, 'Wizualizacja – ' . $name) ?>
+                    <?= photo($image, 'Przykład – ' . $name) ?>
                 </a>
             <?php endforeach; ?>
         </section>
@@ -117,7 +118,7 @@
 <?php foreach ($cards as $i => [, $name, $image, , $slugs]): ?>
     <dialog id="oferta-<?= $i ?>" aria-labelledby="category-title-<?= $i ?>">
         <button class="dialog-close" type="button" aria-label="Zamknij"><?= icon('close') ?></button>
-        <?= photo($image, 'Wizualizacja – ' . $name, '(max-width: 650px) 90vw, 620px') ?>
+        <?= photo($image, 'Przykład – ' . $name, '(max-width: 650px) 90vw, 620px') ?>
         <div class="dialog-body">
             <h2 id="category-title-<?= $i ?>"><?= e($name) ?></h2>
             <p class="demo-label">Wizualizacja demonstracyjna</p>

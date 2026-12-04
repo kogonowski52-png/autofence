@@ -9,7 +9,7 @@
             $productUrl = '/konfigurator?' . http_build_query(['type' => $product['type'], 'model' => $product['model']]);
         ?>
             <article class="product-card">
-                <div class="product-image"><?= photo($product['image'], 'Wizualizacja · ' . $product['name'], '(max-width: 700px) 92vw, 29vw') ?></div>
+                <div class="product-image"><?= photo($product['image'], (str_starts_with($product['image'],'real-')?'Zdjęcie przykładowej palisady · ':'Wizualizacja · ') . $product['name'], '(max-width: 700px) 92vw, 29vw') ?></div>
                 <div class="product-body">
                     <p class="category-type"><?= e($product['series']) ?></p>
                     <h3><?= e($product['name']) ?></h3>
@@ -25,7 +25,7 @@
             </article>
         <?php endforeach; ?>
     </div>
-    <p class="section-note">Zdjęcia produktów są wizualizacjami demonstracyjnymi.</p>
+    <p class="section-note">Karty pokazują przykładowe wypełnienia. Zdjęcie palisady pochodzi z galerii Bramtex.</p>
 </section>
 <section id="porownanie" class="home-section compare-section" aria-labelledby="compare-heading" data-reveal>
     <div class="section-heading"><div><h2 class="ruled" id="compare-heading">Najpopularniejsze rodzaje ogrodzeń</h2><p>Porównaj stopień osłony, charakter wypełnienia i najczęstsze zastosowania.</p></div></div>
@@ -59,13 +59,13 @@ $promoFence = fenceConfiguration(['type' => 'palisadowe-poziome', 'model' => 'st
 <section class="config-promo home-section" aria-labelledby="configurator-heading" data-reveal>
     <div class="config-promo-copy">
         <h2 class="ruled" id="configurator-heading">Zaprojektuj swoje ogrodzenie</h2>
-        <p>Obejrzyj ogrodzenie w widoku 2D i porównaj koszt wybranych opcji. Gotowy projekt możesz od razu dołączyć do zapytania.</p>
+        <p>Obejrzyj ogrodzenie w interaktywnym widoku 3D i porównaj koszt wybranych opcji. Gotowy projekt możesz od razu dołączyć do zapytania.</p>
         <ul>
             <li><?= icon('slat') ?> Modele przęseł, wysokości i kolory RAL</li>
             <li><?= icon('gate') ?> Bramy, furtki, podmurówka i napędy</li>
             <li><?= icon('calc') ?> Koszt materiałów i robocizny</li>
         </ul>
-        <a href="/konfigurator" class="button">Uruchom konfigurator 2D <?= icon('arrow') ?></a>
+        <a href="/konfigurator" class="button">Uruchom konfigurator 3D <?= icon('arrow') ?></a>
     </div>
     <div class="config-promo-preview">
         <div><strong>Przykładowa konfiguracja</strong><span>Widok 2D</span></div>
