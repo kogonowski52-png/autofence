@@ -167,7 +167,7 @@ async function adminLogin(page){
     await page.getByLabel('E-mail',{exact:true}).fill(login.email);
     await page.getByLabel('Hasło',{exact:true}).fill(login.password);
     await page.getByRole('button',{name:'Zaloguj'}).click();
-    await page.locator('.admin-sidebar').waitFor();
+    await page.locator('.admin-sidebar,.af-nav').waitFor();
 }
 async function checkAdmin(page){
     await adminLogin(page);

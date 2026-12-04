@@ -10,9 +10,11 @@
                 <p><?= e($config['quote_operator']) ?>. Kontakt w sprawie danych <?= e($config['quote_contact']) ?>.</p>
             <?php endif; ?>
             <h2>Cel i zakres zapisu</h2>
-            <p>Formularz zapisuje dane kontaktowe, opis inwestycji i dołączone parametry ogrodzenia. Służą do obsługi zapytania i przygotowania wyceny na życzenie osoby, która je złożyła. Telefon jest opcjonalny.</p>
+            <p>Formularz zapisuje dane kontaktowe, opis inwestycji, dołączone parametry ogrodzenia i opcjonalne załączniki. Służą do obsługi zapytania i przygotowania wyceny na życzenie osoby, która je złożyła. Telefon jest opcjonalny.</p>
             <h2>Zapis projektu działki</h2>
             <p>Planer zapisuje projekty w przeglądarce. Przy udostępnieniu zapisujemy parametry techniczne na 30 dni. Dostęp otrzymuje osoba z linkiem. Do zapytania o wycenę dołączamy pełny projekt i obliczone kwoty.</p>
+            <h2>Prywatna oferta</h2>
+            <p>Oferta dostępna jest przez link do określonej wersji i może zawierać dane kontaktowe adresata, zdjęcia oraz ustalenia inwestycji. Odpowiedź zapisujemy w historii oferty. Dostęp do linku można odwołać.</p>
             <h2>Sesja i ochrona formularza</h2>
             <p>Formularz używa technicznego ciasteczka sesyjnego do ochrony przed nieautoryzowanym wysłaniem. Limit zgłoszeń korzysta z klucza pochodnego adresu IP. Adres IP nie jest wpisywany do rekordu wyceny.</p>
             <?php if ($config['quote_operator']): ?>

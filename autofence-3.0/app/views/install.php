@@ -4,6 +4,7 @@
         <h2>Kompatybilność środowiska</h2>
         <ul><?php foreach ($install['checks'] as $label=>$pass): ?><li><?= $pass?'OK':'Wymaga konfiguracji' ?> · <?= e($label) ?></li><?php endforeach; ?>
             <li>Limit pamięci PHP <?= e((string)ini_get('memory_limit')) ?></li>
+            <li>Limit pliku <?= e((string)ini_get('upload_max_filesize')) ?> · limit formularza <?= e((string)ini_get('post_max_size')) ?></li>
             <li>Limit wykonania PHP <?= e((string)ini_get('max_execution_time')) ?> s (0 oznacza brak limitu PHP)</li></ul>
         <?php if ($install['message']): ?><p role="status" class="notice <?= $install['error']?'notice-error':'' ?>"><?= e($install['message']) ?></p><?php endif; ?>
         <?php if ($install['installed']): ?>

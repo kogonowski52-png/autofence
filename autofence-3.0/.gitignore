@@ -4,3 +4,5 @@
 /config/setup-key.php
 /config/.install.lock
 /config/af-install-*
+/config/smtp.local.php
+/config/af-smtp-*

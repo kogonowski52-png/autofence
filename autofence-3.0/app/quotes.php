@@ -87,7 +87,7 @@ function quoteConnection(array $database): PDO
     ]);
 }
 
-function saveQuote(PDO $db, string $key, array $fields, ?array $fence, ?array $estimate): ?string
+function saveQuote(PDO $db, string $key, array $fields, ?array $fence, ?array $estimate, array $sales = []): ?string
 {
     $now = time();
     $windowStart = intdiv($now, 3600) * 3600;
@@ -116,6 +116,7 @@ function saveQuote(PDO $db, string $key, array $fields, ?array $fence, ?array $e
             $fence === null ? null : json_encode($fence, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
             $estimate['materials'] ?? null, $estimate['labor'] ?? null, $estimate['total'] ?? null,
         ]);
+        if ($sales) salesRecordInquiry($db,(int)$db->lastInsertId(),$sales['source'],$sales['detail'],$sales['files']);
         $db->commit();
         return $reference;
     } catch (Throwable $exception) {
@@ -166,6 +167,13 @@ function handleQuote(array $config, array $pricing, string $method): array
             $planner=null;
         } catch (DomainException $e) { $basketError=$e->getMessage(); $basket=null; }
     }
+    $realization=$config['quote_project_slug']??'';
+    $directProduct=$basket&&(!$post&&isset($source['produkt'])||($source['quote_source']??'')==='product')&&
+        count($basket['snapshot']['items'])===1&&$basket['snapshot']['items'][0]['kind']==='product';
+    $channel=match(true) {
+        (bool)$directProduct=>'product',(bool)$basket=>'basket',(bool)$planner=>'planner',(bool)$fence=>'studio',
+        $realization!==''=>'project',($source['typ']??$source['quote_source']??'')==='contact'=>'contact',default=>'quote',
+    };
     $attachment=$basket?['catalog_cart'=>$basket['snapshot']]:($planner?['planner_project'=>$planner['project']]:$fence);
     // Receiving a technical plan only populates the form. Submission still requires CSRF verification.
     $submit=$post&&($source['planner_transfer']??'')!=='1'&&($source['basket_transfer']??'')!=='1';
@@ -211,8 +219,24 @@ function handleQuote(array $config, array $pricing, string $method): array
             try {
                 $ip = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: 'local';
                 $clientKey = hash_hmac('sha256', $ip, $config['quote_rate_key'], true);
-                $reference = saveQuote(quoteConnection($config['database']), $clientKey, $fields, $attachment, $estimate);
+                $db=quoteConnection($config['database']);
+                $sales=[];
+                if (salesAvailable($db)) {
+                    $detail=$channel==='project'?$config['quote_project_title']:($channel==='product'?$basket['snapshot']['items'][0]['sku']:'');
+                    $sales=['source'=>$channel,'detail'=>$detail,'files'=>salesReadUploads($_FILES['attachments']??[],true)];
+                } elseif (($_FILES['attachments']['error'][0]??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE) {
+                    throw new DomainException('Dołączanie plików będzie dostępne po aktualizacji bazy.');
+                }
+                if ($estimate!==null) $estimate['sales_demo']=(bool)$pricing['demo'];
+                $reference = saveQuote($db,$clientKey,$fields,$attachment,$estimate,$sales);
                 if ($reference !== null) {
+                    if ($sales) {
+                        try {
+                            salesDeliverAfterResponse($db,$config,salesNotification($db,$config,'inquiry',[
+                                '{NUMER}'=>$reference,'{PANEL}'=>rtrim($config['url'],'/').salesUrl('zapytania',['q'=>$reference]),
+                            ]));
+                        } catch (Throwable $e) { error_log('AutoFence: nie udało się dodać powiadomienia o zapytaniu.'); }
+                    }
                     $_SESSION['quote_reference'] = $reference;
                     $_SESSION['quote_last_sent'] = time();
                     unset($_SESSION['quote_token']);
@@ -223,6 +247,9 @@ function handleQuote(array $config, array $pricing, string $method): array
                 http_response_code(429);
                 header('Retry-After: ' . (3600 - time() % 3600));
                 $notice = 'Osiągnięto limit zgłoszeń. Spróbuj ponownie później.';
+            } catch (DomainException $exception) {
+                http_response_code(422);
+                $notice=$exception->getMessage();
             } catch (Throwable $exception) {
                 error_log('AutoFence quote storage error (' . get_class($exception) . ')');
                 http_response_code(503);
@@ -231,5 +258,5 @@ function handleQuote(array $config, array $pricing, string $method): array
         }
     }
     $token = $enabled ? quoteToken() : '';
-    return compact('enabled', 'fence', 'planner', 'basket', 'estimate', 'fields', 'errors', 'reference', 'privacy', 'notice', 'token');
+    return compact('enabled', 'fence', 'planner', 'basket', 'estimate', 'fields', 'errors', 'reference', 'privacy', 'notice', 'token', 'channel', 'realization');
 }

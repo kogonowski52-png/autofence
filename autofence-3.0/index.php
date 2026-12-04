@@ -23,6 +23,7 @@ require __DIR__ . '/app/catalog-cart.php';
 require __DIR__ . '/app/catalog-admin.php';
 require __DIR__ . '/app/catalog-media.php';
 require __DIR__ . '/app/install.php';
+require __DIR__ . '/app/sales/bootstrap.php';
 require __DIR__ . '/app/views/components.php';
 
 $path = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/') ?: '/';
@@ -42,6 +43,10 @@ if ($catalog) {
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+if ($path==='/oferta'||str_starts_with($path,'/oferta/')) {
+    salesPublicController($path,$method,$config);
+    return;
+}
 if (!$config['index']) {
     header('X-Robots-Tag: noindex, nofollow');
 }
@@ -112,7 +117,7 @@ foreach (array_keys($articles) as $slug) {
 
 if ($path === '/robots.txt') {
     header('Content-Type: text/plain; charset=UTF-8');
-    echo "User-agent: *\n", $config['index'] ? "Allow: /\nDisallow: /api/\nSitemap: " . $base . "/sitemap.xml\n" : "Disallow: /\n";
+    echo "User-agent: *\n", $config['index'] ? "Allow: /\nDisallow: /api/\nDisallow: /oferta/\nDisallow: /administracja\nSitemap: " . $base . "/sitemap.xml\n" : "Disallow: /\n";
     return;
 }
 if ($path === '/sitemap.xml' && $config['index']) {
@@ -239,15 +244,30 @@ if ($redirectedGone) {
         $page=array_replace($page,['view'=>'admin','title'=>'Administracja AutoFence','lead'=>'Zarządzaj ofertą, cenami, zdjęciami i aktualizacjami bazy.','crumbs'=>[['Administracja',$path]]]);
         $admin=adminPanel($config,$method);
         if ($admin['authorized']&&in_array('1005',$admin['versions'],true)) {
-            $catalogAdmin=catalogAdmin($catalog??new CatalogStore(quoteConnection($config['database']),true),$pricing,$projects,$config,$method);
-            if ($catalogAdmin['responded']) return;
+            $store=$catalog??new CatalogStore(quoteConnection($config['database']),true);
+            $salesEnabled=in_array('1006',$admin['versions'],true);
+            $module=catalogKey($_GET['modul']??'')?:'dashboard';
+            if ($salesEnabled&&isset(SALES_MODULES[$module])) {
+                $salesAdmin=salesAdmin($store->db,$config,$pricing,$module,$method);
+                if ($salesAdmin['responded']) return;
+            } else {
+                $catalogAdmin=catalogAdmin($store,$pricing,$projects,$config,$method);
+                if ($catalogAdmin['responded']) return;
+            }
         }
     }
 } elseif ($path === '/wycena') {
     $page = array_replace($page, ['view' => 'quote', 'title' => 'Zamów wycenę ogrodzenia', 'description' => 'Przekaż wymiary, opisz inwestycję lub dołącz konfigurację ogrodzenia do indywidualnej wyceny.', 'crumbs' => [['Zamów wycenę', $path]]]);
-    if (isset($_GET['realizacja']) && allowedKey($_GET['realizacja'],$projects)) {
-        $config['quote_project_title']=$projects[$_GET['realizacja']]['title'];
+    $realization=$method==='POST'?($_POST['realization']??''):($_GET['realizacja']??'');
+    if (allowedKey($realization,$projects)) {
+        $config['quote_project_slug']=$realization;
+        $config['quote_project_title']=$projects[$realization]['title'];
     }
+    if (($_GET['typ']??'')==='contact'||($_POST['quote_source']??'')==='contact') {
+        $page['title']='Formularz kontaktowy';
+        $page['crumbs']=[['Kontakt',$path]];
+    }
+    $salesEnabled=$catalog&&salesAvailable($catalog->db);
     $quote = handleQuote($config, $pricing, $method);
     header('X-Robots-Tag: noindex, nofollow');
 } elseif ($path === '/prywatnosc') {

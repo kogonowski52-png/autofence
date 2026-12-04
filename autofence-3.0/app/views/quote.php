@@ -21,8 +21,10 @@ $quoteErrors = $quote['errors'];
                     <?php if (!$quote['enabled'] && !$quote['notice']): ?><p class="notice notice-error">Wysyłka będzie możliwa po skonfigurowaniu bazy i informacji o administratorze danych.</p><?php endif; ?>
                     <?php if ($quote['notice']): ?><p class="notice notice-error" role="alert"><?= e($quote['notice']) ?></p><?php endif; ?>
                     <?php if (isset($quoteErrors['configuration'])): ?><p class="notice notice-error"><?= e($quoteErrors['configuration']) ?></p><?php endif; ?>
-                    <form id="quote-form" method="post" action="/wycena">
+                    <form id="quote-form" method="post" action="/wycena" enctype="multipart/form-data">
                         <input type="hidden" name="csrf" value="<?= e($quote['token']) ?>">
+                        <input type="hidden" name="quote_source" value="<?= e($quote['channel']) ?>">
+                        <?php if ($quote['realization']): ?><input type="hidden" name="realization" value="<?= e($quote['realization']) ?>"><?php endif; ?>
                         <?php if ($quote['fence']): ?>
                             <input type="hidden" name="config" value="1">
                             <?php foreach (fenceFields($quote['fence']) as $field => $value): ?><input type="hidden" name="<?= e($field) ?>" value="<?= e($value) ?>"><?php endforeach; ?>
@@ -61,6 +63,9 @@ $quoteErrors = $quote['errors'];
                                     <?php if (isset($quoteErrors['message'])): ?><p class="field-error" id="error-message"><?= e($quoteErrors['message']) ?></p><?php endif; ?>
                                 </div>
                             </div>
+                            <?php if (!empty($salesEnabled)): ?>
+                                <label class="form-field">Załączniki (opcjonalnie)<input name="attachments[]" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple><small>Zdjęcia lub PDF. Do 4 plików po 2 MB i 7 MB łącznie.</small></label>
+                            <?php endif; ?>
                             <label class="check-line"><input name="privacy" type="checkbox" value="1" <?= $quote['privacy'] ? 'checked' : '' ?> required <?= isset($quoteErrors['privacy']) ? 'aria-invalid="true" aria-describedby="error-privacy"' : '' ?>><span>Potwierdzam, że zapoznałem się z <a href="/prywatnosc" target="_blank" rel="noopener">informacją o przetwarzaniu danych</a>.</span></label>
                             <?php if (isset($quoteErrors['privacy'])): ?><p class="field-error" id="error-privacy"><?= e($quoteErrors['privacy']) ?></p><?php endif; ?>
                             <button class="button" type="submit">Wyślij zapytanie <?= icon('arrow') ?></button>

@@ -50,7 +50,11 @@ if (isset($page['product_schema'])) $schema[]=$page['product_schema'];
 <script type="module" src="/assets/catalog.js?v=1005"></script>
 <?php endif; ?>
 <?php if ($page['view']==='catalog-cart'): ?><script type="module" src="/assets/catalog-cart.js?v=1005"></script><?php endif; ?>
-<?php if ($page['view']==='admin'): ?><script type="module" src="/assets/catalog-admin.js?v=1005"></script><?php endif; ?>
+<?php if ($page['view']==='admin'): ?>
+<link rel="stylesheet" href="/assets/build-1006.css?v=1006">
+<script type="module" src="/assets/catalog-admin.js?v=1005"></script>
+<?php if (isset($salesAdmin)): ?><script type="module" src="/assets/sales-editor.js?v=1006"></script><?php endif; ?>
+<?php endif; ?>
 <?php if (in_array($page['view'],['configurator','planner'],true)): ?><link rel="stylesheet" href="/assets/joniec.css?v=1005"><?php endif; ?>
 <?php if ($page['view'] === 'configurator'): ?>
 <link rel="stylesheet" href="/assets/fence-drawing.css?v=1004-drawing">
@@ -127,10 +131,11 @@ if (isset($page['product_schema'])) $schema[]=$page['product_schema'];
             <a href="/#faq">Najczęstsze pytania</a>
             <a href="/#obszar">Obszar działania</a>
             <a href="/wycena">Zamów wycenę</a>
+            <a href="/wycena?typ=contact">Formularz kontaktowy</a>
             <a href="/prywatnosc">Informacja o danych</a>
         </div>
     </div>
-    <div class="wrap footer-bottom"><span>AutoFence 3.0</span><span>Build 1004 · Smart Property Planner &amp; 3D Professional</span></div>
+    <div class="wrap footer-bottom"><span>AutoFence 3.0</span><span>Build 1006 · Professional Sales &amp; Quotation System</span></div>
 </footer>
 <nav class="mobile-bar" aria-label="Szybkie działania">
     <a href="/wycena"><?= icon('pin') ?> Wycena</a>

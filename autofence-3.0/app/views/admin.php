@@ -1,4 +1,6 @@
-<main id="tresc"><?php pageHeading($page); ?>
+<main id="tresc">
+    <?php if (isset($salesAdmin)): require __DIR__.'/sales/frame.php'; else: ?>
+    <?php pageHeading($page); ?>
     <?php if (isset($catalogAdmin)): require __DIR__.'/catalog-admin-dashboard.php'; else: ?>
     <section class="wrap workspace-section tool-card install-form">
         <?php if ($admin['message']): ?><p class="notice" role="status"><?= e($admin['message']) ?></p><?php endif; ?>
@@ -19,5 +21,6 @@
             </form>
         <?php endif; ?>
     </section>
+    <?php endif; ?>
     <?php endif; ?>
 </main>

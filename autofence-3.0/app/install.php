@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 function migrationFiles(): array
 {
-    return ['1002'=>__DIR__.'/../database/schema.sql','1003'=>__DIR__.'/../database/migrations/1003.sql','1004'=>__DIR__.'/../database/migrations/1004.sql','1005'=>__DIR__.'/../database/migrations/1005.sql'];
+    return ['1002'=>__DIR__.'/../database/schema.sql','1003'=>__DIR__.'/../database/migrations/1003.sql','1004'=>__DIR__.'/../database/migrations/1004.sql','1005'=>__DIR__.'/../database/migrations/1005.sql','1006'=>__DIR__.'/../database/migrations/1006.sql'];
 }
 
 function migrateDatabase(PDO $db): array
@@ -39,7 +39,7 @@ function setupSession(array $config): void
 {
     session_name('AFAdministration');
     if (!session_start([
-        'use_strict_mode'=>1,'use_only_cookies'=>1,'cookie_secure'=>parse_url($config['url'], PHP_URL_SCHEME)==='https',
+        'use_strict_mode'=>1,'use_only_cookies'=>1,'cookie_secure'=>$config['secure_cookies'] ?? (parse_url($config['url'], PHP_URL_SCHEME)==='https'),
         'cookie_httponly'=>1,'cookie_samesite'=>'Strict','cookie_path'=>'/',
     ])) throw new RuntimeException('Session unavailable');
     $_SESSION['setup_token'] ??= bin2hex(random_bytes(32));
@@ -159,6 +159,7 @@ function adminPanel(array $config,string $method): array
                 $admin=$account->fetch(PDO::FETCH_ASSOC);
                 if(!$admin||!password_verify(setupText($_POST,'password'),$admin['password_hash']))throw new RuntimeException('Invalid login');
                 session_regenerate_id(true);
+                $_SESSION['setup_token']=bin2hex(random_bytes(32));
                 $_SESSION['af_admin']=$admin['id'];
                 $_SESSION['af_admin_time']=time();
             } elseif($action==='logout') {
@@ -166,6 +167,11 @@ function adminPanel(array $config,string $method): array
             } elseif($action==='migrate'&&!empty($_SESSION['af_admin'])) {
                 $state['message']=migrateDatabase($db)?'Zastosowano nowe migracje.':'Schemat jest aktualny.';
             }
+        }
+        if (!empty($_SESSION['af_admin'])) {
+            $active=$db->prepare('SELECT id FROM af_admins WHERE id=?');
+            $active->execute([$_SESSION['af_admin']]);
+            if (!$active->fetchColumn()) unset($_SESSION['af_admin']);
         }
         $state['authorized']=!empty($_SESSION['af_admin']);
         if($state['authorized']){

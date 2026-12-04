@@ -5,12 +5,12 @@ $self='/administracja?modul='.$module;$categories=$store->categories();$brands=$
 $filter=catalogKey($_GET['edytuj']??'');
 ?>
 <div class="wrap catalog-container admin-layout">
-    <aside class="admin-sidebar">
+    <?php if (!empty($salesEnabled)): require_once __DIR__.'/sales/components.php'; afSalesNav($module); else: ?><aside class="admin-sidebar">
         <nav aria-label="Zarządzanie AutoFence">
             <?php foreach (CATALOG_ADMIN_MODULES as $key=>$label): ?><a href="/administracja?modul=<?= e($key) ?>" <?= $module===$key?'aria-current="page"':'' ?>><?= e($label) ?></a><?php endforeach; ?>
         </nav>
         <form action="/administracja" method="post"><?php adminToken('logout'); ?><button class="button" type="submit">Wyloguj</button></form>
-    </aside>
+    </aside><?php endif; ?>
     <section class="tool-card admin-module">
         <h2><?= e(CATALOG_ADMIN_MODULES[$module]) ?></h2>
         <?php if ($catalogAdmin['message']): ?><p class="notice" role="status"><?= e($catalogAdmin['message']) ?></p><?php endif; ?>

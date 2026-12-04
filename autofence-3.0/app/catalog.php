@@ -222,9 +222,9 @@ final class CatalogStore
         return array_column($rows,null,'sku');
     }
 
-    public function selection(string $sku,string $variant=''): ?array
+    public function selection(string $sku,string $variant='',bool $private=false): ?array
     {
-        $product=$this->product($sku);
+        $product=$this->product($sku,$private);
         if (!$product) return null;
         if ($variant==='') return $product+['variant'=>'','variant_label'=>''];
         if (!catalogKey($variant)) return null;
