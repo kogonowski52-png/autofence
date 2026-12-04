@@ -1,0 +1,200 @@
+<?php
+declare(strict_types=1);
+
+const PROJECT_TYPES = [
+    'dom' => 'Dom i posesja prywatna',
+    'firma' => 'Firma lub obiekt przemysłowy',
+    'deweloper' => 'Inwestycja deweloperska',
+    'inna' => 'Inny rodzaj inwestycji',
+];
+
+function quoteEnabled(array $config): bool
+{
+    return $config['database']['dsn'] !== ''
+        && strlen($config['quote_rate_key']) >= 32
+        && ($config['quote_demo'] || ($config['quote_operator'] !== '' && filter_var($config['quote_contact'], FILTER_VALIDATE_EMAIL)));
+}
+
+function quoteSession(array $config): void
+{
+    $secure = $config['secure_cookies'] ?? (parse_url($config['url'], PHP_URL_SCHEME) === 'https');
+    session_name('AFQuote');
+    if (!session_start([
+        'use_strict_mode' => 1,
+        'use_only_cookies' => 1,
+        'cookie_secure' => $secure,
+        'cookie_httponly' => true,
+        'cookie_samesite' => 'Lax',
+        'cookie_path' => '/wycena',
+    ])) {
+        throw new RuntimeException('Quote session could not be opened.');
+    }
+    header('Cache-Control: no-store');
+}
+
+function quoteToken(): string
+{
+    if (!isset($_SESSION['quote_token']) || time() - ($_SESSION['quote_started'] ?? 0) > 7200) {
+        $_SESSION['quote_token'] = bin2hex(random_bytes(32));
+        $_SESSION['quote_started'] = time();
+    }
+    return $_SESSION['quote_token'];
+}
+
+function validateQuote(array $input, ?array $fence, bool $hasConfiguration): array
+{
+    $fields = [];
+    $errors = [];
+    foreach (['full_name', 'email', 'phone', 'locality', 'project_type', 'message'] as $name) {
+        $fields[$name] = is_string($input[$name] ?? null) ? trim($input[$name]) : '';
+    }
+    if (!preg_match('/\A[^\p{C}]{2,100}\z/u', $fields['full_name'])) {
+        $errors['full_name'] = 'Podaj imię i nazwisko (od 2 do 100 znaków).';
+    }
+    if (strlen($fields['email']) > 254 || !filter_var($fields['email'], FILTER_VALIDATE_EMAIL)) {
+        $errors['email'] = 'Podaj poprawny adres e-mail.';
+    }
+    $phone = preg_replace('/\D/', '', $fields['phone']);
+    if ($fields['phone'] !== '' && (!preg_match('/\A[+()0-9 .-]{7,32}\z/', $fields['phone']) || strlen($phone) < 7 || strlen($phone) > 16)) {
+        $errors['phone'] = 'Podaj poprawny numer telefonu lub pozostaw to pole puste.';
+    }
+    if (!preg_match('/\A[^\p{C}]{2,100}\z/u', $fields['locality'])) {
+        $errors['locality'] = 'Podaj miejscowość lub kod pocztowy.';
+    }
+    if (!isset(PROJECT_TYPES[$fields['project_type']])) {
+        $errors['project_type'] = 'Wybierz rodzaj inwestycji.';
+    }
+    if (!preg_match('/\A.{0,2000}\z/su', $fields['message']) || str_contains($fields['message'], "\0")) {
+        $errors['message'] = 'Opis może zawierać do 2000 znaków.';
+    } elseif (!$fence && !preg_match('/\A.{10,}\z/su', $fields['message'])) {
+        $errors['message'] = 'Opisz projekt w co najmniej 10 znakach lub dołącz konfigurację.';
+    }
+    if ($hasConfiguration && !$fence) {
+        $errors['configuration'] = 'Konfiguracja jest nieprawidłowa. Wróć do konfiguratora lub wyślij zapytanie bez konfiguracji.';
+    }
+    if (($input['privacy'] ?? '') !== '1') {
+        $errors['privacy'] = 'Potwierdź zapoznanie się z informacją o przetwarzaniu danych.';
+    }
+    return [$fields, $errors];
+}
+
+function quoteConnection(array $database): PDO
+{
+    return new PDO($database['dsn'], $database['user'], $database['password'], [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]);
+}
+
+function saveQuote(PDO $db, string $key, array $fields, ?array $fence, ?array $estimate): ?string
+{
+    $now = time();
+    $windowStart = intdiv($now, 3600) * 3600;
+    $reference = strtoupper(bin2hex(random_bytes(8)));
+    $db->beginTransaction();
+    try {
+        $lock = $db->prepare('INSERT INTO quote_rate_limits (client_key, window_started, attempts) VALUES (?, ?, 0) ON DUPLICATE KEY UPDATE client_key = client_key');
+        $lock->execute([$key, $windowStart]);
+        $limit = $db->prepare('SELECT window_started, attempts FROM quote_rate_limits WHERE client_key = ? FOR UPDATE');
+        $limit->execute([$key]);
+        $window = $limit->fetch(PDO::FETCH_ASSOC);
+        $attempts = (int)$window['window_started'] === $windowStart ? (int)$window['attempts'] : 0;
+        if ($attempts >= 8) {
+            $db->rollBack();
+            return null;
+        }
+        $increment = $db->prepare('UPDATE quote_rate_limits SET window_started = ?, attempts = ? WHERE client_key = ?');
+        $increment->execute([$windowStart, $attempts + 1, $key]);
+        $insert = $db->prepare('INSERT INTO quote_requests
+            (reference, created_at, full_name, email, phone, locality, project_type, message, configuration_json, materials_cents, labor_cents, total_cents)
+            VALUES (?, UTC_TIMESTAMP(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+        $insert->execute([
+            $reference, $fields['full_name'], $fields['email'], $fields['phone'], $fields['locality'],
+            $fields['project_type'], $fields['message'],
+            $fence === null ? null : json_encode($fence, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+            $estimate['materials'] ?? null, $estimate['labor'] ?? null, $estimate['total'] ?? null,
+        ]);
+        $db->commit();
+        return $reference;
+    } catch (Throwable $exception) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        throw $exception;
+    }
+}
+
+function handleQuote(array $config, array $pricing, string $method): array
+{
+    $enabled = quoteEnabled($config);
+    if ($enabled) {
+        quoteSession($config);
+    } else {
+        header('Cache-Control: no-store');
+    }
+    $post = $method === 'POST';
+    $source = $post ? $_POST : $_GET;
+    $hasConfiguration = ($source['config'] ?? '') === '1';
+    $fence = $hasConfiguration ? fenceConfiguration($source, $pricing) : null;
+    $estimate = $fence === null ? null : estimateFence($fence, $pricing);
+    $fields = ['project_type' => allowedKey($source['project_type'] ?? '', PROJECT_TYPES) ? $source['project_type'] : 'dom'];
+    $topics = [
+        'wideodomofon' => 'Proszę o wycenę wideodomofonu dla mojego wjazdu.',
+        'monitoring' => 'Proszę o wycenę monitoringu dla mojej posesji.',
+    ];
+    if (!$post && allowedKey($source['temat'] ?? '', $topics)) {
+        $fields['message'] = $topics[$source['temat']];
+    }
+    $errors = $hasConfiguration && !$fence ? ['configuration' => 'Nie udało się odczytać parametrów. Możesz dołączyć nową konfigurację lub uzupełnić sam opis.'] : [];
+    $reference = $enabled && !$post && ($_GET['wyslano'] ?? '') === '1' ? ($_SESSION['quote_reference'] ?? '') : '';
+    if ($reference) {
+        unset($_SESSION['quote_reference']);
+    }
+    $privacy = false;
+    $notice = '';
+    if ($post) {
+        [$fields, $errors] = validateQuote($source, $fence, $hasConfiguration);
+        $privacy = ($source['privacy'] ?? '') === '1';
+        $token = $source['csrf'] ?? '';
+        if (!$enabled) {
+            http_response_code(503);
+            $notice = 'Formularz wymaga konfiguracji przed przyjęciem zapytania.';
+        } elseif (!is_string($token) || !hash_equals(quoteToken(), $token)) {
+            http_response_code(403);
+            $notice = 'Sesja formularza wygasła. Sprawdź dane i wyślij zapytanie ponownie.';
+        } elseif (($source['website'] ?? '') !== '') {
+            http_response_code(400);
+            $notice = 'Formularz został odrzucony. Odśwież stronę przed ponowną próbą.';
+        } elseif (time() - $_SESSION['quote_started'] < 2 || time() - ($_SESSION['quote_last_sent'] ?? 0) < 15) {
+            http_response_code(429);
+            header('Retry-After: 15');
+            $notice = 'Odczekaj chwilę przed wysłaniem zapytania.';
+        } elseif ($errors) {
+            http_response_code(422);
+            $notice = 'Sprawdź zaznaczone pola formularza.';
+        } else {
+            try {
+                $ip = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: 'local';
+                $clientKey = hash_hmac('sha256', $ip, $config['quote_rate_key'], true);
+                $reference = saveQuote(quoteConnection($config['database']), $clientKey, $fields, $fence, $estimate);
+                if ($reference !== null) {
+                    $_SESSION['quote_reference'] = $reference;
+                    $_SESSION['quote_last_sent'] = time();
+                    unset($_SESSION['quote_token']);
+                    session_write_close();
+                    header('Location: /wycena?wyslano=1', true, 303);
+                    exit;
+                }
+                http_response_code(429);
+                header('Retry-After: ' . (3600 - time() % 3600));
+                $notice = 'Osiągnięto limit zgłoszeń. Spróbuj ponownie później.';
+            } catch (Throwable $exception) {
+                error_log('AutoFence quote storage error (' . get_class($exception) . ')');
+                http_response_code(503);
+                $notice = 'Nie udało się zapisać zapytania. Dane pozostały w formularzu. Spróbuj ponownie później.';
+            }
+        }
+    }
+    $token = $enabled ? quoteToken() : '';
+    return compact('enabled', 'fence', 'estimate', 'fields', 'errors', 'reference', 'privacy', 'notice', 'token');
+}

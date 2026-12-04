@@ -1,0 +1,23 @@
+<main id="tresc">
+    <?php pageHeading($page); ?>
+    <article class="wrap workspace-section privacy-page">
+        <div class="tool-card prose">
+            <?php if ($config['quote_demo']): ?>
+                <p class="notice">Wersja demonstracyjna. Używaj wyłącznie danych testowych.</p>
+            <?php endif; ?>
+            <?php if ($config['quote_operator']): ?>
+                <h2>Administrator i kontakt</h2>
+                <p><?= e($config['quote_operator']) ?>. Kontakt w sprawie danych <?= e($config['quote_contact']) ?>.</p>
+            <?php endif; ?>
+            <h2>Cel i zakres zapisu</h2>
+            <p>Formularz zapisuje dane kontaktowe, opis inwestycji i dołączone parametry ogrodzenia. Służą do obsługi zapytania i przygotowania wyceny na życzenie osoby, która je złożyła. Telefon jest opcjonalny.</p>
+            <h2>Sesja i ochrona formularza</h2>
+            <p>Formularz używa technicznego ciasteczka sesyjnego do ochrony przed nieautoryzowanym wysłaniem. Limit zgłoszeń korzysta z klucza pochodnego adresu IP. Adres IP nie jest wpisywany do rekordu wyceny.</p>
+            <?php if ($config['quote_operator']): ?>
+                <h2>Twoje prawa</h2>
+                <p>W sprawie dostępu do danych, ich poprawienia, usunięcia lub ograniczenia przetwarzania skontaktuj się z administratorem. Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych.</p>
+            <?php endif; ?>
+            <a class="button outline" href="/wycena">Wróć do formularza <?= icon('arrow') ?></a>
+        </div>
+    </article>
+</main>

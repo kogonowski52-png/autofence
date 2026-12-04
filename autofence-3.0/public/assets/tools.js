@@ -1,0 +1,158 @@
+'use strict';
+
+const pln = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' });
+
+async function requestEstimate(form, scene, signal) {
+    const query = new URLSearchParams(new FormData(form));
+    if (!scene) query.set('scene', '0');
+    const response = await fetch('/api/konfigurator?' + query, {
+        headers: { Accept: 'application/json' },
+        signal
+    });
+    if (response.status === 422) {
+        const payload = await response.json();
+        throw new Error(payload.error);
+    }
+    if (!response.ok) throw new Error('Nie udało się przeliczyć kosztu. Spróbuj ponownie.');
+    return response.json();
+}
+
+function replaceOptions(select, options, preferred) {
+    const previous = select.value;
+    select.replaceChildren(...Object.entries(options).map(([key, label]) => new Option(label, key)));
+    select.value = Object.hasOwn(options, previous) ? previous : preferred;
+}
+
+const quick = document.querySelector('#quick-estimate');
+if (quick) {
+    const result = quick.querySelector('.estimate-result');
+    const notice = document.querySelector('#estimate-error');
+    let pending;
+
+    async function updateQuick() {
+        pending?.abort();
+        if (!quick.checkValidity()) {
+            result.hidden = true;
+            return;
+        }
+        const controller = new AbortController();
+        pending = controller;
+        quick.setAttribute('aria-busy', 'true');
+        notice.hidden = true;
+        try {
+            const payload = await requestEstimate(quick, false, controller.signal);
+            if (pending !== controller) return;
+            document.querySelector('#materials').value = pln.format(payload.costs.materials / 100);
+            document.querySelector('#labor-cost').value = pln.format(payload.costs.labor / 100);
+            document.querySelector('#total').value = pln.format(payload.costs.total / 100);
+            document.querySelector('#quick-quote').href = '/wycena?' + new URLSearchParams({ config: '1', ...payload.fields });
+            result.hidden = false;
+        } catch (error) {
+            if (pending !== controller || error.name === 'AbortError') return;
+            result.hidden = true;
+            notice.textContent = error.message;
+            notice.hidden = false;
+        } finally {
+            if (pending === controller) quick.removeAttribute('aria-busy');
+        }
+    }
+
+    quick.addEventListener('submit', event => {
+        event.preventDefault();
+        updateQuick();
+    });
+    quick.addEventListener('change', () => {
+        if (!result.hidden) updateQuick();
+    });
+    quick.addEventListener('input', () => {
+        if (!quick.checkValidity()) {
+            pending?.abort();
+            result.hidden = true;
+        }
+    });
+}
+
+const configurator = document.querySelector('#fence-configurator');
+if (configurator) {
+    const fields = configurator.elements;
+    const models = JSON.parse(configurator.dataset.modelOptions);
+    const output = configurator.querySelector('.config-output');
+    const status = document.querySelector('#configuration-status');
+    const transfer = document.querySelector('#configuration-transfer');
+    const retry = document.querySelector('#configuration-retry');
+    const preview = document.querySelector('#fence-preview');
+    const summary = document.querySelector('#fence-summary');
+    let timer;
+    let pending;
+
+    function syncMotor() {
+        const noGates = fields.sliding.value === '0' && fields.swing.value === '0';
+        if (noGates) fields.motor.value = 'none';
+        fields.motor.disabled = noGates;
+    }
+
+    async function updateConfigurator(controller) {
+        try {
+            const payload = await requestEstimate(configurator, true, controller.signal);
+            if (pending !== controller) return;
+            const scene = new DOMParser().parseFromString(payload.scene, 'image/svg+xml').documentElement;
+            if (scene.localName !== 'svg') throw new Error('Nie udało się odczytać podglądu. Przelicz ponownie.');
+            preview.replaceChildren(document.importNode(scene, true));
+            output.querySelectorAll('[data-cost]').forEach(item => {
+                const cost = payload.costs[item.dataset.cost];
+                item.textContent = pln.format(cost / 100);
+                if (['foundation', 'access', 'motor'].includes(item.dataset.cost)) item.parentElement.hidden = cost === 0;
+            });
+            summary.replaceChildren(...Object.entries(payload.summary).map(([label, value]) => {
+                const row = document.createElement('div');
+                const term = document.createElement('dt');
+                const detail = document.createElement('dd');
+                term.textContent = label;
+                detail.textContent = value;
+                row.append(term, detail);
+                return row;
+            }));
+            transfer.disabled = false;
+        } catch (error) {
+            if (pending !== controller || error.name === 'AbortError') return;
+            status.textContent = error.message;
+            status.hidden = false;
+            retry.hidden = false;
+        } finally {
+            if (pending === controller) output.removeAttribute('aria-busy');
+        }
+    }
+
+    function schedule(event) {
+        if (event.target === fields.type) replaceOptions(fields.model, models[fields.type.value], 'standard');
+        syncMotor();
+        pending?.abort();
+        clearTimeout(timer);
+        transfer.disabled = true;
+        retry.hidden = true;
+        status.hidden = true;
+        if (!configurator.checkValidity()) {
+            output.removeAttribute('aria-busy');
+            status.textContent = 'Wpisz długość od 1 do 5000 m z dokładnością do 0,01 m.';
+            status.hidden = false;
+            return;
+        }
+        output.setAttribute('aria-busy', 'true');
+        const controller = new AbortController();
+        pending = controller;
+        timer = setTimeout(() => updateConfigurator(controller), 120);
+    }
+
+    syncMotor();
+    configurator.addEventListener('input', schedule);
+    configurator.addEventListener('change', schedule);
+}
+
+const gateWidth = document.querySelector('[data-gate-widths]');
+if (gateWidth) {
+    const gateType = gateWidth.form.elements.gate;
+    const widths = JSON.parse(gateWidth.dataset.gateWidths);
+    const syncWidth = () => replaceOptions(gateWidth, widths[gateType.value], '400');
+    gateType.addEventListener('change', syncWidth);
+    syncWidth();
+}

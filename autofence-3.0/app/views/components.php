@@ -42,3 +42,37 @@ function photo(string $name, string $alt, string $sizes = '(max-width: 650px) 48
     $path = '/assets/' . e($name);
     return '<img src="' . $path . '-640.webp" srcset="' . $path . '-320.webp 320w, ' . $path . '-640.webp 640w" sizes="' . e($sizes) . '" width="640" height="360" alt="' . e($alt) . '" loading="lazy" decoding="async">';
 }
+
+function breadcrumbs(array $items): string
+{
+    $parts = ['<a href="/">Strona główna</a>'];
+    $last = array_key_last($items);
+    foreach ($items as $index => [$label, $url]) {
+        $parts[] = $index === $last
+            ? '<span aria-current="page">' . e($label) . '</span>'
+            : '<a href="' . e($url) . '">' . e($label) . '</a>';
+    }
+    return '<nav class="breadcrumbs" aria-label="Ścieżka nawigacji">' . implode('<span aria-hidden="true">/</span>', $parts) . '</nav>';
+}
+
+function pageHeading(array $page): void
+{
+    ?>
+    <div class="tool-hero">
+        <div class="wrap">
+            <?= breadcrumbs($page['crumbs']) ?>
+            <h1><?= e($page['heading'] ?? $page['title']) ?></h1>
+            <p><?= e($page['lead'] ?? $page['description']) ?></p>
+        </div>
+    </div>
+    <?php
+}
+
+function optionList(array $options, mixed $selected): void
+{
+    foreach ($options as $value => $label) {
+        ?>
+        <option value="<?= e($value) ?>" <?= (string)$value === (string)$selected ? 'selected' : '' ?>><?= e($label) ?></option>
+        <?php
+    }
+}

@@ -39,31 +39,6 @@ navigation.querySelectorAll('a:not([data-category])').forEach(link => {
 const form = document.querySelector('#quick-estimate');
 if (form) {
     const fields = form.elements;
-    const result = form.querySelector('.estimate-result');
-    const currency = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' });
-
-    function calculate() {
-        const length = fields.namedItem('length').valueAsNumber;
-        const rate = Number(fields.type.selectedOptions[0].dataset.rate);
-        const factor = Number(fields.height.selectedOptions[0].dataset.factor);
-        const base = fields.base.checked ? Number(fields.base.value) : 0;
-        const materials = Math.round(length * (rate * factor + base) * 100);
-        const labor = fields.labor.checked ? Math.round(length * Number(fields.labor.value) * 100) : 0;
-        document.querySelector('#materials').value = currency.format(materials / 100);
-        document.querySelector('#labor-cost').value = currency.format(labor / 100);
-        document.querySelector('#total').value = currency.format((materials + labor) / 100);
-    }
-
-    form.addEventListener('submit', event => {
-        event.preventDefault();
-        calculate();
-        result.hidden = false;
-    });
-    form.addEventListener('input', () => {
-        if (!form.checkValidity()) result.hidden = true;
-        if (!result.hidden) calculate();
-    });
-
     document.querySelectorAll('[data-category]').forEach(link => {
         link.addEventListener('click', event => {
             event.preventDefault();
@@ -77,7 +52,7 @@ if (form) {
             if (option) fields.type.value = option.value;
             link.closest('dialog').close();
             requestAnimationFrame(() => fields.type.focus({ preventScroll: true }));
-            if (!result.hidden && form.checkValidity()) calculate();
+            fields.type.dispatchEvent(new Event('change', { bubbles: true }));
         });
     });
 
@@ -129,5 +104,29 @@ if (moreFaq) {
         faqMore.hidden = !faqMore.hidden;
         moreFaq.setAttribute('aria-expanded', String(!faqMore.hidden));
         moreFaq.firstChild.nodeValue = faqMore.hidden ? 'Więcej pytań ' : 'Mniej pytań ';
+    });
+}
+
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+if ('IntersectionObserver' in window && !motion.matches) {
+    const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (entry.isIntersecting) {
+                entry.target.classList.remove('reveal-pending');
+                observer.unobserve(entry.target);
+            }
+        }
+    }, { threshold: .08 });
+    document.querySelectorAll('[data-reveal]').forEach(section => {
+        if (section.getBoundingClientRect().top > window.innerHeight + 40) {
+            section.classList.add('reveal-pending');
+            observer.observe(section);
+        }
+    });
+    motion.addEventListener('change', event => {
+        if (event.matches) {
+            observer.disconnect();
+            document.querySelectorAll('.reveal-pending').forEach(section => section.classList.remove('reveal-pending'));
+        }
     });
 }

@@ -28,3 +28,70 @@ $faqs = [
     'Co podać w zapytaniu o wycenę?' => 'Podaj miejscowość, długości odcinków, preferowaną wysokość i typ ogrodzenia. Szkic z wjazdem i zdjęcia terenu ułatwią oszacowanie zakresu.',
     'Czy trzeba przygotować teren przed montażem?' => 'Zapewnij dostęp wzdłuż linii ogrodzenia i wskaż instalacje. Zakres rozbiórki, usunięcia przeszkód i niwelacji uzgodnij przed rozpoczęciem montażu.',
 ];
+
+$faqs += [
+    'Jak działają ceny w konfiguratorze?' => 'Konfigurator przelicza długość i wysokość przęseł, wybrany model, kolor, podmurówkę, elementy wjazdu i robociznę. Kwota jest orientacyjna, a w podglądzie obowiązuje cennik demonstracyjny.',
+    'Czy pomiar długości ma obejmować bramę i furtkę?' => 'W konfiguratorze wpisz samą długość odcinków z przęsłami. Szerokości bram i furtki wprowadź osobno. Dzięki temu otwory nie zawyżą ceny przęseł.',
+    'Czy konfigurator nadaje się do inwestycji etapowej?' => 'Możesz oszacować pojedynczy etap, a pozostałe odcinki opisać w zapytaniu. Jeśli projekt składa się z różnych typów ogrodzenia, prześlij opis długości i wysokości dla każdego z nich.',
+    'Czym różni się wycena orientacyjna od oferty?' => 'Kalkulator porównuje warianty na podstawie podanych wymiarów i stawek. Indywidualna oferta uwzględnia pomiar, docelowy system, transport, fundamentowanie i stan działki.',
+];
+
+$products = [
+    ['name' => 'Panel ogrodzeniowy Forma 3D', 'series' => 'System panelowy', 'image' => 'product-panel', 'type' => 'panelowe-3d', 'model' => 'standard', 'spec' => ['Siatka z przetłoczeniami', 'Przejrzyste wypełnienie'], 'copy' => 'Modułowy panel na boczne i tylne odcinki posesji.'],
+    ['name' => 'Palisada pozioma Linia 80', 'series' => 'System palisadowy', 'image' => 'product-slat', 'type' => 'palisadowe-poziome', 'model' => 'standard', 'spec' => ['Profile poziome', 'Spójny front z bramą'], 'copy' => 'Szerokie poziome profile do nowoczesnego frontu posesji.'],
+    ['name' => 'Beton Kamień Warstwowy', 'series' => 'System betonowy', 'image' => 'product-concrete', 'type' => 'betonowe', 'model' => 'standard', 'spec' => ['Pełne wypełnienie', 'Faktura kamienia'], 'copy' => 'Pełna osłona ogrodu i tarasu o wyrazistej fakturze.'],
+];
+
+$articles = [
+    'panele-i-slupki' => [
+        'title' => 'Ile paneli i słupków zamówić?', 'image' => 'gallery-mesh', 'topic' => 'Planowanie',
+        'description' => 'Policz odcinki, pozostaw miejsce na bramę i furtkę oraz uwzględnij wspólne słupki na narożnikach.',
+        'sections' => [
+            'Zacznij od linii słupków' => 'Na szkicu zaznacz punkty, w których ogrodzenie zmienia kierunek lub typ. Osobno zaznacz bramę i furtkę. Podziel ogrodzenie na proste odcinki i zmierz ich długości po osi słupków. Nie dodawaj światła przejazdu do odcinka z przęsłami.',
+            'Zaokrąglaj dla każdego odcinka' => 'Przy rozstawie 2,50 m odcinek 24 m wymaga 10 paneli. Drugi odcinek o długości 11 m wymaga kolejnych 5. Jeden ciąg z łączonym narożnikiem potrzebuje na te dwa odcinki 16 słupków. Gdy odcinki są oddzielone wjazdem i nie współdzielą słupka, policz 17 słupków.',
+            'Sprawdź wymiary systemu' => 'Rozstaw osiowy może różnić się od szerokości panelu. Porównaj instrukcję montażu i szerokość obejm. Pozostałości po docinaniu nie zawsze nadają się jako zapas, zwłaszcza przy panelach z przetłoczeniami lub zabezpieczeniu ciętej krawędzi.',
+        ],
+        'link' => '/kalkulatory/panele-i-slupki', 'action' => 'Policz panele i słupki',
+    ],
+    'brama-przesuwna-czy-dwuskrzydlowa' => [
+        'title' => 'Brama przesuwna czy dwuskrzydłowa?', 'image' => 'gallery-gate', 'topic' => 'Bramy i automatyka',
+        'description' => 'Sprawdź, ile miejsca potrzebujesz wzdłuż ogrodzenia i na podjeździe, zanim wybierzesz typ bramy.',
+        'sections' => [
+            'Zmierz światło przejazdu' => 'Zmierz przestrzeń między słupkami i sprawdź, czy samochód może wygodnie skręcić z ulicy. Jeśli wjazd jest pod kątem lub rozważasz dojazd samochodu dostawczego, przetestuj tor przejazdu na planie.',
+            'Przesuwna potrzebuje miejsca obok wjazdu' => 'Skrzydło bramy przesuwnej odjeżdża równolegle do ogrodzenia. Model samonośny potrzebuje dodatkowego miejsca na przeciwwagę. W tej strefie uwzględnij furtkę, rośliny, skrzynki i trasę instalacji napędu.',
+            'Dwuskrzydłowa potrzebuje wolnego podjazdu' => 'Sprawdź promień ruchu obu skrzydeł, spadek podjazdu i miejsce do zatrzymania samochodu. Przy automatyce uwzględnij położenie zawiasów, mocowania i wymagane zabezpieczenia. Ostatecznej oceny dokonuje wykonawca po pomiarze.',
+        ],
+        'link' => '/kalkulatory/brama', 'action' => 'Porównaj koszt bram',
+    ],
+    'przygotowanie-terenu' => [
+        'title' => 'Jak przygotować teren pod ogrodzenie?', 'image' => 'concrete', 'topic' => 'Montaż',
+        'description' => 'Zaplanuj linię ogrodzenia, dostęp dla dostawy, docelowy poziom terenu oraz zasilanie bramy.',
+        'sections' => [
+            'Sprawdź granice i instalacje' => 'Zidentyfikuj punkty graniczne i ustal zakres prac z właścicielem działki. Przed wierceniem lub kopaniem potwierdź przebieg instalacji podziemnych. Przy niepewnej granicy zleć jej ustalenie uprawnionemu geodecie.',
+            'Określ docelowy poziom gruntu' => 'Uwzględnij planowane utwardzenie wjazdu oraz spadek wzdłuż przęseł. Na pochyłej działce można rozważyć odcinki schodkowe lub przęsła dopasowane do nachylenia. Wybór wpływa na światło bramy i pracę automatyki.',
+            'Zaplanuj dojazd i kolejność prac' => 'Ustal miejsce rozładunku, czas dostawy i dostęp od strony posesji. Przed wykonaniem fundamentów potwierdź trasę zasilania oraz lokalizację fotokomórek i wideodomofonu. Demontaż starego ogrodzenia i przygotowanie podjazdu dopisz do zakresu wyceny.',
+        ],
+        'link' => '/kalkulatory/montaz', 'action' => 'Oszacuj robociznę',
+    ],
+];
+
+$cards = [
+    ['Ogrodzenia<br>panelowe', 'Ogrodzenia panelowe', 'mesh', 'panel', ['panelowe-2d', 'panelowe-3d']],
+    ['Ogrodzenia<br>palisadowe', 'Ogrodzenia palisadowe', 'slats', 'slat', ['palisadowe-poziome', 'palisadowe-pionowe', 'zaluzjowe', 'frontowe', 'przesla']],
+    ['Ogrodzenia<br>betonowe / Joniec', 'Ogrodzenia betonowe / Joniec', 'concrete', 'wall', ['betonowe', 'joniec']],
+    ['Bramy<br>przesuwne', 'Bramy przesuwne', 'gate', 'gate', ['bramy-przesuwne', 'bramy-dwuskrzydlowe', 'furtki', 'szlabany', 'napedy']],
+    ['Wideodomofony', 'Wideodomofony', 'intercom', 'intercom', ['wideodomofony']],
+    ['Monitoring', 'Monitoring', 'camera', 'camera', ['monitoring']],
+];
+$gallery = [
+    ['gallery-wall', 'Palisada żaluzjowa', 'Palisady'],
+    ['gallery-mesh', 'Panele stalowe przy ogrodzie', 'Panele'],
+    ['concrete', 'Modułowe ogrodzenie betonowe', 'Beton'],
+    ['gallery-gate', 'Brama przesuwna na podjeździe', 'Bramy'],
+];
+$menus = ['Ogrodzenia' => [0, 1, 2], 'Bramy i furtki' => [3], 'Automatyka' => [3, 4, 5]];
+
+$categoryLinks = [
+    '/kalkulatory/ogrodzenia-panelowe', '/kalkulatory/ogrodzenia-palisadowe', '/kalkulatory/ogrodzenia-betonowe',
+    '/kalkulatory/brama', '/wycena?temat=wideodomofon', '/wycena?temat=monitoring',
+];

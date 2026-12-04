@@ -1,34 +1,43 @@
-# AutoFence 3.0 – Build 1001 – weryfikacja strony głównej
+# AutoFence 3.0 – Build 1002 – Premium Visual Expansion
 
-## Kontrola wizualna
+## Zmiany
 
-Porównano zrzut z Chromium ze wzorcem strony głównej. Skorygowano kadr domu i bramy, utrzymano nakładkę kalkulatora na fotografię oraz układ sześciu kategorii w jednym rzędzie na desktopie. Na telefonie karty mają dwie kolumny, a szybkie działania pozostają pod ręką. Zdjęcia zastępcze są oznaczone jako wizualizacje. Dane kontaktowe trafiają z konfiguracji. W miejscu treści opinii makiety jest szersza informacja o obszarze obsługi.
+- Zachowano logo, font Manrope, pomarańczowe akcenty i istniejące elementy Build 1001. Hero ma 510 px wysokości na komputerze. Powiększono zdjęcia, odstępy, nagłówki i karty. Dodano animacje przewijania z obsługą ograniczenia ruchu.
+- Strona główna obejmuje polecane produkty, porównanie systemów, galerię, konfigurator, kalkulatory, proces realizacji, ofertę dla inwestycji, trzy poradniki, 12 pytań FAQ i linkowanie w stopce. Zdjęcia produktowe i inwestycyjne to oznaczone wizualizacje.
+- Konfigurator ma widok SVG aktualizowany przez API PHP. Uwzględnia model przęsła, długość, wysokość, kolor RAL, podmurówkę, obie bramy, furtkę, automatykę i montaż. Model sceny jest niezależny od renderowania SVG.
+- Siedem kalkulatorów ma własne adresy, tytuły, opisy i instrukcje. Wszystkie stawki są w jednym pliku `config/pricing.php`.
+- Formularz przekazuje wybrany model ogrodzenia, przelicza kwotę po stronie serwera i zapisuje zgłoszenie w transakcji MySQL/MariaDB. Zapis chronią walidacja, sesja z tokenem CSRF, niewidoczne pole antyspamowe i limit częstotliwości. Udany zapis zwraca referencję zgłoszenia.
 
-## Testy funkcjonalne
+## Wyniki kontroli
 
-- PHP 8.2.36 i sprawdzanie składni wszystkich plików PHP. Sprawdzono także składnię JavaScript.
-- Chromium na szerokościach 360, 390, 768, 1024, 1920 i 2560 px bez poziomego przewijania.
-- Sprawdzono menu na komputerze i telefonie, rozwijane kategorie, zamykanie klawiszem Esc, galerię z filtrem i podglądem oraz FAQ.
-- Kalkulator dla 50 m paneli 3D na wysokości 1,50 m zwrócił 4 250 zł. Po wybraniu podmurówki i montażu wynik to 6 550 zł materiałów, 4 250 zł montażu i 10 800 zł łącznie. Ujemna długość została odrzucona.
-- W sprawdzonym scenariuszu nie było błędów JavaScript ani błędów ładowania zasobów.
-- Sprawdzono odpowiedzi 200, 301, 404 i 410, XML mapy witryny oraz działanie robots.txt w osobnej lokalnej kopii z włączonym indeksowaniem.
+| Sprawdzenie | Wynik |
+| --- | --- |
+| Menu desktopowe i mobilne, sześć kategorii, galeria z filtrem i pełnym podglądem, szybki kalkulator i FAQ | Przeszło w Chromium |
+| Układ od 360 do 2560 px | 10 szerokości bez poziomego przewijania strony głównej |
+| Konfigurator | Zmiana rodzaju, modelu, długości, wysokości, RAL, podmurówki, dwóch bram, furtki i napędu zmienia SVG. Montaż zmienia kwotę robocizny. |
+| Wszystkie kalkulatory | Przeliczono wyniki siedmiu formularzy i potwierdzono indywidualne metadane. |
+| Formularz ze skonfigurowanym ogrodzeniem | Zapis MariaDB zawiera przęsła 26,4 m, dwie bramy, furtkę i automatykę. Materiały 25 361,84 zł, robocizna 5 838,00 zł, razem 31 199,84 zł. |
+| Formularz bez konfiguracji | Zapis zweryfikowany w lokalnym Apache z PHP 8.2 i osobną bazą testową. |
+| Walidacja i antyspam | Potwierdzono odrzucenie brakującego tokenu, zapełnionego pola antyspamowego i błędnego e-maila. Zapis dziewiątej próby dla tego samego klucza w godzinie został odrzucony. |
+| SEO i odnośniki | Sprawdzono 14 adresów w sitemapie, odpowiedzi 301/404/410 i 68 odnośników wewnętrznych z kotwicami. |
+| Apache 2.4 | Sprawdzono przekierowania wewnętrzne, MIME zasobów, API i blokadę plików konfiguracji, testów i bazy. Reguła kompresji obsługuje przypadek bez opcjonalnego `mod_filter`. |
 
-## SEO i wydajność
+### Lighthouse
 
-Lighthouse 13.7.0, pojedynczy pomiar mobilny w Chromium dla lokalnej kopii z włączonym indeksowaniem:
+Pomiar laboratoryjny mobilny w Chromium, Lighthouse 13.7.0. Użyto lokalnej kopii z włączonym indeksowaniem, żeby sprawdzić metadane i sitemapę bez zmiany ustawień podglądu.
 
 | Metryka | Wynik |
 | --- | ---: |
-| Performance | 99/100 |
+| Performance | 97/100 |
 | Accessibility | 100/100 |
 | Best Practices | 100/100 |
 | SEO | 100/100 |
 | LCP | 2,3 s |
 | CLS | 0,001 |
-| Total Blocking Time | 60 ms |
+| Total Blocking Time | 110 ms |
 
-To wyniki laboratoryjne. INP wymaga danych z rzeczywistego użytkowania. Główna kopia ma domyślną blokadę indeksowania. HTML strony, tytuł, opis, canonical, Open Graph i JSON-LD są renderowane po stronie serwera. Audyt obecnych adresów domeny i pomiary na AZ.pl pozostają do wykonania przed migracją.
+### Środowiska
 
-## Bezpieczeństwo i zakres
+Testy wykonano na PHP 8.2.36, MariaDB 10.11.18 i lokalnym Apache 2.4.68. W konkretnym planie AZ.pl trzeba potwierdzić dostępność modułów i ustawienia bazy przed wdrożeniem.
 
-Zastosowano kodowanie tekstu w szablonach, zasoby lokalne, Content Security Policy, blokadę osadzania, ochronę katalogów prywatnych w regułach Apache i lokalny plik konfiguracji pomijany przez Git. Na serwerze deweloperskim sprawdzono brak publicznego dostępu do pliku konfiguracji. Integrację Apache trzeba zweryfikować na docelowym planie hostingowym. Baza, formularz zapytań i przesyłanie plików nie należą do wersji wizualnej, więc ich testy nie były uruchamiane.
+Podgląd Cloud na porcie 3000 korzysta z osobnej bazy demonstracyjnej. Do weryfikacji formularza wpisuj fikcyjne dane. Wyceny są orientacyjne i korzystają z demonstracyjnego cennika. W podglądzie indeksowanie jest wyłączone.
