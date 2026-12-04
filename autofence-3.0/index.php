@@ -52,7 +52,10 @@ if ($path === '/api/konfigurator') {
     $payload = ['costs' => estimateFence($configuration, $pricing), 'fields' => fenceFields($configuration)];
     if (($_GET['scene'] ?? '') !== '0') {
         $payload['model3d'] = fenceScene($configuration, $pricing);
-        $payload['scene'] = fenceElevation($payload['model3d']);
+        $payload['scene'] = fenceElevation($payload['model3d'], $configuration['type']);
+        if ($payload['model3d']['runs']) {
+            $payload['drawing'] = fenceDrawingSummary($payload['model3d']);
+        }
         $payload['summary'] = fenceSummary($configuration, $pricing);
     }
     echo json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);

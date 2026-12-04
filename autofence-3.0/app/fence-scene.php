@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/fence-drawing.php';
+
 /** Dimensioned, renderer-independent description of the fence elevation. */
 function fenceScene(array $configuration, array $pricing): array
 {
@@ -35,8 +37,12 @@ function fenceScene(array $configuration, array $pricing): array
     ];
 }
 
-function fenceElevation(array $scene): string
+function fenceElevation(array $scene, string $family = ''): string
 {
+    if ($scene['runs']) {
+        return fenceTechnicalElevation($scene, $family);
+    }
+
     $bottom = 218;
     $foundation = (int)round($scene['foundation'] * 0.53);
     $top = $bottom - $foundation - (int)round($scene['height'] * 0.65);
@@ -62,27 +68,6 @@ function fenceElevation(array $scene): string
         ];
     }
     array_splice($segments, (int)ceil($count / 2), 0, $openingSegments);
-    if ($scene['details']) {
-        $segments = [];
-        foreach ($scene['plan'] as $run) {
-            $length = 0;
-            foreach ($run as $bay) {
-                if ($bay['kind'] === 'span') {
-                    $length += $bay['cm'];
-                    continue;
-                }
-                if ($length) $segments[] = ['kind'=>'span','width'=>$length*$spanWidth*$count/$scene['length'],'powered'=>false];
-                $length = 0;
-                $segments[] = [
-                    'kind'=>$bay['kind'],'width'=>$openingWidth*$bay['cm']/$openingTotal,
-                    'powered'=>$bay['kind']!=='wicket'&&$scene['powered'],
-                ];
-            }
-            if ($length) $segments[] = ['kind'=>'span','width'=>$length*$spanWidth*$count/$scene['length'],'powered'=>false];
-        }
-    }
-
-
     ob_start();
     ?>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 290" width="820" height="290" role="img" aria-label="Schemat elewacji ogrodzenia z wybranym wypełnieniem i elementami wjazdu">

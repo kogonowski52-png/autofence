@@ -1,6 +1,8 @@
 <?php
 $values = fenceFields($configuration);
 $modelOptions = array_map(static fn(array $models) => array_map(static fn(array $model) => $model[0], $models), $pricing['models']);
+$drawingScene = fenceScene($configuration, $pricing);
+$drawing = fenceDrawingSummary($drawingScene);
 ?>
 <main id="tresc">
     <?php pageHeading($page); ?>
@@ -53,11 +55,11 @@ $modelOptions = array_map(static fn(array $models) => array_map(static fn(array 
                 <a class="text-link mobile-config-link" href="#podglad-konfiguratora">Sprawdź podgląd i koszt <?= icon('arrow') ?></a>
                 <noscript><button class="button" type="submit">Przelicz i odśwież podgląd <?= icon('arrow') ?></button></noscript>
             </div>
-            <div class="config-output">
+            <div class="config-output" data-view="2d">
                 <section class="scene-card" id="podglad-konfiguratora" aria-labelledby="preview-title">
-                    <div class="scene-head"><div><h2 id="preview-title">Podgląd ogrodzenia</h2><p>Widok od frontu</p></div><span class="scene-view" id="scene-mode">2D</span></div>
+                    <div class="scene-head"><div><h2 id="preview-title">Podgląd ogrodzenia</h2><p id="studio-view-description">Elewacja i szczegóły otworów</p></div><span class="scene-view" id="scene-mode">2D</span></div>
                     <?php require __DIR__ . '/viewer-controls.php'; ?>
-                    <div class="scene-note"><p>Schemat poglądowy. Dłuższe odcinki są skrócone, aby pokazać szczegóły wjazdu.</p><a class="text-link mobile-config-link" href="#parametry">Edytuj parametry <?= icon('arrow') ?></a></div>
+                    <div class="scene-note"><a class="text-link mobile-config-link" href="#parametry">Edytuj parametry <?= icon('arrow') ?></a></div>
                 </section>
                 <section class="cost-card" aria-labelledby="config-price">
                     <div class="cost-head"><h2 id="config-price">Szacunkowa wycena</h2><?php if ($pricing['demo']): ?><span>Ceny demonstracyjne</span><?php endif; ?></div>
@@ -86,6 +88,6 @@ $modelOptions = array_map(static fn(array $models) => array_map(static fn(array 
             <span>Szacunek brutto <strong id="mobile-design-total"><?= e(money($estimate['total'])) ?></strong></span>
             <a href="#podglad-konfiguratora" class="studio-button">Podgląd <?= icon('arrow') ?></a>
         </div>
-        <script type="application/json" id="initial-design"><?= json_encode(['costs'=>$estimate,'fields'=>$values,'summary'=>fenceSummary($configuration,$pricing),'model3d'=>fenceScene($configuration,$pricing)], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
+        <script type="application/json" id="initial-design"><?= json_encode(['costs'=>$estimate,'fields'=>$values,'summary'=>fenceSummary($configuration,$pricing),'model3d'=>$drawingScene], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
     </div>
 </main>

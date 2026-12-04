@@ -39,8 +39,10 @@ function refresh() {
 function mode(enable) {
     visible=enable;
     byId('scene-mode').textContent=enable?'3D':'2D';
+    byId('studio-view-description').textContent=enable?'Widok przestrzenny':'Elewacja i szczegóły otworów';
+    sceneCard.closest('.config-output').dataset.view=enable?'3d':'2d';
     byId('fence-webgl').hidden=!enable;
-    byId('fence-preview').hidden=enable;
+    byId('fence-drawing-panel').hidden=enable;
     byId('camera-tools').hidden=!enable;
     byId('studio-full').hidden=!enable;
     byId('show-3d').textContent=viewer?'Widok 3D':'Uruchom 3D';
@@ -127,15 +129,36 @@ function guard(action) {
         catch {report('Nie udało się wykonać operacji. Spróbuj ponownie.');}
     };
 }
-function svgSource(){return new XMLSerializer().serializeToString(byId('fence-preview').querySelector('svg'));}
-async function snapshot() {
-    if(visible&&viewer)return viewer.image();
+async function rasterize(svg) {
+    const source = new XMLSerializer().serializeToString(svg);
     const img=new Image();
-    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgSource());
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source);
     await img.decode();
-    const canvas=Object.assign(document.createElement('canvas'),{width:820,height:290});
-    canvas.getContext('2d').drawImage(img,0,0);
+    const canvas=Object.assign(document.createElement('canvas'),{width:img.naturalWidth*2,height:img.naturalHeight*2});
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
     return canvas.toDataURL('image/png');
+}
+
+const elevation = () => byId('fence-preview').querySelector('svg');
+async function snapshot() {
+    return visible&&viewer ? viewer.image() : rasterize(elevation());
+}
+
+async function documentImages() {
+    if(visible&&viewer)return [viewer.image()];
+    const svg=elevation();
+    const sheets=Array.from(svg.querySelectorAll(':scope > [data-sheet]'));
+    if(!sheets.length)return [await rasterize(svg)];
+    const width=svg.viewBox.baseVal.width;
+    const images=[];
+    for(const sheet of sheets){
+        const page=svg.cloneNode(false);
+        page.setAttribute('height',sheet.dataset.height);
+        page.setAttribute('viewBox',`0 ${sheet.dataset.y} ${width} ${sheet.dataset.height}`);
+        page.append(svg.querySelector('defs').cloneNode(true),sheet.cloneNode(true));
+        images.push(await rasterize(page));
+    }
+    return images;
 }
 byId('download-image').onclick=guard(async()=>download(await snapshot(),'autofence-projekt.png'));
 byId('download-materials').onclick=guard(()=>{
@@ -187,7 +210,7 @@ function showVariants(){
 byId('download-pdf').onclick=guard(async()=>{
     const button=byId('download-pdf');button.disabled=true;
     try {
-        const [font, image]=await Promise.all([pdfLibrary(),snapshot()]);
+        const [font, images]=await Promise.all([pdfLibrary(),documentImages()]);
         const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true,putOnlyUsedFonts:true});
         doc.addFileToVFS('AutoFence.ttf',font);doc.addFont('AutoFence.ttf','AutoFence','normal');doc.setFont('AutoFence');
         const header=()=>{
@@ -198,22 +221,30 @@ byId('download-pdf').onclick=guard(async()=>{
         };
         header();doc.setFontSize(15);doc.text('Projekt i kosztorys ogrodzenia',13,34);
         doc.setFontSize(9);doc.text('Wycena orientacyjna · stawki demonstracyjne · PLN',13,41);
-        const imageSize=doc.getImageProperties(image);
-        const scale=Math.min(184/imageSize.width,66/imageSize.height);
-        doc.addImage(image,'PNG',13,47,imageSize.width*scale,imageSize.height*scale);
-        let y=50+imageSize.height*scale;
-        doc.setFontSize(8);
-        for(const [key,value] of Object.entries(current.summary)){
-            doc.text(doc.splitTextToSize(key+'  '+value,182),13,y);
-            y+=5;
+        let y=47;
+        for(const image of images){
+            const imageSize=doc.getImageProperties(image);
+            const scale=Math.min(184/imageSize.width,78/imageSize.height);
+            const height=imageSize.height*scale;
+            if(y+height>274){doc.addPage();header();y=32;}
+            doc.addImage(image,'PNG',13,y,imageSize.width*scale,height);
+            y+=height+5;
         }
+        for(const [key,value] of Object.entries(current.summary)){
+            doc.setFontSize(8);
+            const lines=doc.splitTextToSize(key+'  '+value,182);
+            if(y+lines.length*5>270){doc.addPage();header();y=35;doc.setFontSize(8);}
+            doc.text(lines,13,y);
+            y+=lines.length*5;
+        }
+        doc.setFontSize(8);
         const heading=()=>{
             doc.setFillColor(242,243,244);doc.rect(13,y-4,184,6,'F');
             doc.text('Pozycja',15,y);doc.text('Ilość',115,y);doc.text('Netto / jedn.',145,y);doc.text('Netto',180,y);y+=7;
         };
-        if(y>245){doc.addPage();header();y=35;} heading();
+        if(y>245){doc.addPage();header();y=35;doc.setFontSize(8);} heading();
         for(const item of costs().items){
-            if(y>270){doc.addPage();header();y=35;heading();}
+            if(y>270){doc.addPage();header();y=35;doc.setFontSize(8);heading();}
             doc.text(doc.splitTextToSize(item.label,96),15,y);
             doc.text(item.quantity+' '+item.unit,115,y);
             doc.text(amount(item.price),169,y,{align:'right'});

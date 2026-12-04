@@ -97,6 +97,31 @@ if (configurator) {
         for (const key of ['plot_width','plot_depth']) fields.namedItem(key).disabled = !rectangle;
     }
 
+    function renderDefinitionList(container, entries) {
+        container.replaceChildren(...Object.entries(entries).map(([label, value]) => {
+            const row = document.createElement('div');
+            const term = document.createElement('dt');
+            const detail = document.createElement('dd');
+            term.textContent = label;
+            detail.textContent = value;
+            row.append(term, detail);
+            return row;
+        }));
+    }
+
+    function updateDrawing(drawing) {
+        const byId = id => document.getElementById('fence-drawing-' + id);
+        renderDefinitionList(byId('metrics'), drawing.metrics);
+        for (const key of ['layout', 'cuts', 'posts']) byId(key).textContent = drawing[key];
+        const sides = byId('sides');
+        sides.replaceChildren(...drawing.sides.map(text => {
+            const item = document.createElement('li');
+            item.textContent = text;
+            return item;
+        }));
+        sides.hidden = !drawing.sides.length;
+    }
+
     async function updateConfigurator(controller) {
         try {
             const payload = await requestEstimate(configurator, true, controller.signal);
@@ -104,20 +129,13 @@ if (configurator) {
             const scene = new DOMParser().parseFromString(payload.scene, 'image/svg+xml').documentElement;
             if (scene.localName !== 'svg') throw new Error('Nie udało się odczytać podglądu. Przelicz ponownie.');
             preview.replaceChildren(document.importNode(scene, true));
+            if (payload.drawing) updateDrawing(payload.drawing);
             output.querySelectorAll('[data-cost]').forEach(item => {
                 const cost = payload.costs[item.dataset.cost];
                 item.textContent = pln.format(cost / 100);
                 if (['foundation', 'access', 'motor'].includes(item.dataset.cost)) item.parentElement.hidden = cost === 0;
             });
-            summary.replaceChildren(...Object.entries(payload.summary).map(([label, value]) => {
-                const row = document.createElement('div');
-                const term = document.createElement('dt');
-                const detail = document.createElement('dd');
-                term.textContent = label;
-                detail.textContent = value;
-                row.append(term, detail);
-                return row;
-            }));
+            renderDefinitionList(summary, payload.summary);
             configurator.dispatchEvent(new CustomEvent('autofence:estimate', { detail: payload }));
             transfer.disabled = false;
         } catch (error) {
