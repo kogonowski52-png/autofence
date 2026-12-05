@@ -1,4 +1,8 @@
-# AutoFence 3.0 – Build 1007 – CRM i ERP dla wykonawców ogrodzeń
+# AutoFence 3.0 – Build 1008 – Lokalne SEO i pozyskiwanie klientów
+
+Publiczna witryna obejmuje strony usług, cennik zatwierdzonych stawek, centrum obszaru działania, rozbudowany katalog i formularze połączone z CRM. Centrum SEO w panelu administracyjnym obsługuje treści, historię zmian, miejscowości, indeksowanie, przekierowania, Search Console i analitykę. [Dokumentacja Build 1008, aktualizacja FTP i przywracanie Build 1007](docs/build-1008.md)
+
+## CRM, ERP i narzędzia projektowe
 
 Panel `/administracja` obejmuje CRM, lejek sprzedaży, kalendarz, pomiary, realizacje, produkcję, magazyn, zakupy, rozliczenia, serwis i przetargi. [Instalacja, aktualizacja FTP, migracje, CRON i powrót do Build 1006](docs/build-1007.md)
 
@@ -40,4 +44,4 @@ php tests/planner.php
 
 Test przeglądarkowy `tests/planner-browser.cjs` uruchamia się na osobnej instancji z testową bazą i oprogramowaniem deweloperskim Playwright z Chromium oraz Poppler. `AF_URL` wskazuje testowaną instancję. `AF_SEND_TEST_QUOTE=1` wykonuje próbny zapis w tej bazie.
 
-W Cloud zachowuj adres podglądu HTTP na porcie 3000 i osobną bazę demonstracyjną. Po każdym etapie wykonaj testy poprzednich funkcji, sprawdź port, zapisz kod na GitHubie i utwórz tag. Wdrożenie produkcyjne następuje po akceptacji właściciela.
+Podgląd Cloud działa na porcie 3000 z osobną bazą demonstracyjną. [Wydanie Build 1008](https://github.com/kogonowski52-png/autofence/releases/tag/build-1008)

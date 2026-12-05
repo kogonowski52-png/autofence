@@ -1,0 +1,10 @@
+zrodlo;cel;status;warunek
+/index.php;/;301;GET lub HEAD
+/<publiczna-sciezka>/;/<publiczna-sciezka>;301;jedna kanoniczna ścieżka bez końcowego ukośnika
+/robots.txt/;/robots.txt;301;GET lub HEAD
+/sitemap.xml/;/sitemap.xml;301;GET lub HEAD
+/sitemap-uslugi.xml/;/sitemap-uslugi.xml;301;GET lub HEAD
+/sitemap-produkty.xml/;/sitemap-produkty.xml;301;GET lub HEAD
+/sitemap-realizacje.xml/;/sitemap-realizacje.xml;301;GET lub HEAD
+/sitemap-miejscowosci.xml/;/sitemap-miejscowosci.xml;301;GET lub HEAD
+https://www.autofence.pl/<publiczna-sciezka>;https://autofence.pl/<publiczna-sciezka>;301;zatwierdzony tryb produkcyjny i działająca ścieżka publiczna
