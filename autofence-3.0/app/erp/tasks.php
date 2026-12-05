@@ -8,7 +8,7 @@ function crmChecklist(array $post): array
     if (count($items) > 25) throw new DomainException('Lista kontrolna może mieć maksymalnie 25 pozycji.');
     if (count($items) !== count(array_unique($items))) throw new DomainException('Każda pozycja listy kontrolnej musi być unikatowa.');
     return array_map(static function (string $item) use ($completed): array {
-        if (mb_strlen($item) > 180) throw new DomainException('Pozycja listy kontrolnej może mieć do 180 znaków.');
+        if (!preg_match('/\A.{0,180}\z/su',$item)) throw new DomainException('Pozycja listy kontrolnej może mieć do 180 znaków.');
         return ['label'=>$item, 'done'=>in_array(hash('sha256', $item), $completed, true)];
     }, $items);
 }

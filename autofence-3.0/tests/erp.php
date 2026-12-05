@@ -62,9 +62,18 @@ try {
         ['name'=>'Standard','lines'=>[array_replace(salesBlankLine('Ogrodzenie'),['sale'=>'100','material'=>'55'])]],
     ]],salesSettings($db),$actor);
     $snapshot = salesOne($db,'SELECT snapshot FROM af_sales_versions WHERE offer_id=?',[$offer['id']])['snapshot'];
+    $legacyLink=salesLink($db,salesVersion($db,$offer['id']),gmdate('Y-m-d H:i:s',time()+3600),$actor);
+    $legacyFile=salesStoreFile($db,['label'=>'test-historyczny.pdf','mime'=>'application/pdf','content'=>'%PDF- fixture'],
+        $quote,$actor,'attachment');
+    $products=(int)$db->query('SELECT COUNT(*) FROM af_catalog_products')->fetchColumn();
     erpAssert(!erpMigrated($db), 'The CRM migration should start pending.');
     erpAssert(in_array('1007',migrateDatabase($db),true), 'Upgrade failed to apply migration 1007.');
     erpAssert(migrateDatabase($db) === [], 'Migration is not repeatable.');
+    $db->exec("DELETE FROM af_migrations WHERE version='1007.7'");
+    erpAssert(migrateDatabase($db)===['1007.7'],'Interrupted index migration could not be repeated.');
+    erpAssert((int)salesLinkByToken($db,basename($legacyLink['path']))['id']===$legacyLink['id'],'Legacy offer link was changed.');
+    erpAssert(salesOne($db,'SELECT content FROM af_sales_files WHERE id=?',[$legacyFile])['content']==='%PDF- fixture','Legacy attachment was changed.');
+    erpAssert((int)$db->query('SELECT COUNT(*) FROM af_catalog_products')->fetchColumn()===$products,'Catalog rows changed during the upgrade.');
     erpAssert(salesOne($db,'SELECT password_hash FROM af_admins WHERE id=?',[$actor])['password_hash']==='test-fixture', 'Administrator was changed.');
     erpAssert(salesInquiry($db,$quote)['notes']==='Zachowaj notatkę', 'Existing inquiry was changed.');
 

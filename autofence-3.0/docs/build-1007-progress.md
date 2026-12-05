@@ -72,6 +72,9 @@
 - Panel ma zwijane grupy nawigacji, wyszukiwanie uwzględniające uprawnienia, sortowanie tabel i jasny oraz ciemny motyw.
 - Testy PHP i Chromium przeszły. Sprawdzono role, odmowę dostępu do finansów, plików i API z konta magazyniera, reset jednokrotnego użytku, odrzucenie ponownego użycia TOTP, wyszukiwanie i powiadomienia. Skrypt CRON uruchomił się lokalnie bez błędów. Podgląd na porcie 3000 odpowiada.
 
-## Otwarte podetapy
+## 1007.7 — regresja, optymalizacja i wydanie
 
-7. **1007.7** — pełna regresja, weryfikacja migracji i nowej instalacji, optymalizacja, instrukcje home.pl, pakiety instalacyjne i aktualizacyjne, zrzuty, dokumenty, Git Bundle i wydanie GitHub.
+- Migracja 1007.7 dodaje trzy indeksy do zapytań i raportów sprzedażowych. Sprawdzono ponowienie po przerwaniu po wykonaniu DDL.
+- Zweryfikowano instalator HTTP, migrację z Build 1006, pakiety PHP 8.2 i 8.4 oraz pełne scenariusze przeglądarkowe. Szczegóły są w [raporcie testów](build-1007-tests.md).
+- [Instrukcja home.pl](build-1007.md) opisuje instalację, aktualizację FTP, migrację, CRON i powrót do Build 1006.
+- Kod wydania, archiwa FTP, materiały z testów oraz kopia Git Bundle należą do [wydania build-1007](https://github.com/kogonowski52-png/autofence/releases/tag/build-1007).

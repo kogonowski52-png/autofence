@@ -242,7 +242,7 @@ function erpDispatch(PDO $db, array $config, string $module, string $action, int
     throw new DomainException('Wybierz prawidłową operację.');
 }
 
-function erpAdminRead(PDO $db,string $module,array $query): bool
+function erpAdminRead(PDO $db,string $module,array $query,array $access=[]): bool
 {
     $id = salesId($query['id']??null);
     $format = $query['format']??'';
@@ -259,7 +259,7 @@ function erpAdminRead(PDO $db,string $module,array $query): bool
         $crew = erpOptionalId($query['ekipa']??null);
         header('Content-Type: text/calendar; charset=UTF-8');
         header('Content-Disposition: attachment; filename="autofence-harmonogram.ics"');
-        echo erpCalendarIcs(erpCalendarEntries($db,$start,$end,$crew));
+        echo erpCalendarIcs(erpCalendarEntries($db,$start,$end,$crew,$access));
         return true;
     }
     if ($module==='serwis' && $format==='pdf') {

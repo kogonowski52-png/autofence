@@ -11,6 +11,8 @@ if ($job):
         AND kind IN (\'delivery\',\'installation\',\'service\') ORDER BY starts_at LIMIT 25',[$job['id']])->fetchAll(PDO::FETCH_ASSOC);
     $logs=salesQuery($db,'SELECT kind,entry_date,body FROM af_erp_job_logs WHERE job_id=? AND actor=? ORDER BY id DESC LIMIT 25',[$job['id'],$salesAdmin['actor']])->fetchAll(PDO::FETCH_ASSOC);
     $jobUrl=salesUrl('montaz',['id'=>$job['id']]);
+    $myFiles=salesQuery($db,"SELECT id,label FROM af_erp_files WHERE scope='job' AND record_id=? AND uploaded_by=? ORDER BY id DESC LIMIT 30",
+        [$job['id'],$salesAdmin['actor']])->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <section class="af-panel"><a class="af-back" href="<?= e(salesUrl('montaz')) ?>">← Mój montaż</a><h2><?= e($job['title']) ?></h2>
     <dl class="af-data af-data-grid"><div><dt>Realizacja</dt><dd><?= e($job['number']) ?></dd></div><div><dt>Adres</dt><dd><?= e($job['address']) ?></dd></div>
@@ -42,6 +44,9 @@ if ($job):
         <label>Zdjęcia z realizacji<input type="file" name="documents[]" accept="image/jpeg,image/png,image/webp" capture="environment"></label>
         <div class="af-wide"><button class="button" type="submit">Dodaj wpis</button></div>
     </form>
+    <?php if ($myFiles): ?><h3>Moje załączniki</h3><ul class="erp-list">
+        <?php foreach ($myFiles as $file): ?><li><a href="<?= e($jobUrl.'&zalacznik='.$file['id']) ?>"><?= e($file['label']) ?></a></li><?php endforeach; ?>
+    </ul><?php endif; ?>
     <ul class="erp-list"><?php foreach ($logs as $log): ?><li><div><strong><?= e(ERP_JOB_LOG_TYPES[$log['kind']]) ?></strong><p class="af-pre"><?= e($log['body']) ?></p></div><span><?= e($log['entry_date']) ?></span></li><?php endforeach; ?></ul>
 </section>
 <?php return; endif;

@@ -1,4 +1,6 @@
-# AutoFence 3.0 – Build 1006 – Professional Sales & Quotation System
+# AutoFence 3.0 – Build 1007 – CRM i ERP dla wykonawców ogrodzeń
+
+Panel `/administracja` obejmuje CRM, lejek sprzedaży, kalendarz, pomiary, realizacje, produkcję, magazyn, zakupy, rozliczenia, serwis i przetargi. [Instalacja, aktualizacja FTP, migracje, CRON i powrót do Build 1006](docs/build-1007.md)
 
 Panel `/administracja` obsługuje zapytania, klientów, warianty i wersje ofert, kosztorysy RMS, rozkrój profili i prywatne oferty online. [Instrukcja Build 1006 i powrotu do Build 1005](docs/build-1006.md) · [Konfiguracja SMTP](docs/smtp-1006.md)
 

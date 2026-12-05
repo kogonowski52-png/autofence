@@ -464,7 +464,7 @@ function salesAdmin(PDO $db,array $config,array $pricing,string $module,string $
         if ($module==='dokumenty'&&$requestedFormat==='pdf'&&!erpDocumentAllowed($access,salesFilter('typ'))) {
             http_response_code(403); return ['responded'=>true];
         }
-        if ($method!=='POST'&&erpModuleReady($module,$versions)&&erpAdminRead($db,$module,$_GET)) return ['responded'=>true];
+        if ($method!=='POST'&&erpModuleReady($module,$versions)&&erpAdminRead($db,$module,$_GET,$access)) return ['responded'=>true];
         if ($method!=='POST'&&isset($_GET['plik'])) {
             $file=salesOne($db,'SELECT * FROM af_sales_files WHERE id=?',[salesId($_GET['plik'])]);
             $permitted=$file&&(($file['quote_id']&&erpRight($access,'leads'))||($file['offer_id']&&erpRight($access,'offers'))

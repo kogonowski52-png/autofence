@@ -41,7 +41,7 @@ if ($record || isset($_GET['nowy'])):
     <?php if ($record['measurement_id']??null): ?><p><a class="af-quiet" href="<?= e(salesUrl('pomiary',['id'=>$record['measurement_id']])) ?>">Protokół pomiaru</a></p><?php endif; ?>
 </section>
 <?php return; endif;
-$entries = erpCalendarEntries($db,$gridStart,$gridEnd,$crew);
+$entries = erpCalendarEntries($db,$gridStart,$gridEnd,$crew,$access);
 $days = ['Pn','Wt','Śr','Cz','Pt','So','Nd'];
 ?>
 <section class="af-panel">

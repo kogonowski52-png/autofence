@@ -93,7 +93,7 @@ function erpSaveCalendar(PDO $db, array $post, int $actor, bool $cancel = false)
     });
 }
 
-function erpCalendarEntries(PDO $db, DateTimeImmutable $begin, DateTimeImmutable $end, ?int $crew = null): array
+function erpCalendarEntries(PDO $db, DateTimeImmutable $begin, DateTimeImmutable $end, ?int $crew = null, array $access=[]): array
 {
     $range = [erpUtc($begin),erpUtc($end)];
     $entries = salesQuery($db, 'SELECT c.*,t.name AS crew,
@@ -152,12 +152,18 @@ function erpCalendarEntries(PDO $db, DateTimeImmutable $begin, DateTimeImmutable
             }
         }
     }
+    if ($access&&$access['enforced']) {
+        $modules=['task'=>'zadania','offer'=>'oferty','service'=>'serwis','payment'=>'finanse','tender'=>'przetargi','delivery'=>'zamowienia'];
+        $entries=array_values(array_filter($entries,static fn(array $entry): bool => str_starts_with($entry['uid'],'calendar-')
+            || !isset($modules[$entry['kind']]) || erpAllowRoute($access,$modules[$entry['kind']])));
+    }
     usort($entries, static fn(array $a,array $b): int => [$a['starts_at'],$a['uid']]<=>[$b['starts_at'],$b['uid']]);
     return $entries;
 }
 
 function erpIcsText(string $value): string
 {
+    if (!preg_match('//u',$value)) throw new DomainException('Nieprawidłowe kodowanie wpisu kalendarza.');
     return str_replace(["\\","\r\n","\r","\n",",",";"],["\\\\","\\n","\\n","\\n","\\,","\\;"],$value);
 }
 
@@ -177,7 +183,8 @@ function erpCalendarIcs(array $entries): string
     $folded = [];
     foreach ($lines as $line) {
         while (strlen($line)>75) {
-            $head = mb_strcut($line,0,75,'UTF-8');
+            $head=substr($line,0,75);
+            while (!preg_match('//u',$head)) $head=substr($head,0,-1);
             $folded[] = $head;
             $line = ' '.substr($line,strlen($head));
         }
