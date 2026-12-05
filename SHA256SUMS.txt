@@ -1,0 +1,4 @@
+43614ae8ce0742120d8d59f12fedaf388806b3dced858424d050f9ac0c5db22e  AutoFence-Build-1008-instalacja.zip
+98c4634f18071f11d1f9b7735cb018c46046acab6582162283478e09e657ddfb  AutoFence-Build-1008-aktualizacja.zip
+d48b5535b47229734e5479329e52d50eb5ed85fbd0dc630665bcc3b41bd7fefe  AutoFence-Build-1008.bundle
+8af849b948749b40a8b24df733905391f3f102194d1ef96662a4cd5a488ccfb2  AutoFence-Build-1008-raport-i-zrzuty.zip
