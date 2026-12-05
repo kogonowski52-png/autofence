@@ -98,6 +98,8 @@ final class CatalogStore
     private array $products=[];
     private ?array $categoriesCache=null;
     private ?array $brandsCache=null;
+    private ?array $seoProductsCache=null;
+    private array $mediaCache=[];
 
     public function __construct(public readonly PDO $db,public readonly bool $showDemo) {}
 
@@ -238,11 +240,25 @@ final class CatalogStore
         return $product+['variant'=>$variant,'variant_label'=>$variation['label']];
     }
 
-    public function indexPaths(): Generator
+    public function media(string $id): ?array
     {
-        foreach ($this->availability(true) as $slug=>$count) if ($count) yield '/katalog/'.$slug;
-        $query=$this->db->query("SELECT category,slug FROM af_catalog_products WHERE status='published' ORDER BY sku");
-        while ($row=$query->fetch(PDO::FETCH_ASSOC)) yield '/katalog/'.$row['category'].'/'.$row['slug'];
+        if (array_key_exists($id, $this->mediaCache)) return $this->mediaCache[$id];
+        $query = $this->db->prepare('SELECT extension,thumb_extension,alt_text,width,height FROM af_catalog_media WHERE id=?');
+        $query->execute([$id]);
+        return $this->mediaCache[$id] = $query->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function seoProducts(): array
+    {
+        if ($this->seoProductsCache !== null) return $this->seoProductsCache;
+        $query = $this->db->query("SELECT p.* FROM af_catalog_products p JOIN af_catalog_brands b ON b.slug=p.brand
+            JOIN af_catalog_categories c ON c.slug=p.category WHERE p.status='published' AND p.approved=1 ORDER BY p.category,p.slug");
+        $products = [];
+        while ($row = $query->fetch(PDO::FETCH_ASSOC)) {
+            $product = $this->decodeProduct($row);
+            if (seoProductEligible($product, $this)) $products[catalogUrl($product)] = $product;
+        }
+        return $this->seoProductsCache = $products;
     }
 }
 

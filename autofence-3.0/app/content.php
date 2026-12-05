@@ -17,7 +17,6 @@ $categories = [
     'wideodomofony' => ['Wideodomofony', 'Rozmowa z gościem i zdalne otwieranie furtki.'],
     'monitoring' => ['Monitoring', 'Kamery dobrane do wjazdu i otoczenia posesji.'],
 ];
-$towns = ['Łomża','Ostrołęka','Zambrów','Kolno','Grajewo','Białystok','Ostrów Mazowiecka','Wysokie Mazowieckie','Łapy','Pisz','Szczuczyn','Stawiski','Nowogród','Jedwabne','Wizna','Śniadowo'];
 $faqs = [
     'Od czego zależy cena ogrodzenia?' => 'Od typu wypełnienia, długości, wysokości i osprzętu. Podmurówka, narożniki, brama, furtka oraz przygotowanie gruntu warto wycenić osobno.',
     'Które ogrodzenie daje więcej prywatności?' => 'Zacznij od żaluzji, gęstej palisady lub pełnego wypełnienia. Porównaj prześwity pod kątem widzenia z ulicy i sprawdź wpływ osłony na obciążenie wiatrem.',

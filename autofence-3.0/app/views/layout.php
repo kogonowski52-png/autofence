@@ -1,38 +1,34 @@
 <?php
 $phone = preg_replace('/[^+0-9]/', '', $config['phone']);
-$canonical = rtrim($config['url'], '/') . $page['path'];
+$canonical = $page['canonical'];
 $title = $page['title'] . ' | AutoFence';
 $description = $page['description'];
-$schema = [];
-if ($page['view'] === 'home') {
-    $schema = [
-        ['@type' => 'Organization', 'name' => 'AutoFence', 'url' => $canonical, 'areaServed' => $towns],
-        ['@type' => 'WebSite', 'name' => 'AutoFence', 'url' => $canonical, 'inLanguage' => 'pl-PL'],
-    ];
-} elseif (!empty($page['crumbs'])) {
-    $items = [];
-    foreach ([['Strona główna', '/'], ...$page['crumbs']] as $i => [$label, $href]) {
-        $items[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $label, 'item' => rtrim($config['url'], '/') . $href];
-    }
-    $schema[] = ['@type' => 'BreadcrumbList', 'itemListElement' => $items];
-}
-if (isset($page['product_schema'])) $schema[]=$page['product_schema'];
+$image = SEO_ORIGIN . (($page['share_image'] ?? '') ?: '/assets/' . ($page['image'] ?? 'hero-1280') . '.webp');
+$schema = seoSchema($page, $config, $canonical, $image);
+$verification = $config['seo_settings']['google_verification'] ?? $config['search_console'];
 ?><!doctype html>
 <html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($title) ?></title>
-<?php if ($description !== ''): ?>
-<meta name="description" content="<?= e($description) ?>">
+<?php if ($description !== ''): ?><meta name="description" content="<?= e($description) ?>"><?php endif; ?>
+<?php if ($page['robots'] !== null): ?><meta name="robots" content="<?= e($page['robots']) ?>"><?php endif; ?>
+<?php if ($canonical !== ''): ?>
 <link rel="canonical" href="<?= e($canonical) ?>">
 <meta property="og:type" content="<?= $page['view'] === 'article' ? 'article' : 'website' ?>">
 <meta property="og:title" content="<?= e($title) ?>">
 <meta property="og:description" content="<?= e($description) ?>">
 <meta property="og:url" content="<?= e($canonical) ?>">
-<meta property="og:image" content="<?= e(rtrim($config['url'], '/') . '/assets/' . ($page['image'] ?? 'hero-1280') . '.webp') ?>">
+<meta property="og:image" content="<?= e($image) ?>">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:site_name" content="AutoFence">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= e($title) ?>">
+<meta name="twitter:description" content="<?= e($description) ?>">
+<meta name="twitter:image" content="<?= e($image) ?>">
 <?php endif; ?>
-<?php if ($page['view'] === 'home' && $config['search_console']): ?><meta name="google-site-verification" content="<?= e($config['search_console']) ?>"><?php endif; ?>
+<?php if ($page['view'] === 'home' && is_string($verification) && preg_match('/\A[A-Za-z0-9_-]{10,128}\z/D', $verification)): ?><meta name="google-site-verification" content="<?= e($verification) ?>"><?php endif; ?>
 <?php if ($schema): ?>
 <script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@graph' => $schema], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 <?php endif; ?>

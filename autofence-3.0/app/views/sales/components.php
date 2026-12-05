@@ -12,7 +12,7 @@ function afSalesNav(string $module,array $versions=[],array $access=[]): void
         'Harmonogram i realizacje'=>['kalendarz','pomiary','zlecenia','ekipy','serwis','przetargi','montaz'],
         'Produkcja i zaopatrzenie'=>['rms','produkcja','warsztat','magazyn','dostawcy','zamowienia','cenniki'],
         'Finanse i dokumenty'=>['finanse','dokumenty','szablony'],
-        'Ustawienia'=>['sprzedaz-ustawienia','uzytkownicy','powiadomienia','konto'],
+        'Ustawienia'=>['sprzedaz-ustawienia','uzytkownicy','seo-centrum','powiadomienia','konto'],
     ];
     if (($access['role']??'')==='installer') $modules['montaz']='Mój montaż';
     $modules=array_filter($modules,static fn(string $key): bool => !$access||erpAllowRoute($access,$key),ARRAY_FILTER_USE_KEY);

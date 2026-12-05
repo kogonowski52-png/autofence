@@ -25,8 +25,10 @@ require __DIR__ . '/app/catalog-media.php';
 require __DIR__ . '/app/install.php';
 require __DIR__ . '/app/sales/bootstrap.php';
 require __DIR__ . '/app/views/components.php';
+require __DIR__ . '/app/seo/technical.php';
 
-$path = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/') ?: '/';
+$requestPath = explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0];
+$path = rtrim($requestPath, '/') ?: '/';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $catalogSettings=require __DIR__.'/config/catalog.php';
 $catalog=CatalogStore::connect($config);
@@ -55,9 +57,10 @@ if ($path==='/klient'||str_starts_with($path,'/klient/')) {
     erpCustomerController($path,$method,$config);
     return;
 }
-if (!$config['index']) {
-    header('X-Robots-Tag: noindex, nofollow');
-}
+$config['seo_settings'] = seoSettings($catalog);
+$config['seo_state'] = seoIndexState($config, $config['seo_settings'], $_SERVER['HTTP_HOST'] ?? '', PHP_SAPI,
+    (bool)getenv('CODEX_CLOUD_ENVIRONMENT_ID'));
+if (!$config['seo_state']['index'] || seoProtected($path)) header('X-Robots-Tag: noindex, nofollow');
 
 if (in_array($path,['/api/planer','/api/planer/warianty','/api/planer/udostepnij'],true)) {
     handlePlannerAPI($path,$method,$config,$pricing);
@@ -78,7 +81,7 @@ if (str_starts_with($path,'/media/')) {
 }
 
 if ($path === '/api/konfigurator') {
-    header('X-Robots-Tag: noindex');
+    header('X-Robots-Tag: noindex, nofollow');
     header('Cache-Control: no-store');
     header('Content-Type: application/json; charset=UTF-8');
     if ($method !== 'GET') {
@@ -109,41 +112,42 @@ if ($path === '/api/konfigurator') {
     return;
 }
 
-$base = rtrim($config['url'], '/');
 $projects = array_column(json_decode(file_get_contents(__DIR__ . '/app/projects.json'), true, 512, JSON_THROW_ON_ERROR),null,'slug');
 if ($catalog) $projects=catalogMergeProjects($catalog,$projects);
 $projectCategories=['palisadowe'=>'Palisadowe','zaluzjowe'=>'Żaluzjowe','murowane'=>'Murowane i mieszane'];
 $projectServices=['ogrodzenie'=>'Ogrodzenia','brama'=>'Bramy','furtka'=>'Furtki','wideodomofon'=>'Wideodomofony'];
-$publicPaths = ['/', '/ogrodzenia-grzebieniowe', '/katalog', '/konfigurator', '/planer-ogrodzenia', '/kalkulatory', '/poradniki', '/realizacje'];
-foreach ($projects as $slug=>$project) $publicPaths[]='/realizacje/'.$slug;
-foreach (array_keys($calculators) as $slug) {
-    $publicPaths[] = '/kalkulatory/' . $slug;
-}
-foreach (array_keys($articles) as $slug) {
-    $publicPaths[] = '/poradniki/' . $slug;
-}
-
-if ($path === '/robots.txt') {
+$publicPaths = ['/', '/ogrodzenia-grzebieniowe', '/konfigurator', '/planer-ogrodzenia', '/kalkulatory', '/poradniki'];
+foreach (array_keys($calculators) as $slug) $publicPaths[] = '/kalkulatory/' . $slug;
+foreach (array_keys($articles) as $slug) $publicPaths[] = '/poradniki/' . $slug;
+$reading = in_array($method, ['GET','HEAD'], true);
+if ($reading && $path === '/robots.txt') {
     header('Content-Type: text/plain; charset=UTF-8');
-    echo "User-agent: *\n", $config['index'] ? "Allow: /\nDisallow: /api/\nDisallow: /oferta/\nDisallow: /klient/\nDisallow: /administracja\nSitemap: " . $base . "/sitemap.xml\n" : "Disallow: /\n";
+    echo seoRobots($config['seo_state']['index']);
     return;
 }
-if ($path === '/sitemap.xml' && $config['index']) {
-    header('Content-Type: application/xml; charset=UTF-8');
-    echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
-    if ($catalog) $publicPaths=[...$publicPaths,...$catalog->indexPaths()];
-    if (!$catalog?->availability(true)) $publicPaths=array_diff($publicPaths,['/katalog']);
-    foreach ($publicPaths as $route) {
-        if (!isset($config['redirects'][$route]) && !in_array($route, $config['gone'], true)) {
-            echo '<url><loc>', htmlspecialchars($base . $route, ENT_XML1, 'UTF-8'), '</loc></url>';
-        }
+if ($reading && ($path === '/sitemap.xml' || in_array($path, SEO_SITEMAPS, true))) {
+    $document = $config['seo_state']['index']
+        ? seoXml(seoSitemapGroups($publicPaths, $projects, $catalog, $config['redirects'], $config['gone']), $path)
+        : null;
+    if ($document !== null) {
+        header('Content-Type: application/xml; charset=UTF-8');
+        echo $document;
+        return;
     }
-    echo '</urlset>';
-    return;
 }
-if (isset($config['redirects'][$path]) && preg_match('~^/(?!/)[^\r\n]*$~D', $config['redirects'][$path])) {
-    header('Location: ' . $config['redirects'][$path], true, 301);
-    return;
+if ($reading && isset($config['redirects'][$path])) {
+    $exists = static function(string $target) use ($publicPaths, $projects, $catalog): bool {
+        if (in_array($target, $publicPaths, true) || $target === '/realizacje' || isset($projects[substr($target, 11)]) && str_starts_with($target, '/realizacje/')) return true;
+        if ($target === '/katalog') return $catalog !== null;
+        if (!str_starts_with($target, '/katalog/') || !$catalog) return false;
+        $parts = explode('/', $target);
+        return count($parts) === 3 ? isset($catalog->categories()[$parts[2]]) : isset($catalog->seoProducts()[$target]);
+    };
+    $target = seoRedirectTarget($path, $config['redirects'], $config['gone'], $exists);
+    if ($target !== null) {
+        seoRedirect($target);
+        return;
+    }
 }
 if ($method !== 'GET' && $method !== 'HEAD' && !($method === 'POST' && in_array($path,['/wycena','/instalator','/administracja'],true))) {
     header('Allow: ' . ($path === '/wycena' ? 'GET, HEAD, POST' : 'GET, HEAD'));
@@ -152,8 +156,12 @@ if ($method !== 'GET' && $method !== 'HEAD' && !($method === 'POST' && in_array(
 }
 
 $page = ['path' => $path, 'description' => '', 'crumbs' => []];
-$redirectedGone = in_array($path, $config['gone'], true);
-if ($redirectedGone) {
+if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
+    $page += ['view'=>'error','title'=>'Przerwa techniczna'];
+    header('Retry-After: 3600');
+    header('Cache-Control: no-store');
+    http_response_code(503);
+} elseif (in_array($path, $config['gone'], true)) {
     $page += ['view' => 'error', 'title' => 'Strona wycofana'];
     http_response_code(410);
 } elseif ($path === '/') {
@@ -164,7 +172,6 @@ if ($redirectedGone) {
         'description' => 'Zaprojektuj ogrodzenie z podglądem 3D i 2D. Dobierz przęsła, kolor RAL, podmurówkę, bramę, furtkę i montaż, a następnie oblicz koszty.',
         'crumbs' => [['Konfigurator 3D', $path]],
     ]);
-    if ($_GET && $config['index']) header('X-Robots-Tag: noindex, follow');
     $configuration = fenceConfiguration(['advanced'=>'1'] + $_GET + ['length'=>'16'], $pricing);
     $configurationError = $configuration === null;
     $configuration ??= fenceConfiguration(['advanced'=>'1','length'=>'16'], $pricing);
@@ -183,16 +190,15 @@ if ($redirectedGone) {
     }
     $sharedProject=null;
     $sharedError=false;
-    if ($_GET) header('X-Robots-Tag: noindex, follow');
     if (isset($_GET['projekt'])) {
-        header('X-Robots-Tag: noindex, nofollow');
-        header('Cache-Control: no-store');
-        header('Referrer-Policy: no-referrer');
+        $page['private'] = true;
+        salesPrivacy();
         try {
             $sharedProject=is_string($_GET['projekt'])?readSharedPlanner($_GET['projekt'],$config,$pricing):null;
         } catch (Throwable $e) { error_log('AutoFence shared plan could not be loaded'); }
         if (!$sharedProject) { http_response_code(404); $sharedError=true; }
     } elseif (isset($_GET['pomiar'])) {
+        $page['private'] = true;
         setupSession($config);
         salesPrivacy();
         $access=adminPanel($config,'GET');
@@ -213,7 +219,7 @@ if ($redirectedGone) {
         'description'=>'Dobierz profile, prześwit i dolne mocowanie ogrodzenia grzebieniowego. Sprawdź wariant ze słupkiem murowanym JONIEC i bramą.',
         'image'=>'real-pionowe-profile-wjazdu-640','crumbs'=>[['Ogrodzenia grzebieniowe',$path]]]);
 } elseif ($path==='/katalog'||str_starts_with($path,'/katalog/')) {
-    $page=array_replace($page,catalogPage($catalog,$path,$pricing));
+    $page=array_replace($page,catalogPage($catalog,$path,$pricing,$config));
     if ($page['view']==='error') http_response_code(404);
     if ($page['view']==='catalog-product'&&($page['product']['spec']['tool']??'')==='studio') {
         $params=catalogFenceParameters($page['product']);
@@ -257,7 +263,6 @@ if ($redirectedGone) {
     $projectType=allowedKey($_GET['typ'] ?? '',$projectCategories)?$_GET['typ']:'';
     $projectService=allowedKey($_GET['usluga'] ?? '',$projectServices)?$_GET['usluga']:'';
     $visibleProjects=array_filter($projects,static fn($r)=>(!$projectType||$r['category']===$projectType)&&(!$projectService||$r['service']===$projectService));
-    if ($_GET && !$project) header('X-Robots-Tag: noindex, follow');
 } elseif ($path === '/instalator' || $path === '/administracja') {
     setupSession($config);
     if ($path==='/instalator') {
@@ -307,9 +312,23 @@ if ($redirectedGone) {
     $page += ['view' => 'error', 'title' => 'Nie znaleziono strony'];
     http_response_code(404);
 }
-if ($page['view'] === 'error') {
-    header('X-Robots-Tag: noindex, nofollow');
-} else {
-    $page = array_replace($page, array_intersect_key($config['seo'][$path] ?? [], ['title' => '', 'description' => '']));
+$protected = seoProtected($path) || !empty($page['private']);
+$statusOk = (http_response_code() ?: 200) === 200;
+if ($statusOk && $page['view'] !== 'error') {
+    $page = array_replace($page, array_intersect_key($config['seo'][$path] ?? [], ['title'=>'', 'description'=>'']));
+    $canonicalPath = $page['canonical_path'] ?? $path;
+    if ($reading && !$protected && $requestPath !== $canonicalPath && seoPath($canonicalPath) !== null) {
+        seoRedirect($canonicalPath);
+        return;
+    }
 }
+$page['robots'] = !$config['seo_state']['index'] || !$statusOk || $protected ? 'noindex, nofollow'
+    : (($_GET || !empty($page['noindex'])) ? 'noindex, follow' : null);
+if ($protected && (!empty($page['private']) || in_array($path, ['/administracja','/instalator','/wycena','/koszyk-wyceny','/porownywarka'], true))) {
+    salesPrivacy();
+    $page['robots'] = 'noindex, nofollow, noarchive, nosnippet';
+} elseif ($page['robots'] !== null) {
+    header('X-Robots-Tag: '.$page['robots']);
+}
+$page['canonical'] = $statusOk && !$protected && $page['view'] !== 'error' ? SEO_ORIGIN.($page['canonical_path'] ?? $path) : '';
 require __DIR__ . '/app/views/layout.php';

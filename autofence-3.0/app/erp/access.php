@@ -16,7 +16,7 @@ const ERP_ROUTE_RIGHTS=[
     'kalendarz'=>'calendar','pomiary'=>'measurements','zlecenia'=>'jobs','ekipy'=>'teams','rms'=>'estimating','produkcja'=>'estimating',
     'cenniki'=>'estimating','warsztat'=>'workshop','magazyn'=>'stock','dostawcy'=>'procurement','zamowienia'=>'procurement','finanse'=>'finance',
     'dokumenty'=>'documents','serwis'=>'service','przetargi'=>'tenders','szablony'=>'settings','sprzedaz-ustawienia'=>'settings',
-    'ustawienia'=>'settings','migracje'=>'settings',
+    'ustawienia'=>'settings','migracje'=>'settings','seo-centrum'=>'settings',
 ];
 
 function erpAccount(PDO $db,int $id): array

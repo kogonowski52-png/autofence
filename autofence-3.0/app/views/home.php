@@ -89,7 +89,7 @@
         <section class="local" id="obszar" aria-labelledby="area-title">
             <?= icon('pin', 'accent') ?>
             <div><h2 id="area-title">Obszar działania</h2><p>Działamy w Łomży i okolicznych miejscowościach. Zapewniamy dojazd, pomiar i wycenę.</p></div>
-            <div class="area-places"><div class="area-tag"><?= icon('pin') ?> Łomża</div><p>Obsługujemy m.in.</p><p class="towns"><?= e(implode(' · ', array_slice($towns, 1))) ?></p></div>
+            <div class="area-places"><div class="area-tag"><?= icon('pin') ?> Łomża</div><p>Zapytaj o dojazd i pomiar w swojej miejscowości.</p></div>
         </section>
         <section class="faq" id="faq" aria-labelledby="faq-title">
             <div class="faq-intro"><?= icon('help', 'accent') ?><div><h2 id="faq-title">Najczęściej zadawane pytania</h2><p>Sprawdź odpowiedzi na pytania<br> o ogrodzenia, wycenę i montaż.</p><button class="more-faq" type="button" aria-expanded="false" aria-controls="faq-more" hidden>Więcej pytań <?= icon('chevron') ?></button></div></div>

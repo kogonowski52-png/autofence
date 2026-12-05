@@ -35,9 +35,7 @@ function catalogDataForClient(array $p,array $pricing,?CatalogStore $store=null)
 function catalogMediaAlt(?CatalogStore $store,mixed $source,string $fallback): string
 {
     if (!$store||!is_string($source)||!preg_match('~\A/media/([0-9a-f]{32})\z~D',$source,$match)) return $fallback;
-    $query=$store->db->prepare('SELECT alt_text FROM af_catalog_media WHERE id=?');
-    $query->execute([$match[1]]);
-    return $query->fetchColumn()?:$fallback;
+    return ($store->media($match[1])['alt_text'] ?? '') ?: $fallback;
 }
 
 function catalogPublicApi(?CatalogStore $store,array $pricing,string $method,string $path): void
@@ -100,7 +98,7 @@ function catalogAccessories(CatalogStore $store,array $product): array
     return $results;
 }
 
-function catalogPage(?CatalogStore $store,string $path,array $pricing): array
+function catalogPage(?CatalogStore $store,string $path,array $pricing,array $config): array
 {
     $slug=explode('/',trim($path,'/'));
     $categorySlug=$slug[1]??'';
@@ -124,14 +122,18 @@ function catalogPage(?CatalogStore $store,string $path,array $pricing): array
         $product=$store->selection($base['sku'],$variant);
         if (!$product) return ['view'=>'error','title'=>'Nie znaleziono wariantu'];
         $values=catalogDataForClient($product,$pricing,$store);
-        if ($product['status']!=='published'||$_GET) header('X-Robots-Tag: noindex, follow');
+        $eligible = seoProductEligible($base, $store);
+        $data['noindex'] = !$eligible;
+        $data['no_schema'] = !$eligible || (bool)$_GET;
+        $data['canonical_path'] = catalogUrl($base);
+        $data['share_image'] = seoPublicImage($product['gallery'][0] ?? null, $store);
         $related=$store->listing(catalogFilters([],$product['category']),4)['rows'];
         $access=catalogAccessories($store,$product);
         $data=array_replace($data,['view'=>'catalog-product','title'=>$product['seo_title']?:$product['name'],
             'heading'=>$product['name'],'description'=>$product['seo_description']?:$product['intro'],'crumbs'=>[...$data['crumbs'],[$product['name'],catalogUrl($product)]]]);
-        if ($product['status']==='published') {
+        if (!$data['no_schema']) {
             $schema=['@type'=>'Product','name'=>$product['name'],'description'=>$product['intro'],'sku'=>$product['sku'],
-                'image'=>catalogPhotoUrl($product),'brand'=>['@type'=>'Brand','name'=>$product['brand_name']]];
+                'brand'=>['@type'=>'Brand','name'=>$product['brand_name']]];
             if ($values['gross']!==null) $schema['offers']=['@type'=>'Offer','price'=>number_format($values['gross']/100,2,'.',''),'priceCurrency'=>'PLN'];
             $data['product_schema']=$schema;
         }
@@ -139,7 +141,9 @@ function catalogPage(?CatalogStore $store,string $path,array $pricing): array
     }
     $results=$store?$store->listing($filters):['rows'=>[],'pages'=>1,'total'=>0,'page'=>1];
     $availability=$store?$store->availability():[];
-    $approved=$store?$store->availability(true):[];
-    if ($_GET||($categorySlug?!isset($approved[$categorySlug]):!$approved)) header('X-Robots-Tag: noindex, follow');
+    if ($config['seo_state']['index']) {
+        $groups = seoSitemapGroups([], [], $store, $config['redirects'], $config['gone']);
+        $data['noindex'] = !array_key_exists($path, $groups['produkty'] ?? []);
+    }
     return $data+compact('filters','category','categories','results','availability');
 }

@@ -20,6 +20,7 @@ const ERP_MODULES = [
     'konto' => ['Moje konto', '1007.6'],
     'powiadomienia' => ['Powiadomienia', '1007.6'],
     'szukaj' => ['Szukaj w panelu', '1007.6'],
+    'seo-centrum' => ['Centrum SEO', '1008'],
 ];
 
 const ERP_PRIORITIES = ['low'=>'Niski', 'normal'=>'Zwykły', 'high'=>'Wysoki', 'urgent'=>'Pilny'];
@@ -100,6 +101,12 @@ function erpPeriod(string $period): array
 
 function erpDispatch(PDO $db, array $config, string $module, string $action, int $actor,array $access): void
 {
+    if ($module === 'seo-centrum') {
+        if ($action !== 'erp-seo-mode' || !erpRight($access, 'settings')) throw new DomainException('Wybierz dostępną operację SEO.');
+        seoSaveMode($db, $config, $_POST, $actor);
+        salesFlash('Zapisano tryb indeksowania.', salesUrl($module));
+        return;
+    }
     if ($module === 'lejek') {
         $id = crmSaveDeal($db, $_POST, $actor, $action);
         $detail = $action === 'erp-deal-save' || ($_POST['detail'] ?? '') === '1';

@@ -210,8 +210,12 @@ async function checkAdmin(page){
     await submitAdmin(page,'#wariant-edytor','Zapisz wariant');
     current=await (await api(page,'/api/konfigurator?produkt='+key+'&wariant='+key+'-V1&length=16')).json();
     assert.equal(current.fields.c_w,74);assert.ok(current.costs.items.some(item=>item.price===15875));
-    const sitemap=await api(page,'/sitemap.xml');assert.match(await sitemap.text(),/test-1005-szerokosc/);
-    assert.doesNotMatch(await (await api(page,'/sitemap.xml')).text(),/grzebien-premium/);
+    const sitemap=await api(page,'/sitemap.xml');
+    assert.equal(sitemap.status(),404);
+    assert.match(sitemap.headers()['x-robots-tag'],/noindex/);
+    const approvedProduct=await api(page,'/katalog/grzebieniowe/test-1005-szerokosc');
+    assert.equal(approvedProduct.status(),200);
+    assert.match(approvedProduct.headers()['x-robots-tag'],/noindex/);
     await go(page,adminLink('ceny'));
     const rate=page.locator('form').filter({has:page.locator('#admin-rate-key')});
     await rate.locator('#admin-rate-key').selectOption('design_rates.transport');
