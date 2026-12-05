@@ -178,6 +178,7 @@ function handleQuote(array $config, array $pricing, string $method): array
     // Receiving a technical plan only populates the form. Submission still requires CSRF verification.
     $submit=$post&&($source['planner_transfer']??'')!=='1'&&($source['basket_transfer']??'')!=='1';
     $fields = ['project_type' => allowedKey($source['project_type'] ?? '', PROJECT_TYPES) ? $source['project_type'] : 'dom'];
+    if (!$post && isset($config['quote_town_name'])) $fields['locality'] = $config['quote_town_name'];
     if (!$post && isset($config['quote_project_title'])) $fields['message']='Proszę o wycenę ogrodzenia podobnego do realizacji: ' . $config['quote_project_title'] . '.';
     $topics = [
         'wideodomofon' => 'Proszę o wycenę wideodomofonu dla mojego wjazdu.',

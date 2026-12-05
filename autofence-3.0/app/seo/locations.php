@@ -1,0 +1,109 @@
+<?php
+declare(strict_types=1);
+
+const SEO_TOWN_STATUSES = ['draft'=>'Szkic','review'=>'Do weryfikacji','published'=>'Opublikowana','archived'=>'Archiwalna'];
+const SEO_REGIONS = ['podlaskie'=>'Podlaskie','mazowieckie'=>'Mazowieckie','warminsko-mazurskie'=>'Warmińsko-mazurskie'];
+
+function seoTownDefaults(): array
+{
+    static $defaults;
+    if ($defaults !== null) return $defaults;
+    $defaults = [];
+    foreach (require __DIR__.'/towns-content.php' as $slug=>$raw) {
+        [$name,$region,$title,$intro,$site,$transport,$service] = array_pad($raw,7,'');
+        $primary = $slug === 'lomza';
+        $defaults[$slug] = compact('slug','name','region','title','intro','site','transport','service') + [
+            'status'=>$primary ? 'published' : ($intro ? 'draft' : 'review'),'approved'=>$primary,
+            'distance'=>$primary ? '0' : '', 'lat'=>$primary ? '53.178' : '', 'lon'=>$primary ? '22.059' : '',
+            'source'=>'', 'verified_on'=>'', 'updated_at'=>null,
+        ];
+    }
+    return $defaults;
+}
+
+function seoTownEligible(array $town): bool
+{
+    if ($town['status'] !== 'published' || !$town['approved'] || trim($town['name']) === '' || trim($town['title']) === '') return false;
+    foreach (['intro','site','transport'] as $field) if (strlen(trim($town[$field])) < 65) return false;
+    return $town['slug'] === 'lomza' || ($town['distance'] !== '' && $town['source'] !== '' && $town['verified_on'] !== ''
+        && $town['lat'] !== '' && $town['lon'] !== '');
+}
+
+function seoTowns(?CatalogStore $catalog, bool $all = false): array
+{
+    $towns = seoTownDefaults();
+    if ($catalog) {
+        try {
+            $entries = $catalog->db->query("SELECT slug,status,payload,approved_by,updated_at FROM af_seo_towns ORDER BY slug");
+            foreach ($entries as $entry) {
+                $saved = catalogData($entry['payload']);
+                $towns[$entry['slug']] = array_replace($towns[$entry['slug']] ?? [], $saved, [
+                    'slug'=>$entry['slug'], 'status'=>$entry['status'], 'approved'=>$entry['approved_by'] !== null,'updated_at'=>$entry['updated_at'],
+                ]);
+            }
+        } catch (PDOException $error) {
+            if ($error->getCode() !== '42S02') throw $error;
+        }
+    }
+    return $all ? $towns : array_filter($towns, 'seoTownEligible');
+}
+
+function seoTownPaths(array $towns): array
+{
+    $paths = ['/obszar-dzialania'=>null];
+    foreach ($towns as $slug=>$town) $paths['/miejscowosci/'.$slug] = $town['updated_at'];
+    return $paths;
+}
+
+function seoTownSave(PDO $db, int $actor, array $post): string
+{
+    $slug = strtolower(catalogRequireKey($post, 'slug', 90));
+    foreach (['name'=>90,'title'=>140,'intro'=>600,'site'=>1300,'transport'=>1300,'source'=>500,'verified_on'=>10,'distance'=>8,'lat'=>12,'lon'=>12] as $key=>$limit) {
+        $town[$key] = catalogText($post,$key,$limit);
+    }
+    $town['region'] = catalogKey($post['region'] ?? '');
+    $town['service'] = catalogKey($post['service'] ?? '');
+    $town['status'] = catalogKey($post['status'] ?? '');
+    $town['approved'] = ($post['approved'] ?? '') === '1';
+    $town['slug'] = $slug;
+    if ($town['name'] === '' || !isset(SEO_REGIONS[$town['region']],SEO_TOWN_STATUSES[$town['status']])
+        || ($town['service'] !== '' && !isset(seoServices()[$town['service']]))) throw new DomainException('Uzupełnij nazwę, region i status. Wybierz usługę z listy.');
+    $town['source'] = catalogHttps($town['source']);
+    foreach (['distance'=>[0,300],'lat'=>[48,56],'lon'=>[14,25]] as $field=>[$min,$max]) {
+        if ($town[$field] === '') continue;
+        $value = str_replace(',','.',$town[$field]);
+        if (!preg_match('/\A[0-9]{1,3}(?:\.[0-9]{1,6})?\z/D',$value) || (float)$value < $min || (float)$value > $max) {
+            throw new DomainException('Sprawdź odległość drogową oraz współrzędne centrum miejscowości.');
+        }
+        $town[$field] = $value;
+    }
+    if ($town['verified_on'] !== '') {
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d',$town['verified_on'],erpWarsaw());
+        if (!$date || $date->format('Y-m-d') !== $town['verified_on'] || $date > new DateTimeImmutable('today',erpWarsaw())) {
+            throw new DomainException('Podaj datę sprawdzenia trasy.');
+        }
+    }
+    if ($town['status'] === 'published' && !seoTownEligible($town)) {
+        throw new DomainException('Publikacja wymaga zgody właściciela, pełnej treści, współrzędnych centrum i potwierdzonej odległości drogowej.');
+    }
+    $status = $town['status'];
+    $approval = $town['approved'] ? $actor : null;
+    unset($town['slug'],$town['status'],$town['approved']);
+    salesQuery($db, 'INSERT INTO af_seo_towns (slug,status,payload,approved_by) VALUES (?,?,?,?)
+        ON DUPLICATE KEY UPDATE status=VALUES(status),payload=VALUES(payload),approved_by=VALUES(approved_by)',
+        [$slug,$status,json_encode($town,JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),$approval]);
+    return $slug;
+}
+
+function seoTownSearch(array $towns, mixed $raw): array
+{
+    $q = is_string($raw) && preg_match('/\A.{0,80}\z/u',$raw) ? trim($raw) : '';
+    $normalize = static fn(string $text): string => strtr(strtolower($text), [
+        'ą'=>'a','ć'=>'c','ę'=>'e','ł'=>'l','ń'=>'n','ó'=>'o','ś'=>'s','ź'=>'z','ż'=>'z',
+        'Ą'=>'a','Ć'=>'c','Ę'=>'e','Ł'=>'l','Ń'=>'n','Ó'=>'o','Ś'=>'s','Ź'=>'z','Ż'=>'z',
+    ]);
+    $matches = array_filter($towns, static fn(array $town): bool => str_contains($normalize($town['name'].' '.SEO_REGIONS[$town['region']]),$normalize($q)));
+    $regions = [];
+    foreach ($matches as $town) $regions[$town['region']][] = $town;
+    return [$q,$regions];
+}

@@ -41,7 +41,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <?php endif; ?>
 <link rel="stylesheet" href="/assets/build-1003.css?v=1003">
 <link rel="stylesheet" href="/assets/build-1004.css?v=1004">
-<link rel="stylesheet" href="/assets/build-1008.css?v=1008.2">
+<link rel="stylesheet" href="/assets/build-1008.css?v=1008.3">
 <?php if (str_starts_with($page['view'],'catalog')||in_array($page['view'],['planner','configurator','admin','project','projects','comb-landing'],true)): ?>
 <link rel="stylesheet" href="/assets/build-1005.css?v=1005">
 <script type="module" src="/assets/catalog.js?v=1005"></script>
@@ -62,6 +62,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <script type="module" src="/assets/studio.js?v=1008.2"></script>
 <?php endif; ?>
 <?php if ($page['view'] === 'planner' && !$sharedError): ?><script type="module" src="/assets/planner.js?v=1008.2"></script><?php endif; ?>
+<?php if ($page['view'] === 'service-area'): ?><script src="/assets/location-map.js?v=1008.3" defer></script><?php endif; ?>
 </head>
 <body class="page-<?= e($page['view']) ?>">
 <a class="skip" href="#tresc">Przejdź do treści</a>
@@ -131,7 +132,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
             <h2>Pomoc i kontakt</h2>
             <a href="/poradniki">Poradniki branżowe</a>
             <a href="/#faq">Najczęstsze pytania</a>
-            <a href="/#obszar">Obszar działania</a>
+            <a href="/obszar-dzialania">Obszar działania</a>
             <a href="/wycena">Zamów wycenę</a>
             <a href="/wycena?typ=contact">Formularz kontaktowy</a>
             <a href="/prywatnosc">Informacja o danych</a>

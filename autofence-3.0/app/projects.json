@@ -5,7 +5,10 @@
     "category": "palisadowe",
     "service": "ogrodzenie",
     "kind": "palisadowe-poziome",
-    "source": "https://bramtex.pl/lib/qnacpv/20250923_125644-mjm46vr5.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20250923_125644-mjm46vr5.jpg",
+    "description": "Poziome przęsła prowadzą wzrok wzdłuż jasnego cokołu. Oba materiały są wyraźnie oddzielone, więc przy doborze podobnego frontu warto rozrysować mocowania i poziom górnej krawędzi murku.",
+    "materials": "Profile metalowe i jasny murek",
+    "color": "Ciemne przęsła, jasna podmurówka"
   },
   {
     "slug": "zaluzja-przy-podjezdzie",
@@ -13,7 +16,10 @@
     "category": "zaluzjowe",
     "service": "ogrodzenie",
     "kind": "zaluzjowe",
-    "source": "https://bramtex.pl/lib/qnacpv/20250918_150604-mjm46hw4.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20250918_150604-mjm46hw4.jpg",
+    "description": "Ciemne lamele na odcinku przy podjeździe tworzą zwartą płaszczyznę. Przy podobnym ogrodzeniu sprawdź osłonę z miejsca postoju i od strony ulicy, gdzie poziom nawierzchni może być inny.",
+    "materials": "Lamele metalowe",
+    "color": "Ciemne lamele"
   },
   {
     "slug": "zaluzja-slupki-szare",
@@ -21,7 +27,10 @@
     "category": "zaluzjowe",
     "service": "ogrodzenie",
     "kind": "zaluzjowe",
-    "source": "https://bramtex.pl/lib/qnacpv/20250830_124230-mjm45o9y.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20250830_124230-mjm45o9y.jpg",
+    "description": "Żaluzja jest podzielona szarymi, murowanymi słupkami. Na takim froncie położenie podpór warto uzgodnić przed rozplanowaniem rytmu lameli i szerokości otworów.",
+    "materials": "Lamele i murowane podpory",
+    "color": "Żaluzja ciemna, słupki szare"
   },
   {
     "slug": "furtka-na-murku",
@@ -29,7 +38,10 @@
     "category": "zaluzjowe",
     "service": "furtka",
     "kind": "zaluzjowe",
-    "source": "https://bramtex.pl/lib/qnacpv/20250830_124218-mjm45hd9.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20250830_124218-mjm45hd9.jpg",
+    "description": "Ciemna furtka żaluzjowa wypełnia przerwę między jasnymi fragmentami ogrodzenia. Na projekcie podobnego wejścia zaznacz kierunek otwierania i poziom gotowego chodnika.",
+    "materials": "Metalowa furtka i jasna zabudowa",
+    "color": "Ciemne skrzydło, jasne podpory"
   },
   {
     "slug": "palisada-mur-grafitowy",
@@ -37,7 +49,10 @@
     "category": "palisadowe",
     "service": "ogrodzenie",
     "kind": "palisadowe-poziome",
-    "source": "https://bramtex.pl/lib/qnacpv/20250618_111002-mjm44p61.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20250618_111002-mjm44p61.jpg",
+    "description": "Poziome przęsła mają kolor zbliżony do grafitowej zabudowy słupków. Ciemna kompozycja pokazuje, jak powtórzenie wysokości przęseł porządkuje widok wzdłuż linii frontu.",
+    "materials": "Przęsła palisadowe i murowane słupki",
+    "color": "Antracyt i grafit"
   },
   {
     "slug": "palisada-od-ogrodu",
@@ -45,7 +60,10 @@
     "category": "palisadowe",
     "service": "ogrodzenie",
     "kind": "palisadowe-poziome",
-    "source": "https://bramtex.pl/lib/qnacpv/20250618_110546-mjm4437a.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20250618_110546-mjm4437a.jpg",
+    "description": "Widok od ogrodu pokazuje relację ciemnych przęseł z linią terenu. Przy podobnym montażu zmierz każde pole od środka i sprawdź odległość dolnej krawędzi od docelowego gruntu.",
+    "materials": "Metalowe przęsła palisadowe",
+    "color": "Ciemne profile"
   },
   {
     "slug": "wideodomofon-w-slupku",
@@ -53,7 +71,11 @@
     "category": "murowane",
     "service": "wideodomofon",
     "kind": "frontowe",
-    "source": "https://bramtex.pl/lib/qnacpv/20250611_183410-mjm43ouh.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20250611_183410-mjm43ouh.jpg",
+    "description": "Panel wideodomofonu umieszczono w jasnym słupku w strefie wejścia. Przed zamówieniem projektu podobnego słupka zaplanuj wymiary puszki, trasę przewodu i dostęp do osprzętu.",
+    "materials": "Jasna zabudowa słupka i panel rozmówny",
+    "color": "Jasny słupek",
+    "automation": "Wideodomofon osadzony w słupku"
   },
   {
     "slug": "pionowe-profile-wjazdu",
@@ -61,7 +83,10 @@
     "category": "palisadowe",
     "service": "brama",
     "kind": "palisadowe-pionowe",
-    "source": "https://bramtex.pl/lib/qnacpv/20250611_182832-mjm43hnr.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20250611_182832-mjm43hnr.jpg",
+    "description": "Pionowe profile biegną w poprzek ciemnego skrzydła wjazdowego. Odpowiednia szerokość i rytm profili pomagają dopasować bramę do sąsiednich pól przy zachowaniu wymaganej przestrzeni ruchu.",
+    "materials": "Pionowe profile metalowe",
+    "color": "Ciemne skrzydło"
   },
   {
     "slug": "mur-kamienny-i-brama",
@@ -69,7 +94,10 @@
     "category": "murowane",
     "service": "brama",
     "kind": "joniec",
-    "source": "https://bramtex.pl/lib/qnacpv/20250408_102213-mjm431l9.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20250408_102213-mjm431l9.jpg",
+    "description": "Jasne bloczki rozdzielają ciemny wjazd i wejście piesze. Jednolity kolor obu metalowych elementów łączy front, a położenie otworów porządkuje dojście do posesji.",
+    "materials": "Bloczki i metalowe wypełnienia",
+    "color": "Jasne bloczki, ciemne skrzydła"
   },
   {
     "slug": "furtka-murek-brazowy",
@@ -77,7 +105,10 @@
     "category": "murowane",
     "service": "furtka",
     "kind": "palisadowe-poziome",
-    "source": "https://bramtex.pl/lib/qnacpv/20250102_141400-mjm4213c.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20250102_141400-mjm4213c.jpg",
+    "description": "Grafitowe skrzydło furtki jest osadzone pomiędzy słupkami z brązowych bloczków. Przy projektowaniu podobnego rozwiązania zwróć uwagę na wysokość mocowań względem linii fug.",
+    "materials": "Metalowa furtka i bloczki",
+    "color": "Grafit i brąz"
   },
   {
     "slug": "palisada-przy-chodniku",
@@ -85,7 +116,10 @@
     "category": "palisadowe",
     "service": "brama",
     "kind": "palisadowe-poziome",
-    "source": "https://bramtex.pl/lib/qnacpv/20241228_153758-mjm41ub1.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20241228_153758-mjm41ub1.jpg",
+    "description": "Poziome wypełnienie bramy biegnie przy murowanym fragmencie frontu od strony chodnika. Przy dobieraniu takiego wjazdu porównaj poziom murku z dolną krawędzią skrzydła.",
+    "materials": "Metalowa palisada i murowany murek",
+    "color": "Ciemne wypełnienie i jasny murek"
   },
   {
     "slug": "front-podmurka-brazowa",
@@ -93,7 +127,10 @@
     "category": "murowane",
     "service": "ogrodzenie",
     "kind": "joniec",
-    "source": "https://bramtex.pl/lib/qnacpv/20241228_150830-mjm417k6.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20241228_150830-mjm417k6.jpg",
+    "description": "Poziome przęsła zestawiono z cokołem z brązowych bloczków. Przy powtarzaniu takiego podziału ustal, w których miejscach wymiary murowanych modułów przerywa otwór na wjazd.",
+    "materials": "Profile poziome i bloczki",
+    "color": "Ciemne profile, brązowy cokół"
   },
   {
     "slug": "ciemna-brama-furtka",
@@ -101,7 +138,10 @@
     "category": "murowane",
     "service": "brama",
     "kind": "palisadowe-poziome",
-    "source": "https://bramtex.pl/lib/qnacpv/20241212_142816-mjm40ksg.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20241212_142816-mjm40ksg.jpg",
+    "description": "Brama i furtka stoją w jednej linii przy fakturowanych podporach. Projekt podobnego wejścia powinien uwzględnić wzajemne położenie skrzydeł, zanim ustali się mocowania w słupkach.",
+    "materials": "Metalowe wypełnienia i fakturowane słupki",
+    "color": "Ciemny metal, jasne słupki"
   },
   {
     "slug": "przesla-na-fakturowanej-podmurce",
@@ -109,7 +149,10 @@
     "category": "murowane",
     "service": "ogrodzenie",
     "kind": "palisadowe-poziome",
-    "source": "https://bramtex.pl/lib/qnacpv/20241130_142610-mjm3zrkk.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20241130_142610-mjm3zrkk.jpg",
+    "description": "Przęsła poziome ustawiono nad cokołem o fakturze kamienia. Przy podobnej kompozycji warto pokazać na jednym szkicu długości pól i miejsca, w których podmurówka zmienia poziom.",
+    "materials": "Metalowe profile i fakturowana podmurówka",
+    "color": "Ciemne profile i jasny cokół"
   },
   {
     "slug": "brama-z-poziomych-profili",
@@ -117,7 +160,10 @@
     "category": "zaluzjowe",
     "service": "brama",
     "kind": "zaluzjowe",
-    "source": "https://bramtex.pl/lib/qnacpv/20240918_155928-mjm3z86t.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20240918_155928-mjm3z86t.jpg",
+    "description": "Szerokie poziome profile tworzą na grafitowej bramie pełny rysunek wjazdu. Przed wyborem podobnego skrzydła ustal zapotrzebowanie na osłonę oraz warunki pracy bramy na wietrze.",
+    "materials": "Poziome profile metalowe",
+    "color": "Grafit"
   },
   {
     "slug": "brama-z-przeciwwaga",
@@ -125,7 +171,11 @@
     "category": "zaluzjowe",
     "service": "brama",
     "kind": "zaluzjowe",
-    "source": "https://bramtex.pl/lib/qnacpv/20240822_110013-mjm3ywbd.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20240822_110013-mjm3ywbd.jpg",
+    "description": "Obok bramy przesuwnej widać część konstrukcyjną po stronie przeciwwagi. W planie podobnego wjazdu zaznacz miejsce, które skrzydło zajmie po odsunięciu, wraz z sąsiednimi przeszkodami.",
+    "materials": "Konstrukcja metalowa i poziome wypełnienie",
+    "color": "Ciemne skrzydło",
+    "gate": "Przesuwna"
   },
   {
     "slug": "furtka-przy-wykonczeniu-kamiennym",
@@ -133,7 +183,11 @@
     "category": "murowane",
     "service": "furtka",
     "kind": "zaluzjowe",
-    "source": "https://bramtex.pl/lib/qnacpv/20240821_154713-mjm3yeqg.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20240821_154713-mjm3yeqg.jpg",
+    "description": "Furtka znajduje się tuż obok jasnego słupka z panelem domofonu. Układ pozwala przygotować osobno dostęp w słupku i mocowanie skrzydła przy przejściu.",
+    "materials": "Metalowa furtka i jasny słupek z fakturą",
+    "color": "Jasny słupek, ciemna furtka",
+    "automation": "Domofon widoczny przy wejściu"
   },
   {
     "slug": "brama-jasne-bloczki",
@@ -141,6 +195,9 @@
     "category": "zaluzjowe",
     "service": "brama",
     "kind": "zaluzjowe",
-    "source": "https://bramtex.pl/lib/qnacpv/20240821_145915-mjm3y2m9.jpg"
+    "source": "https://bramtex.pl/lib/qnacpv/20240821_145915-mjm3y2m9.jpg",
+    "description": "Ciemne lamele bramy wyraźnie odcinają się od jasnych murowanych podpór. Przy podobnym wypełnieniu porównaj szerokość otworu z osłoną widoczną przy zamkniętym skrzydle.",
+    "materials": "Metalowe lamele i jasne bloczki",
+    "color": "Ciemna brama, jasne słupki"
   }
 ]

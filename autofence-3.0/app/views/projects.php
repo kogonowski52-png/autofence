@@ -4,12 +4,32 @@
         <?php if ($page['view'] === 'project'): ?>
             <article class="project-detail tool-card">
                 <?= realPhoto($project, '(max-width: 760px) 92vw, 1000px') ?>
+                <h2>Opis realizacji</h2>
                 <?php if (!empty($project['description'])): ?><p class="catalog-copy"><?= e($project['description']) ?></p><?php else: ?>
                     <p>Na zdjęciu <?= e(lcfirst($project['title'])) ?>. Przygotuj własny wariant tego typu ogrodzenia, dobierając wymiary, kolor i elementy wjazdu.</p>
                 <?php endif; ?>
+                <dl class="offer-definitions">
+                    <div><dt>Rodzaj ogrodzenia</dt><dd><?= e($project['kind'] === 'joniec' ? 'Modułowe z bloczków' : ($pricing['types'][$project['kind']][0] ?? $projectCategories[$project['category']])) ?></dd></div>
+                    <?php foreach (['materials'=>'Materiały','color'=>'Kolor','gate'=>'Rodzaj bramy','automation'=>'Automatyka'] as $key=>$label): if (empty($project[$key])) continue; ?>
+                        <div><dt><?= e($label) ?></dt><dd><?= e($project[$key]) ?></dd></div>
+                    <?php endforeach; ?>
+                    <?php if ($projectTown): ?><div><dt>Miejscowość</dt><dd><a class="text-link" href="/miejscowosci/<?= e($projectTown['slug']) ?>"><?= e($projectTown['name']) ?></a></dd></div><?php endif; ?>
+                </dl>
                 <?php if (!empty($project['photos'])): ?><div class="product-detail-thumbs"><?php foreach ($project['photos'] as $photo): if (!catalogImage($photo)) continue; ?>
                     <a href="<?= e($photo) ?>"><img src="<?= e($photo) ?>" alt="<?= e(catalogMediaAlt($catalog,$photo,$project['title'])) ?>" width="120" height="80" loading="lazy"></a>
                 <?php endforeach; ?></div><?php endif; ?>
+                <?php
+                    $category = match($project['service']) {
+                        'furtka'=>'furtki','wideodomofon'=>'wideodomofony','brama'=>($project['gate']??'')==='Przesuwna'?'bramy-przesuwne':'frontowe',
+                        default=>$project['kind'],
+                    };
+                    if (!isset($catalogSettings['categories'][$category])) $category = 'przesla';
+                    $relatedProducts = $catalog ? $catalog->listing(catalogFilters([],$category),3)['rows'] : [];
+                ?>
+                <section class="offer-project-products"><h2>Produkty do podobnego projektu</h2>
+                    <?php if ($relatedProducts): ?><ul class="offer-links"><?php foreach ($relatedProducts as $item): ?><li><a href="<?= e(catalogUrl($item)) ?>"><?= e($item['name']) ?></a></li><?php endforeach; ?></ul><?php endif; ?>
+                    <a class="text-link" href="/katalog/<?= e($category) ?>">Sprawdź warianty w katalogu <?= icon('arrow') ?></a>
+                </section>
                 <div class="studio-toolbar">
                     <a class="button" href="/konfigurator?type=<?= e($project['kind']) ?>">Zaprojektuj podobne ogrodzenie <?= icon('arrow') ?></a>
                     <a class="button outline" href="/wycena?realizacja=<?= e($project['slug']) ?>">Zapytaj o podobną realizację</a>
@@ -29,6 +49,7 @@
                     <article class="tool-card">
                         <a href="<?= e(catalogImage($item['photos'][0]??null)?:'/assets/real-'.$item['slug'].'-1200.webp') ?>" data-project-image data-caption="<?= e($item['title']) ?>"><?= realPhoto($item) ?></a>
                         <h2><?= e($item['title']) ?></h2>
+                        <?php if (!empty($item['locality_ok']) && isset($towns[$item['town'] ?? ''])): ?><p><?= e($towns[$item['town']]['name']) ?></p><?php endif; ?>
                         <a class="text-link" href="/realizacje/<?= e($item['slug']) ?>">Zobacz realizację <?= icon('arrow') ?></a>
                     </article>
                 <?php endforeach; ?>

@@ -67,15 +67,34 @@ function catalogServeMedia(?CatalogStore $store,string $path,string $method): vo
     if ($method==='GET') readfile($file);
 }
 
-function catalogMergeProjects(CatalogStore $catalog,array $projects): array
+function catalogMergeProjects(CatalogStore $catalog, array $projects, bool $includingDrafts = false): array
 {
-    foreach ($catalog->options('project:') as $key=>$option) {
-        $slug=substr($key,8);
+    $entries = $catalog->db->query("SELECT option_key,value_json,updated_at FROM af_catalog_options WHERE option_key LIKE 'project:%'");
+    foreach ($entries as $entry) {
+        $slug = substr($entry['option_key'],8);
         if (!catalogKey($slug)) continue;
-        if (!isset($projects[$slug])&&empty($option['published'])) continue;
-        // Gallery edits overlay static Bramtex entries and keep their original source and images.
-        $projects[$slug]=array_replace($projects[$slug]??['slug'=>$slug,'source'=>'','category'=>'palisadowe','service'=>'ogrodzenie','kind'=>'grzebieniowe'],
-            array_intersect_key($option,array_flip(['title','description','category','service','kind','photos'])));
+        $option = catalogData($entry['value_json']);
+        $status = $option['status'] ?? (!empty($option['published']) || isset($projects[$slug]) ? 'published' : 'draft');
+        if (!$includingDrafts && $status !== 'published') {
+            unset($projects[$slug]);
+            continue;
+        }
+        // Keep the original gallery source when the administrator edits a static entry.
+        $projects[$slug] = array_replace($projects[$slug] ?? ['slug'=>$slug,'source'=>'','category'=>'palisadowe','service'=>'ogrodzenie','kind'=>'grzebieniowe'],
+            array_intersect_key($option,array_flip(['title','description','category','service','kind','photos','town','locality_ok','materials','color','gate','automation'])),
+            ['status'=>$status,'updated_at'=>$entry['updated_at']]);
     }
     return $projects;
+}
+
+function catalogProjectImage(array $project, ?CatalogStore $catalog = null): string
+{
+    $image = $project['photos'][0] ?? '/assets/real-'.$project['slug'].'-640.webp';
+    return seoPublicImage($image, $catalog);
+}
+
+function catalogProjectIsIndexable(array $project, ?CatalogStore $catalog): bool
+{
+    return trim($project['title'] ?? '') !== '' && strlen(trim($project['description'] ?? '')) >= 65
+        && catalogProjectImage($project, $catalog) !== '';
 }

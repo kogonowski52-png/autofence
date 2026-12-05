@@ -160,7 +160,14 @@ $filter=catalogKey($_GET['edytuj']??'');
                 adminField('Opis','description',$entry['description']??'','textarea',false,3000);adminField('Galeria · jeden adres zdjęcia w wierszu','photos',implode("\n",$entry['photos']??[]),'textarea',false,2400);
                 adminSelect('Kategoria','category',['palisadowe'=>'Palisadowe','zaluzjowe'=>'Żaluzjowe','murowane'=>'Murowane'],$entry['category']??'palisadowe');
                 adminSelect('Usługa','service',['ogrodzenie'=>'Ogrodzenie','brama'=>'Brama','furtka'=>'Furtka','wideodomofon'=>'Wideodomofon'],$entry['service']??'ogrodzenie');
-                adminSelect('Technologia','kind',array_map(static fn($r)=>$r[0],$pricing['types']),$entry['kind']??'grzebieniowe'); ?>
+                adminSelect('Technologia','kind',array_map(static fn($r)=>$r[0],$pricing['types']),$entry['kind']??'grzebieniowe');
+                adminSelect('Status','status',['draft'=>'Szkic','review'=>'Do weryfikacji','published'=>'Opublikowana','archived'=>'Archiwalna'],$entry['status']??($entry?'published':'draft'));
+                adminSelect('Potwierdzona miejscowość','town',[''=>'Bez miejscowości']+array_column($towns,'name','slug'),$entry['town']??'');
+                adminField('Materiały','materials',$entry['materials']??'','text',false,150);
+                adminField('Kolor','color',$entry['color']??'','text',false,150);
+                adminField('Rodzaj bramy','gate',$entry['gate']??'','text',false,150);
+                adminField('Automatyka','automation',$entry['automation']??'','text',false,150); ?>
+                <label class="catalog-compare"><input type="checkbox" name="locality_ok" value="1" <?= !empty($entry['locality_ok'])?'checked':'' ?>> Właściciel zgodził się na podanie samej miejscowości</label>
             </div><button class="button">Zapisz realizację</button></form>
         <?php elseif ($module==='seo'):
             $choices=$store->options('site:seo:');$seoPath=is_string($_GET['adres']??null)?$_GET['adres']:'/katalog';$seo=$choices['site:seo:'.$seoPath]??[];

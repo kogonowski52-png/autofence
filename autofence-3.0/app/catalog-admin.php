@@ -375,8 +375,17 @@ function catalogAdminProject(PDO $db,array $projects,array $pricing,array $post)
     if (!in_array($category,['palisadowe','zaluzjowe','murowane'],true)||!in_array($service,['ogrodzenie','brama','furtka','wideodomofon'],true)||!isset($pricing['types'][$kind])) {
         throw new DomainException('Zaznacz typ i usługę realizacji.');
     }
-    catalogSaveOption($db,'project:'.$slug,compact('title','photos','category','service','kind')+[
-        'description'=>catalogText($post,'description',3000),'published'=>true,
+    $status = catalogKey($post['status'] ?? 'published');
+    if (!isset(SEO_TOWN_STATUSES[$status])) throw new DomainException('Wybierz prawidłowy status realizacji.');
+    $town = catalogKey($post['town'] ?? '');
+    $localityOk = ($post['locality_ok'] ?? '') === '1';
+    if ($town !== '' && !isset(seoTowns(new CatalogStore($db,false))[$town])) {
+        throw new DomainException('Wybierz potwierdzoną miejscowość z centrum SEO.');
+    }
+    $details = [];
+    foreach (['materials','color','gate','automation'] as $key) $details[$key] = catalogText($post,$key,150);
+    catalogSaveOption($db,'project:'.$slug,compact('title','photos','category','service','kind','status','town')+$details+[
+        'description'=>catalogText($post,'description',3000),'published'=>$status==='published','locality_ok'=>$localityOk,
     ],'Zapis realizacji');
     return 'Zapisano realizację.';
 }

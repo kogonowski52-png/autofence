@@ -1,3 +1,12 @@
+<?php if (in_array('1008.3',$versions,true)): ?>
+<nav class="af-actions" aria-label="Centrum SEO">
+    <a class="af-quiet" href="<?= e(salesUrl('seo-centrum')) ?>">Indeksowanie</a>
+    <a class="af-quiet" href="<?= e(salesUrl('seo-centrum',['sekcja'=>'cennik'])) ?>#cennik-publiczny">Stawki publiczne</a>
+    <a class="af-quiet" href="<?= e(salesUrl('seo-centrum',['sekcja'=>'miejscowosci'])) ?>#miejscowosci">Miejscowości</a>
+    <a class="af-quiet" href="<?= e(salesUrl('realizacje')) ?>">Realizacje</a>
+</nav>
+<?php if (($_GET['sekcja'] ?? '') === 'miejscowosci'): require __DIR__.'/seo-locations.php'; return; endif; ?>
+<?php endif; ?>
 <?php $seoState = $config['seo_state']; ?>
 <section class="af-panel">
     <h2>Indeksowanie</h2>

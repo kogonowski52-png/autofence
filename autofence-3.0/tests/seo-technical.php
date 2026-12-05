@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__.'/../app/catalog.php';
+require __DIR__.'/../app/catalog-media.php';
 require __DIR__.'/../app/seo/technical.php';
 
 function seoCheck(bool $value, string $message): void
@@ -37,7 +38,7 @@ seoCheck(seoProductEligible($sample), 'A complete quote-only product should be e
 foreach (['status'=>'demo','approved'=>0,'description'=>'','gallery'=>[],'spec'=>[]] as $key=>$value) {
     seoCheck(!seoProductEligible(array_replace($sample, [$key=>$value])), 'An ineligible product passed.');
 }
-$groups = seoSitemapGroups(['/', '/konfigurator', '/api/konfigurator', '/zamknieta'], ['zdjecie'=>['updated_at'=>'2026-07-14 08:14:00']], null, ['/konfigurator'=>'/'], ['/zamknieta']);
+$groups = seoSitemapGroups(['/', '/konfigurator', '/api/konfigurator', '/zamknieta'], ['zdjecie'=>['slug'=>'zdjecie','title'=>'Zdjęcie testowe','description'=>str_repeat('Treść ',15),'photos'=>$sample['gallery'],'updated_at'=>'2026-07-14 08:14:00']], null, ['/konfigurator'=>'/'], ['/zamknieta']);
 $index = seoXml($groups, '/sitemap.xml');
 seoCheck(str_contains($index, SEO_ORIGIN.'/sitemap-uslugi.xml') && !str_contains($index, '/sitemap-produkty.xml'), 'Sitemap index contains an incorrect group.');
 $xml = seoXml($groups, '/sitemap-realizacje.xml');

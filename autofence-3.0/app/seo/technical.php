@@ -115,7 +115,7 @@ function seoSitemapGroups(array $public, array $projects, ?CatalogStore $catalog
     }
     foreach ($projects as $slug=>$project) {
         $path = '/realizacje/'.$slug;
-        if ($allowed($path)) $groups['realizacje'][$path] = $project['updated_at'] ?? null;
+        if ($allowed($path) && catalogProjectIsIndexable($project,$catalog)) $groups['realizacje'][$path] = $project['updated_at'] ?? null;
     }
     if ($allowed('/realizacje')) $groups['realizacje'] = ['/realizacje'=>null] + $groups['realizacje'];
     foreach ($cities as $path=>$lastmod) {
@@ -149,6 +149,15 @@ function seoRobots(bool $index): string
     return "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /administracja\nDisallow: /instalator\n"
         ."Disallow: /oferta/\nDisallow: /klient/\nDisallow: /reset-hasla/\nDisallow: /koszyk-wyceny\n"
         ."Disallow: /*?*projekt=\nDisallow: /*?*pomiar=\nSitemap: ".SEO_ORIGIN."/sitemap.xml\n";
+}
+
+function seoExcerpt(string $text, int $limit): string
+{
+    $text = trim(preg_replace('/\s+/u',' ',$text) ?? '');
+    if (preg_match('/\A.{0,'.$limit.'}\z/u',$text)) return $text;
+    if (preg_match('/\A(.{1,'.$limit.'})(?=\s+\S)/u',$text,$match)) return (preg_replace('/[ ,;–]+$/u','',$match[1]) ?? $match[1]).'…';
+    preg_match('/\A.{0,'.$limit.'}/u',$text,$match);
+    return ($match[0] ?? '').'…';
 }
 
 function seoSchema(array $page, array $config, string $canonical, string $image): array

@@ -28,6 +28,7 @@ require __DIR__ . '/app/views/components.php';
 require __DIR__ . '/app/seo/technical.php';
 require __DIR__ . '/app/seo/services.php';
 require __DIR__ . '/app/seo/prices.php';
+require __DIR__ . '/app/seo/locations.php';
 
 $requestPath = explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0];
 $path = rtrim($requestPath, '/') ?: '/';
@@ -119,8 +120,11 @@ if ($path === '/api/konfigurator') {
     return;
 }
 
-$projects = array_column(json_decode(file_get_contents(__DIR__ . '/app/projects.json'), true, 512, JSON_THROW_ON_ERROR),null,'slug');
-if ($catalog) $projects=catalogMergeProjects($catalog,$projects);
+$staticProjects = array_column(json_decode(file_get_contents(__DIR__ . '/app/projects.json'), true, 512, JSON_THROW_ON_ERROR),null,'slug');
+$projects = $catalog ? catalogMergeProjects($catalog,$staticProjects) : $staticProjects;
+$towns = seoTowns($catalog);
+$townPaths = seoTownPaths($towns);
+$config['seo_cities'] = array_column($towns,'name');
 $projectCategories=['palisadowe'=>'Palisadowe','zaluzjowe'=>'Żaluzjowe','murowane'=>'Murowane i mieszane'];
 $projectServices=['ogrodzenie'=>'Ogrodzenia','brama'=>'Bramy','furtka'=>'Furtki','wideodomofon'=>'Wideodomofony'];
 $toolPages = seoToolPages();
@@ -137,7 +141,7 @@ if ($reading && $path === '/robots.txt') {
 }
 if ($reading && ($path === '/sitemap.xml' || in_array($path, SEO_SITEMAPS, true))) {
     $document = $config['seo_state']['index']
-        ? seoXml(seoSitemapGroups($publicPaths, $projects, $catalog, $config['redirects'], $config['gone']), $path)
+        ? seoXml(seoSitemapGroups($publicPaths, $projects, $catalog, $config['redirects'], $config['gone'], $townPaths), $path)
         : null;
     if ($document !== null) {
         header('Content-Type: application/xml; charset=UTF-8');
@@ -146,8 +150,9 @@ if ($reading && ($path === '/sitemap.xml' || in_array($path, SEO_SITEMAPS, true)
     }
 }
 if ($reading && isset($config['redirects'][$path])) {
-    $exists = static function(string $target) use ($publicPaths, $projects, $catalog): bool {
-        if (in_array($target, $publicPaths, true) || $target === '/realizacje' || isset($projects[substr($target, 11)]) && str_starts_with($target, '/realizacje/')) return true;
+    $exists = static function(string $target) use ($publicPaths, $townPaths, $projects, $catalog): bool {
+        if (in_array($target, $publicPaths, true) || array_key_exists($target, $townPaths) || $target === '/realizacje'
+            || (str_starts_with($target, '/realizacje/') && isset($projects[substr($target, strlen('/realizacje/'))]))) return true;
         if ($target === '/katalog') return $catalog !== null;
         if (!str_starts_with($target, '/katalog/') || !$catalog) return false;
         $parts = explode('/', $target);
@@ -177,6 +182,15 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
 } elseif ($path === '/') {
     $page = array_replace($page, ['view' => 'home', 'title' => 'Ogrodzenia Łomża – produkcja, sprzedaż i montaż', 'description' => 'Ogrodzenia panelowe, palisadowe i betonowe, bramy oraz automatyka. Porównaj koszty, skonfiguruj ogrodzenie i zamów wycenę w Łomży i okolicach.']);
     $page['faqs'] = $faqs;
+} elseif ($path === '/obszar-dzialania') {
+    $page = array_replace($page, ['view'=>'service-area','title'=>'Obszar działania i dojazd na pomiar',
+        'description'=>'Sprawdź miejscowości z potwierdzoną obsługą, warunki dojazdu z Łomży i zasady pomiaru, transportu oraz rozładunku ogrodzenia.',
+        'crumbs'=>[['Obszar działania',$path]]]);
+} elseif (str_starts_with($path, '/miejscowosci/') && isset($towns[substr($path, strlen('/miejscowosci/'))])) {
+    $town = $towns[substr($path,strlen('/miejscowosci/'))];
+    $localProjects = array_filter($projects, static fn(array $entry): bool => !empty($entry['locality_ok']) && ($entry['town'] ?? '') === $town['slug']);
+    $page = array_replace($page, ['view'=>'local-area','title'=>$town['title'],'description'=>$town['intro'],
+        'crumbs'=>[['Obszar działania','/obszar-dzialania'],[$town['name'],$path]]]);
 } elseif ($path === '/uslugi') {
     $page += ['view'=>'services','title'=>'Usługi ogrodzeniowe i bramowe',
         'lead'=>'Przejdź do zakresu produkcji, pomiaru, montażu i serwisu. Porównaj typy ogrodzeń i sposób przygotowania wjazdu.',
@@ -283,9 +297,13 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
 } elseif ($path === '/realizacje' || (str_starts_with($path,'/realizacje/') && isset($projects[substr($path,strlen('/realizacje/'))]))) {
     $project=$projects[substr($path,strlen('/realizacje/'))] ?? null;
     $name=$project ? $project['title'] : 'Realizacje ogrodzeń i bram';
+    $summary = $project['description'] ?? '';
+    $projectDescription = $summary === '' ? $name.' · zdjęcia i detale ogrodzenia.' : seoExcerpt($summary, 165);
+    $projectTown = $project && !empty($project['locality_ok']) ? ($towns[$project['town'] ?? ''] ?? null) : null;
     $page=array_replace($page, ['view'=>$project?'project':'projects','title'=>$name,
-        'description'=>$project?'Zdjęcie wybranego detalu z galerii Bramtex. Zobacz typ ogrodzenia i dobierz wymiary podobnego projektu w konfiguratorze.':'Zobacz rzeczywiste zdjęcia ogrodzeń, bram, furtek i wyposażenia z galerii Bramtex. Filtruj przykłady według typu ogrodzenia i usługi.',
-        'image'=>$project?'real-'.$project['slug'].'-640':'real-mur-kamienny-i-brama-640',
+        'description'=>$project ? $projectDescription : 'Zobacz rzeczywiste zdjęcia ogrodzeń, bram, furtek i wyposażenia. Filtruj przykłady według typu ogrodzenia i usługi.',
+        'share_image'=>$project ? catalogProjectImage($project,$catalog) : '/assets/real-mur-kamienny-i-brama-640.webp',
+        'noindex'=>$project && !catalogProjectIsIndexable($project,$catalog),
         'crumbs'=>$project?[['Realizacje','/realizacje'],[$name,$path]]:[['Realizacje',$path]]]);
     $projectType=allowedKey($_GET['typ'] ?? '',$projectCategories)?$_GET['typ']:'';
     $projectService=allowedKey($_GET['usluga'] ?? '',$projectServices)?$_GET['usluga']:'';
@@ -313,6 +331,7 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
                 $salesAdmin=salesAdmin($store->db,$config,$adminPricing,$module,$method,$admin['versions'],$access);
                 if ($salesAdmin['responded']) return;
             } else {
+                if ($module === 'realizacje') $projects = catalogMergeProjects($store,$staticProjects,true);
                 $catalogAdmin=catalogAdmin($store,$adminPricing,$projects,$config,$method,$access);
                 if ($catalogAdmin['responded']) return;
             }
@@ -329,6 +348,8 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
         $page['title']='Formularz kontaktowy';
         $page['crumbs']=[['Kontakt',$path]];
     }
+    $quoteTown = catalogKey($_GET['miasto'] ?? '');
+    if (isset($towns[$quoteTown])) $config['quote_town_name'] = $towns[$quoteTown]['name'];
     $salesEnabled=$catalog&&salesAvailable($catalog->db);
     $quote = handleQuote($config, $pricing, $method);
     header('X-Robots-Tag: noindex, nofollow');
