@@ -6,12 +6,14 @@ $studio=catalogToolUrl($product);
 $planner=catalogToolUrl($product,true);
 $serviceUrl = seoServiceForCategory($product['category']);
 [$mainWidth,$mainHeight] = catalogImageSize($catalog, $images[0]);
+$mainSources = catalogResponsiveSet($images[0],true);
 ?><main id="tresc" class="catalog-product">
     <?php pageHeading($page); ?>
     <div class="wrap catalog-container">
         <div class="product-detail-grid">
             <section class="product-detail-gallery" aria-label="Zdjęcia produktu">
-                <a class="product-main-image" href="<?= e($images[0]) ?>" data-catalog-photo="<?= e($images[0]) ?>"><img src="<?= e($images[0]) ?>" alt="<?= e(catalogMediaAlt($catalog,$images[0],$product['name'])) ?>" width="<?= e($mainWidth) ?>" height="<?= e($mainHeight) ?>" fetchpriority="high"></a>
+                <a class="product-main-image" href="<?= e($images[0]) ?>" data-catalog-photo="<?= e($images[0]) ?>"><img src="<?= e($images[0]) ?>" alt="<?= e(catalogMediaAlt($catalog,$images[0],$product['name'])) ?>" width="<?= e($mainWidth) ?>" height="<?= e($mainHeight) ?>" fetchpriority="high"
+                    <?php if ($mainSources): ?>srcset="<?= e($mainSources) ?>" sizes="(max-width: 740px) 92vw, 48vw"<?php endif; ?>></a>
                 <div class="product-detail-thumbs"><?php foreach ($images as $image): ?><a href="<?= e($image) ?>" data-catalog-photo="<?= e($image) ?>"><img src="<?= e($image) ?>" alt="<?= e(catalogMediaAlt($catalog,$image,'Przykład · '.$product['name'])) ?>" width="120" height="80" loading="lazy"></a><?php endforeach; ?></div>
                 <?php if ($item['demo']): ?><p class="field-hint">Zdjęcie poglądowe dla tego typu produktu.</p><?php endif; ?>
             </section>

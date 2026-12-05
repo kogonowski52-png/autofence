@@ -308,9 +308,9 @@ function monitor(page){page.on('pageerror',error=>expectedClientErrors.push(erro
         monitor(other);
         const share=await other.goto(url);
         assert.equal(share.status(),200);
-        assert.equal(share.headers()['x-robots-tag'],'noindex, nofollow');
+        assert.match(share.headers()['x-robots-tag'],/noindex, nofollow, noarchive, nosnippet/);
         assert.equal(share.headers()['referrer-policy'],'no-referrer');
-        assert.equal(share.headers()['cache-control'],'no-store');
+        assert.match(share.headers()['cache-control'],/\bno-store\b/);
         await ready(other);
         assert.equal(await other.locator('#planner-name').inputValue(),'Udostępniony projekt');
         checkMoney(await other.locator('#planner-total strong').textContent(),quote.total);

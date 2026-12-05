@@ -1,6 +1,9 @@
 <main id="tresc">
     <section class="hero" aria-labelledby="hero-title">
-        <img class="hero-photo" src="/assets/hero-1920.webp" srcset="/assets/hero-480.webp 480w, /assets/hero-768.webp 768w, /assets/hero-1280.webp 1280w, /assets/hero-1920.webp 1920w" sizes="100vw" width="1920" height="586" alt="Front posesji z ciemną bramą i słupkami z jasnych bloczków" fetchpriority="high">
+        <picture>
+            <source media="(max-width: 520px)" srcset="/assets/hero-480.webp">
+            <img class="hero-photo" src="/assets/hero-1920.webp" srcset="/assets/hero-480.webp 480w, /assets/hero-768.webp 768w, /assets/hero-1280.webp 1280w, /assets/hero-1920.webp 1920w" sizes="100vw" width="1920" height="586" alt="Front posesji z ciemną bramą i słupkami z jasnych bloczków" fetchpriority="high">
+        </picture>
         <div class="hero-inner">
             <h1 id="hero-title"><?php if (isset($page['heading'])): ?><?= e($page['heading']) ?><?php else: ?>Ogrodzenia i bramy<br> na wymiar w Łomży<?php endif; ?></h1>
             <p><?= e($page['lead'] ?? 'Produkujemy, dobieramy i montujemy ogrodzenia, bramy oraz automatykę. Zacznij od wymiarów swojej posesji lub zamów pomiar.') ?></p>
@@ -50,7 +53,7 @@
         <div class="categories">
             <?php foreach ($cards as $i => [$label, $name, $image, $symbol]): ?>
             <a class="category" href="<?= e($categoryLinks[$i]) ?>" data-category="<?= $i ?>">
-                <?= photo($image, 'Przykład – ' . $name, '(max-width: 620px) 46vw, (max-width: 980px) 31vw, 15vw') ?>
+                <?= photo($image, 'Przykład – ' . $name, '(max-width: 620px) 40vw, (max-width: 980px) 31vw, 15vw') ?>
                 <span class="category-label"><?= icon($symbol) ?><strong><?= $label ?></strong><?= icon('chevron', 'category-arrow') ?></span>
             </a>
             <?php endforeach; ?>
@@ -158,5 +161,5 @@
 </dialog>
 <dialog id="photo-dialog" aria-label="Podgląd wizualizacji">
     <button class="dialog-close" type="button" aria-label="Zamknij"><?= icon('close') ?></button>
-    <figure><img alt=""><figcaption></figcaption></figure>
+    <figure><img alt="" width="640" height="420" decoding="async"><figcaption></figcaption></figure>
 </dialog>

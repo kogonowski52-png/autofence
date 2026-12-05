@@ -126,7 +126,7 @@ summary::-webkit-details-marker { display: none; }
 .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(4 * var(--scale)) calc(12 * var(--scale)); font-size: max(11px, calc(11 * var(--scale))); font-weight: 800; }
 .faq details p { padding: .5em 1em .9em; font-size: .95em; }
 details[open] > summary .icon { transform: rotate(180deg); }
-.contact { color: white; background: linear-gradient(90deg,#181c21ee,#181c21c4), url(hero-1280.webp) center 72%/cover, #222; }
+.contact { color: white; background: linear-gradient(110deg,#141f2b,#26394b); }
 .contact-inner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: min(81%, 1560px); padding: calc(6 * var(--scale)) 0 calc(8 * var(--scale)); margin: auto; }
 .contact h2 { font-size: calc(24 * var(--scale)); }
 .contact .ruled::after { margin: .14em 0; }
@@ -246,5 +246,4 @@ dialog > img { height: min(25vh, 220px); object-fit: cover; }
 @media (max-width: 620px) {
     .footer-links a { display: flex; align-items: center; min-height: 26px; }
     .more-faq { min-height: 26px; }
-    .contact { background-image: linear-gradient(90deg,#181c21ee,#181c21c4), url(hero-768.webp); }
 }

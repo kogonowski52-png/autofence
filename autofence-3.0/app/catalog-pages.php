@@ -49,6 +49,18 @@ function catalogImageSize(?CatalogStore $store, string $url): array
     return $sizes ? array_slice($sizes, 0, 2) : [640,420];
 }
 
+function catalogResponsiveSet(string $url, bool $large = false): string
+{
+    if (!preg_match('~\A/assets/([A-Za-z0-9_-]+)-640\.webp\z~D',$url,$match)) return '';
+    $stem = '/assets/'.$match[1];
+    $sizes = [];
+    foreach ($large ? [320,640,1200] : [320,640] as $width) {
+        $path = $stem.'-'.$width.'.webp';
+        if (is_file(__DIR__.'/../public'.$path)) $sizes[] = $path.' '.$width.'w';
+    }
+    return count($sizes)>1 ? implode(', ',$sizes) : '';
+}
+
 function catalogPublicApi(?CatalogStore $store,array $pricing,string $method,string $path): void
 {
     header('Content-Type: application/json; charset=UTF-8');
@@ -141,7 +153,7 @@ function catalogPage(?CatalogStore $store,string $path,array $pricing,array $con
         $related=$store->listing(catalogFilters([],$product['category']),4)['rows'];
         $access=catalogAccessories($store,$product);
         $data=array_replace($data,['view'=>'catalog-product','title'=>$product['seo_title']?:$product['name'],
-            'heading'=>$product['name'],'description'=>$product['seo_description']?:$product['intro'],'crumbs'=>[...$data['crumbs'],[$product['name'],catalogUrl($product)]]]);
+            'heading'=>$product['name'],'description'=>$product['seo_description']?:seoExcerpt($product['name'].'. '.$product['intro'],165),'crumbs'=>[...$data['crumbs'],[$product['name'],catalogUrl($product)]]]);
         if (!$data['no_schema']) {
             $schema=['@type'=>'Product','name'=>$product['name'],'description'=>$product['intro'],'sku'=>$product['sku'],
                 'brand'=>['@type'=>'Brand','name'=>$product['brand_name']]];

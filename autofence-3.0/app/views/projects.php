@@ -55,7 +55,7 @@
                 <?php endforeach; ?>
             </div>
             <dialog class="photo-dialog" id="project-viewer" aria-label="Powiększenie realizacji">
-                <img id="project-photo" alt="">
+                <img id="project-photo" alt="" width="640" height="420" decoding="async">
                 <div class="studio-toolbar">
                     <button class="studio-button" id="project-prev" type="button">Poprzednie</button>
                     <button class="studio-button" id="project-next" type="button">Następne</button>

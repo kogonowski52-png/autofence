@@ -248,14 +248,34 @@ final class CatalogStore
         return $this->mediaCache[$id] = $query->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
+    private function preloadMedia(array $ids): void
+    {
+        $ids = array_values(array_diff(array_unique($ids),array_keys($this->mediaCache)));
+        foreach (array_chunk($ids,200) as $batch) {
+            $parameters = implode(',',array_fill(0,count($batch),'?'));
+            $statement = $this->db->prepare('SELECT id,extension,thumb_extension,alt_text,width,height FROM af_catalog_media WHERE id IN ('.$parameters.')');
+            $statement->execute($batch);
+            $found = array_column($statement->fetchAll(PDO::FETCH_ASSOC),null,'id');
+            foreach ($batch as $id) $this->mediaCache[$id] = $found[$id] ?? null;
+        }
+    }
+
     public function seoProducts(): array
     {
         if ($this->seoProductsCache !== null) return $this->seoProductsCache;
         $query = $this->db->query("SELECT p.* FROM af_catalog_products p JOIN af_catalog_brands b ON b.slug=p.brand
             JOIN af_catalog_categories c ON c.slug=p.category WHERE p.status='published' AND p.approved=1 ORDER BY p.category,p.slug");
         $products = [];
+        $rows = [];
+        $media = [];
         while ($row = $query->fetch(PDO::FETCH_ASSOC)) {
             $product = $this->decodeProduct($row);
+            $rows[] = $product;
+            $image = $product['gallery'][0] ?? '';
+            if (is_string($image) && preg_match('~\A/media/([0-9a-f]{32})\z~D',$image,$match)) $media[] = $match[1];
+        }
+        $this->preloadMedia($media);
+        foreach ($rows as $product) {
             if (seoProductEligible($product, $this)) $products[catalogUrl($product)] = $product;
         }
         return $this->seoProductsCache = $products;

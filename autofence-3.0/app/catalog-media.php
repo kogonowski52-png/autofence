@@ -47,7 +47,21 @@ function catalogUploadMedia(PDO $db,array $file,string $alt): array
     return ['id'=>$key,'url'=>'/media/'.$key,'extension'=>$extension,'thumb_extension'=>$thumb];
 }
 
-function catalogServeMedia(?CatalogStore $store,string $path,string $method): void
+function catalogMediaIsPublic(CatalogStore $store,string $path): bool
+{
+    $scope = $store->showDemo ? "status IN ('published','demo')" : "status='published'";
+    $product = salesQuery($store->db,"SELECT 1 FROM af_catalog_products WHERE $scope AND JSON_CONTAINS(gallery,JSON_QUOTE(?)) LIMIT 1",[$path]);
+    if ($product->fetchColumn()) return true;
+    $projects = salesQuery($store->db, "SELECT value_json FROM af_catalog_options WHERE option_key LIKE 'project:%'
+        AND JSON_CONTAINS(JSON_EXTRACT(value_json,'$.photos'),JSON_QUOTE(?))",[$path]);
+    foreach ($projects->fetchAll(PDO::FETCH_COLUMN) as $raw) {
+        $entry = catalogData($raw);
+        if (($entry['status'] ?? (!empty($entry['published']) ? 'published' : 'draft')) === 'published') return true;
+    }
+    return false;
+}
+
+function catalogServeMedia(?CatalogStore $store,string $path,string $method,array $config): void
 {
     if (!in_array($method,['GET','HEAD'],true)) { http_response_code(405); return; }
     if (!$store||!preg_match('~\A/media/([0-9a-f]{32})(/miniatura)?\z~D',$path,$match)) { http_response_code(404); return; }
@@ -60,10 +74,19 @@ function catalogServeMedia(?CatalogStore $store,string $path,string $method): vo
     $mime=['jpg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp'][$extension]??null;
     $file=__DIR__.'/../storage/catalog-media/'.$match[1].($mini?'-thumb':'').'.'.$extension;
     if (!$mime||!is_file($file)) { http_response_code(404); return; }
+    if (catalogMediaIsPublic($store,'/media/'.$match[1])) {
+        header('Cache-Control: public, max-age=300, must-revalidate');
+        header('X-Robots-Tag: noindex, nofollow');
+    } else {
+        salesPrivacy();
+        if (empty($_COOKIE['AFAdministration'])) { http_response_code(404); return; }
+        setupSession($config);
+        $admin = adminPanel($config,'GET');
+        salesPrivacy();
+        if (!$admin['authorized'] || !erpRight($admin['access'],'catalog')) { http_response_code(404); return; }
+    }
     header('Content-Type: '.$mime);
     header('Content-Length: '.filesize($file));
-    header('Cache-Control: public, max-age=86400');
-    header('X-Robots-Tag: noindex');
     if ($method==='GET') readfile($file);
 }
 

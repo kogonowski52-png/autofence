@@ -84,7 +84,9 @@ if (form) {
         });
     });
     document.querySelectorAll('dialog').forEach(dialog => {
-        dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
+        const close = dialog.querySelector('.dialog-close');
+        if (!close) return;
+        close.addEventListener('click', () => dialog.close());
         dialog.addEventListener('click', event => {
             if (event.target !== dialog) return;
             const rect = dialog.getBoundingClientRect();

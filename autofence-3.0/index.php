@@ -91,7 +91,7 @@ if ($path==='/api/koszyk') {
     return;
 }
 if (str_starts_with($path,'/media/')) {
-    catalogServeMedia($catalog,$path,$method);
+    catalogServeMedia($catalog,$path,$method,$config);
     return;
 }
 
@@ -149,6 +149,21 @@ $exists = static function(string $target) use ($publicPaths, $townPaths, $projec
     $parts = explode('/', $target);
     return count($parts) === 3 ? isset($catalog->categories()[$parts[2]]) : isset($catalog->seoProducts()[$target]);
 };
+if ($reading && $path === '/index.php') {
+    seoRedirect('/');
+    return;
+}
+if ($reading && $requestPath !== $path && ($path === '/robots.txt' || $path === '/sitemap.xml' || in_array($path,SEO_SITEMAPS,true))) {
+    seoRedirect($path);
+    return;
+}
+if ($reading && $config['seo_state']['mode'] === 'production' && !seoProtected($path)
+    && in_array(strtolower($_SERVER['HTTP_HOST'] ?? ''),['www.autofence.pl','www.autofence.pl:443'],true)
+    && seoIndexState($config,$config['seo_settings'],'autofence.pl',PHP_SAPI,(bool)getenv('CODEX_CLOUD_ENVIRONMENT_ID'))['can_index']
+    && $exists($path)) {
+    seoRedirect(SEO_ORIGIN.$path);
+    return;
+}
 $config['seo_path_exists'] = $exists;
 $config['seo_redirects_active'] = [];
 foreach ($config['redirects'] as $source=>$unused) {

@@ -41,17 +41,18 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@graph' => $schema], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 <?php endif; ?>
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=1004">
+<?php if ($page['view'] === 'home'): ?><link rel="preload" as="image" href="/assets/hero-480.webp" media="(max-width: 520px)" fetchpriority="high"><?php endif; ?>
+<link rel="stylesheet" href="/assets/site.css?v=1008.6">
 <link rel="stylesheet" href="/assets/build-1002.css?v=1004">
-<script src="/assets/site.js?v=1004" defer></script>
+<script src="/assets/site.js?v=1008.6" defer></script>
 <?php if (in_array($page['view'], ['home', 'configurator', 'calculator'], true)): ?>
 <script src="/assets/tools.js?v=1008.2" defer></script>
 <?php endif; ?>
 <link rel="stylesheet" href="/assets/build-1003.css?v=1003">
 <link rel="stylesheet" href="/assets/build-1004.css?v=1004">
-<link rel="stylesheet" href="/assets/build-1008.css?v=1008.5">
+<link rel="stylesheet" href="/assets/build-1008.css?v=1008.6">
 <?php if (str_starts_with($page['view'],'catalog')||in_array($page['view'],['planner','configurator','admin','project','projects','comb-landing'],true)): ?>
-<link rel="stylesheet" href="/assets/build-1005.css?v=1005">
+<link rel="stylesheet" href="/assets/build-1005.css?v=1008.6">
 <script type="module" src="/assets/catalog.js?v=1008.5"></script>
 <?php endif; ?>
 <?php if ($page['view']==='catalog-cart'): ?><script type="module" src="/assets/catalog-cart.js?v=1005"></script><?php endif; ?>

@@ -11,11 +11,18 @@ $link=static function(array $more=[]) use ($filterRoute,$filterQuery): string {
 ?>
 <main id="tresc" class="catalog-page">
     <section class="catalog-hero" aria-labelledby="catalog-title">
-        <img src="/assets/<?= e($activeCategory&&is_file(__DIR__.'/../../public/assets/'.$activeCategory['image'].'-640.webp')?$activeCategory['image'].'-640':'real-palisada-murek-jasny-1200') ?>.webp" alt="" width="1200" height="480" fetchpriority="high">
+        <?php $banner = $activeCategory && is_file(__DIR__.'/../../public/assets/'.$activeCategory['image'].'-640.webp')
+            ? $activeCategory['image'] : 'real-palisada-murek-jasny';
+            $large = is_file(__DIR__.'/../../public/assets/'.$banner.'-1200.webp') ? $banner.'-1200' : $banner.'-640';
+            [$width,$height] = photoDimensions($banner); ?>
+        <picture>
+            <source media="(max-width: 700px)" srcset="/assets/<?= e($banner) ?>-640.webp">
+            <img src="/assets/<?= e($large) ?>.webp" alt="" width="<?= e($width) ?>" height="<?= e($height) ?>" fetchpriority="high">
+        </picture>
         <div class="wrap catalog-hero-body">
             <nav aria-label="Ścieżka"><a href="/">Strona główna</a> <span>›</span> <a href="/katalog">Katalog</a><?php if ($activeCategory): ?> <span>›</span> <?= e($activeCategory['label']) ?><?php endif; ?></nav>
             <h1 class="ruled" id="catalog-title"><?= e($page['heading']) ?></h1>
-            <p><?= e($activeCategory?$activeCategory['description']:'Znajdź ogrodzenie, dobierz wjazd i przygotuj własne zestawienie do wyceny.') ?></p>
+            <p><?= e($page['lead'] ?? ($activeCategory?$activeCategory['description']:'Znajdź ogrodzenie, dobierz wjazd i przygotuj własne zestawienie do wyceny.')) ?></p>
             <?php if ($activeCategory): [$toolLabel,$toolUrl]=catalogCategoryTool($activeCategory); ?><a class="button" href="<?= e($toolUrl) ?>"><?= e($toolLabel) ?> <?= icon('arrow') ?></a><?php endif; ?>
         </div>
     </section>
@@ -67,7 +74,7 @@ $link=static function(array $more=[]) use ($filterRoute,$filterQuery): string {
                 </div>
                 <?php if ($catalog->showDemo): ?><p class="catalog-demo-note">Pozycje demonstracyjne służą do porównania wariantów. Ceny przy tych pozycjach są orientacyjne.</p><?php endif; ?>
                 <div class="catalog-grid <?= $filters['view']==='lista'?'catalog-list':'' ?>">
-                    <?php foreach ($results['rows'] as $i=>$productCard) { $catalogEager=$i<3; require __DIR__.'/catalog-card.php'; } ?>
+                    <?php foreach ($results['rows'] as $productCard) require __DIR__.'/catalog-card.php'; ?>
                 </div>
                 <?php if (!$results['rows']): ?><div class="tool-card catalog-empty"><h3>Brak produktów dla tych filtrów</h3><a class="text-link" href="<?= e($filterRoute) ?>">Zobacz pozostałe produkty</a></div><?php endif; ?>
                 <?php if ($results['pages']>1): ?><nav class="catalog-pages" aria-label="Strony katalogu">
