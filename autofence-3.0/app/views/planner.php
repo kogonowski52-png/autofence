@@ -12,12 +12,12 @@ $plannerConfig=[
     'starter'=>$sharedProject??$starter, 'shared'=>$sharedProject!==null, 'preset'=>$sample,
     'types'=>array_map(static fn($v)=>$v[0],$pricing['types']),
     'models'=>array_map(static fn($v)=>array_map(static fn($model)=>$model[0],$v),$pricing['models']),
-    'colors'=>$pricing['colors'],'openings'=>PLANNER_APERTURES,'widths'=>plannerOpeningOptions($pricing),
+    'colors'=>array_map(static fn(array $color): array => array_slice($color, 0, 2), $pricing['colors']),'openings'=>PLANNER_APERTURES,'widths'=>plannerOpeningOptions($pricing),
     'equipment'=>PLANNER_EQUIPMENT,'objects'=>PLANNER_OBJECTS,'variants'=>$pricing['planner']['variants'],
     'limits'=>['span'=>$pricing['planner']['minimum_span']],
     'demo'=>$pricing['demo'],'contact'=>array_values(array_filter([$config['phone'],$config['email']])),
     'comb'=>$pricing['comb']['models'], 'catalog_item'=>$planCatalogChoice??null,
-    'joniec'=>['catalog'=>$pricing['joniec'],'defaults'=>array_map(static fn($id)=>joniecDefaults($pricing['joniec'],$id),
+    'joniec'=>['catalog'=>seoJoniecForClient($pricing['joniec']),'defaults'=>array_map(static fn($id)=>joniecDefaults($pricing['joniec'],$id),
         array_combine(array_keys($pricing['joniec']['systems']),array_keys($pricing['joniec']['systems'])))],
 ];
 ?>

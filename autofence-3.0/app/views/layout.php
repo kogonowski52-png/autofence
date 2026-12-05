@@ -37,10 +37,11 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <link rel="stylesheet" href="/assets/build-1002.css?v=1004">
 <script src="/assets/site.js?v=1004" defer></script>
 <?php if (in_array($page['view'], ['home', 'configurator', 'calculator'], true)): ?>
-<script src="/assets/tools.js?v=1005" defer></script>
+<script src="/assets/tools.js?v=1008.2" defer></script>
 <?php endif; ?>
 <link rel="stylesheet" href="/assets/build-1003.css?v=1003">
 <link rel="stylesheet" href="/assets/build-1004.css?v=1004">
+<link rel="stylesheet" href="/assets/build-1008.css?v=1008.2">
 <?php if (str_starts_with($page['view'],'catalog')||in_array($page['view'],['planner','configurator','admin','project','projects','comb-landing'],true)): ?>
 <link rel="stylesheet" href="/assets/build-1005.css?v=1005">
 <script type="module" src="/assets/catalog.js?v=1005"></script>
@@ -58,9 +59,9 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <?php if (in_array($page['view'],['configurator','planner'],true)): ?><link rel="stylesheet" href="/assets/joniec.css?v=1005"><?php endif; ?>
 <?php if ($page['view'] === 'configurator'): ?>
 <link rel="stylesheet" href="/assets/fence-drawing.css?v=1004-drawing">
-<script type="module" src="/assets/studio.js?v=1005"></script>
+<script type="module" src="/assets/studio.js?v=1008.2"></script>
 <?php endif; ?>
-<?php if ($page['view'] === 'planner' && !$sharedError): ?><script type="module" src="/assets/planner.js?v=1005"></script><?php endif; ?>
+<?php if ($page['view'] === 'planner' && !$sharedError): ?><script type="module" src="/assets/planner.js?v=1008.2"></script><?php endif; ?>
 </head>
 <body class="page-<?= e($page['view']) ?>">
 <a class="skip" href="#tresc">Przejdź do treści</a>
@@ -106,7 +107,8 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
         </div>
         <div>
             <h2>Oferta</h2>
-            <a href="/#oferta">Ogrodzenia, bramy i automatyka</a>
+            <a href="/uslugi">Ogrodzenia, bramy i automatyka</a>
+            <a href="/cennik-ogrodzen">Cennik i przykładowe kosztorysy</a>
             <a href="/katalog">Katalog produktów</a>
             <a href="/ogrodzenia-grzebieniowe">Ogrodzenia grzebieniowe</a>
             <a href="/#polecane">Polecane produkty</a>
@@ -135,7 +137,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
             <a href="/prywatnosc">Informacja o danych</a>
         </div>
     </div>
-    <div class="wrap footer-bottom"><span>AutoFence 3.0</span><span>Build 1006 · Professional Sales &amp; Quotation System</span></div>
+    <div class="wrap footer-bottom"><span>AutoFence 3.0</span><span>Build 1008</span></div>
 </footer>
 <nav class="mobile-bar" aria-label="Szybkie działania">
     <a href="/wycena"><?= icon('pin') ?> Wycena</a>

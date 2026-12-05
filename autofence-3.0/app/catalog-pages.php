@@ -38,6 +38,17 @@ function catalogMediaAlt(?CatalogStore $store,mixed $source,string $fallback): s
     return ($store->media($match[1])['alt_text'] ?? '') ?: $fallback;
 }
 
+function catalogImageSize(?CatalogStore $store, string $url): array
+{
+    if (str_starts_with($url, '/media/')) {
+        $entry = $store?->media(substr($url, 7));
+        return [(int)($entry['width'] ?? 640), (int)($entry['height'] ?? 420)];
+    }
+    $file = __DIR__.'/../public'.$url;
+    $sizes = is_file($file) ? getimagesize($file) : false;
+    return $sizes ? array_slice($sizes, 0, 2) : [640,420];
+}
+
 function catalogPublicApi(?CatalogStore $store,array $pricing,string $method,string $path): void
 {
     header('Content-Type: application/json; charset=UTF-8');

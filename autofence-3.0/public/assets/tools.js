@@ -45,10 +45,12 @@ if (quick) {
         try {
             const payload = await requestEstimate(quick, false, controller.signal);
             if (pending !== controller) return;
-            document.querySelector('#materials').value = pln.format(payload.costs.materials / 100);
-            document.querySelector('#labor-cost').value = pln.format(payload.costs.labor / 100);
-            document.querySelector('#total-label').textContent = payload.costs.vat_rate ? 'Razem brutto' : 'Razem netto';
-            document.querySelector('#total').value = pln.format(payload.costs.total / 100);
+            const {costs} = payload;
+            const showCost = value => costs.pending && !value ? 'Do wyceny' : pln.format(value / 100);
+            document.querySelector('#materials').value = showCost(costs.materials);
+            document.querySelector('#labor-cost').value = showCost(costs.labor);
+            document.querySelector('#total-label').textContent = costs.pending ? 'Wycenione pozycje' : (costs.vat_rate ? 'Razem brutto' : 'Razem netto');
+            document.querySelector('#total').value = showCost(costs.total);
             document.querySelector('#quick-quote').href = '/wycena?' + new URLSearchParams({ config: '1', ...payload.fields });
             result.hidden = false;
         } catch (error) {
@@ -137,7 +139,7 @@ if (configurator) {
             if (payload.drawing) updateDrawing(payload.drawing);
             output.querySelectorAll('[data-cost]').forEach(item => {
                 const cost = payload.costs[item.dataset.cost];
-                item.textContent = pln.format(cost / 100);
+                item.textContent = payload.costs.pending && !cost ? 'Do wyceny' : pln.format(cost / 100);
                 if (['foundation', 'access', 'motor'].includes(item.dataset.cost)) item.parentElement.hidden = cost === 0;
             });
             renderDefinitionList(summary, payload.summary);

@@ -42,7 +42,7 @@ $titles=[
                 </div>
             </div><?php endif; ?>
             <section class="af-hero">
-                <div><p class="af-kicker">AutoFence 3.0 · Build <?= $erp?'1007':'1006' ?></p><h1><?= e($heading) ?></h1><?php if ($lead): ?><p><?= e($lead) ?></p><?php endif; ?></div>
+                <div><p class="af-kicker">AutoFence 3.0 · Build <?= in_array('1008', $versions, true) ? '1008' : ($erp ? '1007' : '1006') ?></p><h1><?= e($heading) ?></h1><?php if ($lead): ?><p><?= e($lead) ?></p><?php endif; ?></div>
                 <?php if ($module==='dashboard'): ?><div class="af-actions"><a class="button" href="<?= e(salesUrl('oferty',['nowa'=>1])) ?>">Nowa oferta <?= icon('arrow') ?></a></div><?php endif; ?>
             </section>
             <?php if ($error): ?><p class="af-warning" role="alert"><?= e($error) ?></p><?php endif; ?>

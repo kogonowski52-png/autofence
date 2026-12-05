@@ -47,14 +47,15 @@ function catalogCartEstimate(array $input,array $pricing): array
     }
     $materials=array_sum(array_column($lines,'materials'));
     $labor=array_sum(array_column($lines,'labor'));
-    $transport=array_sum(array_column($lines,'transport'))+($lines?meterRate($distance,$pricing['design_rates']['transport']):0);
+    $deliveryRate=estimateRate($pricing,'design_rates.transport',$pricing['design_rates']['transport']);
+    $transport=array_sum(array_column($lines,'transport'))+($lines?meterRate($distance,$deliveryRate??0):0);
     $rebate=intdiv(($materials+$labor)*$discount+50,100);
     $net=$materials+$labor+$transport-$rebate;
     $vatRate=$pricing['design_rates']['vat'];
     $vat=intdiv($net*$vatRate+50,100);
     return ['snapshot'=>['items'=>$snapshot,'distance'=>number_format($distance/100,2,'.',''),'discount'=>$discount],
         'items'=>$lines,'materials'=>$materials,'labor'=>$labor,'transport'=>$transport,'rebate'=>$rebate,'net'=>$net,'vat'=>$vat,
-        'vat_rate'=>$vatRate,'total'=>$net+$vat,'pending'=>count(array_filter($lines,static fn($line)=>$line['pending']))];
+        'vat_rate'=>$vatRate,'total'=>$net+$vat,'pending'=>count(array_filter($lines,static fn($line)=>$line['pending']))+(int)($lines&&$distance>0&&$deliveryRate===null)];
 }
 
 function catalogCartProduct(array $item,array $pricing,bool $labor): array

@@ -255,7 +255,7 @@ const masonryCounts={post_blocks:'Bloczki słupkowe',base_blocks:'Bloczki podmur
     fill_litres:'Beton do zalania (l)',letterbox:'Skrzynki na listy'};
 function renderQuote() {
     const data=estimate;
-    by('planner-total').querySelector('strong').textContent=money(data.total);
+    by('planner-total').querySelector('strong').textContent = data.pending && !data.total ? 'Indywidualna wycena' : money(data.total);
     status(data.pending?'Wynik obejmuje wycenione pozycje. Pozostałe wymagają indywidualnej oferty.':settings.demo?'Ceny demonstracyjne · kosztorys orientacyjny':'Kosztorys orientacyjny po przeliczeniu projektu');
     const metrics=[['Długość przebiegu',meters(data.perimeter_cm)],['Ogrodzone odcinki',meters(data.fence_cm)],
         ['Przęsła bez otworów',meters(data.layout.span_cm)],['Powierzchnia',data.area_m2===null?'Otwarty przebieg':number.format(data.area_m2)+' m²']];

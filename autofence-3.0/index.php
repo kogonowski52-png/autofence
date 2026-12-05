@@ -26,14 +26,17 @@ require __DIR__ . '/app/install.php';
 require __DIR__ . '/app/sales/bootstrap.php';
 require __DIR__ . '/app/views/components.php';
 require __DIR__ . '/app/seo/technical.php';
+require __DIR__ . '/app/seo/services.php';
+require __DIR__ . '/app/seo/prices.php';
 
 $requestPath = explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0];
 $path = rtrim($requestPath, '/') ?: '/';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $catalogSettings=require __DIR__.'/config/catalog.php';
 $catalog=CatalogStore::connect($config);
+$catalogRates = $catalog?->rates() ?? [];
 if ($catalog) {
-    $pricing=catalogApplyRates($pricing,$catalog->rates());
+    $pricing=catalogApplyRates($pricing,$catalogRates);
     $pricing['catalog_store']=$catalog;
     $catalogOptions=$catalog->options();
     $settings=$catalogOptions['site:settings']??[];
@@ -42,6 +45,10 @@ if ($catalog) {
         if (str_starts_with($key,'site:seo:')) $config['seo'][substr($key,9)]=$option;
     }
 }
+$approvedRates = array_filter(seoApprovedRates($catalog), static fn(int $amount, string $key): bool => isset($catalogRates[$key]) && (int)$catalogRates[$key] === $amount, ARRAY_FILTER_USE_BOTH);
+$adminPricing = $pricing;
+$pricing['demo'] = !empty($config['quote_demo']) || !empty($config['catalog_demo']);
+if (!$pricing['demo']) $pricing['public_rates'] = $approvedRates;
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
@@ -116,7 +123,10 @@ $projects = array_column(json_decode(file_get_contents(__DIR__ . '/app/projects.
 if ($catalog) $projects=catalogMergeProjects($catalog,$projects);
 $projectCategories=['palisadowe'=>'Palisadowe','zaluzjowe'=>'Żaluzjowe','murowane'=>'Murowane i mieszane'];
 $projectServices=['ogrodzenie'=>'Ogrodzenia','brama'=>'Bramy','furtka'=>'Furtki','wideodomofon'=>'Wideodomofony'];
-$publicPaths = ['/', '/ogrodzenia-grzebieniowe', '/konfigurator', '/planer-ogrodzenia', '/kalkulatory', '/poradniki'];
+$toolPages = seoToolPages();
+$toolSlug = str_starts_with($path, '/konfigurator/') ? substr($path, 14) : '';
+$publicPaths = ['/', '/konfigurator', '/planer-ogrodzenia', '/kalkulatory', '/poradniki', '/uslugi', '/cennik-ogrodzen', ...seoServicePaths()];
+foreach (array_keys($toolPages) as $slug) $publicPaths[] = '/konfigurator/'.$slug;
 foreach (array_keys($calculators) as $slug) $publicPaths[] = '/kalkulatory/' . $slug;
 foreach (array_keys($articles) as $slug) $publicPaths[] = '/poradniki/' . $slug;
 $reading = in_array($method, ['GET','HEAD'], true);
@@ -166,15 +176,36 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
     http_response_code(410);
 } elseif ($path === '/') {
     $page = array_replace($page, ['view' => 'home', 'title' => 'Ogrodzenia Łomża – produkcja, sprzedaż i montaż', 'description' => 'Ogrodzenia panelowe, palisadowe i betonowe, bramy oraz automatyka. Porównaj koszty, skonfiguruj ogrodzenie i zamów wycenę w Łomży i okolicach.']);
-} elseif ($path === '/konfigurator') {
+    $page['faqs'] = $faqs;
+} elseif ($path === '/uslugi') {
+    $page += ['view'=>'services','title'=>'Usługi ogrodzeniowe i bramowe',
+        'lead'=>'Przejdź do zakresu produkcji, pomiaru, montażu i serwisu. Porównaj typy ogrodzeń i sposób przygotowania wjazdu.',
+        'crumbs'=>[['Usługi',$path]]];
+    $page['description'] = $page['lead'];
+} elseif ($path === '/cennik-ogrodzen') {
+    $page += ['view'=>'price-guide','title'=>'Cennik ogrodzeń, bram i montażu',
+        'lead'=>'Sprawdź zakres wyceny ogrodzenia. Porównaj odcinki panelowe i oddziel koszt materiałów, robocizny oraz dojazdu.',
+        'crumbs'=>[['Cennik ogrodzeń',$path]]];
+    $page['description'] = $page['lead'];
+} elseif (array_key_exists(substr($path, 1), seoServices())) {
+    $page = array_replace($page, seoServicePage(substr($path, 1), $projects, $catalog));
+} elseif ($path === '/konfigurator' || isset($toolPages[$toolSlug])) {
     $page = array_replace($page, [
-        'view' => 'configurator', 'title' => 'Konfigurator ogrodzeń 3D',
-        'description' => 'Zaprojektuj ogrodzenie z podglądem 3D i 2D. Dobierz przęsła, kolor RAL, podmurówkę, bramę, furtkę i montaż, a następnie oblicz koszty.',
-        'crumbs' => [['Konfigurator 3D', $path]],
+        'view'=>'configurator','title'=>'Konfigurator ogrodzeń 3D',
+        'description'=>'Zaprojektuj ogrodzenie z podglądem 3D i 2D. Dobierz przęsła, kolor RAL, podmurówkę, bramę, furtkę i montaż.',
+        'crumbs'=>[['Konfigurator 3D','/konfigurator']],
     ]);
-    $configuration = fenceConfiguration(['advanced'=>'1'] + $_GET + ['length'=>'16'], $pricing);
+    $defaults = ['length'=>'16'];
+    if (isset($toolPages[$toolSlug])) {
+        [$title,$description,$guide,$preset,$serviceLink,$calculatorLink] = $toolPages[$toolSlug];
+        $page = array_replace($page, ['title'=>$title,'description'=>$description,'guide'=>$guide,
+            'service_link'=>$serviceLink,'calculator_link'=>$calculatorLink,
+            'crumbs'=>[...$page['crumbs'],[$title,$path]]]);
+        $defaults = $preset + $defaults;
+    }
+    $configuration = fenceConfiguration(['advanced'=>'1'] + $_GET + $defaults, $pricing);
     $configurationError = $configuration === null;
-    $configuration ??= fenceConfiguration(['advanced'=>'1','length'=>'16'], $pricing);
+    $configuration ??= fenceConfiguration(['advanced'=>'1'] + $defaults, $pricing);
     $estimate = estimateFence($configuration, $pricing);
     $selectedCatalogProduct=isset($configuration['catalog_ref'])?catalogSelected($pricing,$configuration['catalog_ref']):null;
 } elseif ($path === '/planer-ogrodzenia') {
@@ -214,10 +245,6 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
         if (!$sharedProject) { http_response_code(404); $sharedError=true; }
         $measurementPlan=$sharedProject!==null;
     }
-} elseif ($path==='/ogrodzenia-grzebieniowe') {
-    $page=array_replace($page,['view'=>'comb-landing','title'=>'Ogrodzenia grzebieniowe bez górnej poprzeczki','heading'=>'Ogrodzenia grzebieniowe',
-        'description'=>'Dobierz profile, prześwit i dolne mocowanie ogrodzenia grzebieniowego. Sprawdź wariant ze słupkiem murowanym JONIEC i bramą.',
-        'image'=>'real-pionowe-profile-wjazdu-640','crumbs'=>[['Ogrodzenia grzebieniowe',$path]]]);
 } elseif ($path==='/katalog'||str_starts_with($path,'/katalog/')) {
     $page=array_replace($page,catalogPage($catalog,$path,$pricing,$config));
     if ($page['view']==='error') http_response_code(404);
@@ -283,10 +310,10 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
                 $salesAdmin=erpInstallerPanel($store->db,$admin['installer'],$admin['versions'],$method);
                 if ($salesAdmin['responded']) return;
             } elseif ($salesEnabled&&(isset(SALES_MODULES[$module])||erpModuleReady($module,$admin['versions']))) {
-                $salesAdmin=salesAdmin($store->db,$config,$pricing,$module,$method,$admin['versions'],$access);
+                $salesAdmin=salesAdmin($store->db,$config,$adminPricing,$module,$method,$admin['versions'],$access);
                 if ($salesAdmin['responded']) return;
             } else {
-                $catalogAdmin=catalogAdmin($store,$pricing,$projects,$config,$method,$access);
+                $catalogAdmin=catalogAdmin($store,$adminPricing,$projects,$config,$method,$access);
                 if ($catalogAdmin['responded']) return;
             }
         }

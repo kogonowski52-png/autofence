@@ -11,7 +11,8 @@ function migrationFiles(): array
         '1007.5'=>__DIR__.'/../database/migrations/1007.5.sql',
         '1007.6'=>__DIR__.'/../database/migrations/1007.6.sql',
         '1007.7'=>__DIR__.'/../database/migrations/1007.7.sql',
-        '1008'=>__DIR__.'/../database/migrations/1008.sql'];
+        '1008'=>__DIR__.'/../database/migrations/1008.sql',
+        '1008.2'=>__DIR__.'/../database/migrations/1008.2.sql'];
 }
 
 function migrateDatabase(PDO $db, ?array $files=null): array

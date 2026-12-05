@@ -5,7 +5,7 @@
     </div>
     <div class="product-grid">
         <?php foreach ($products as $product):
-            $unitPrice = ($pricing['types'][$product['type']][1] + $pricing['models'][$product['type']][$product['model']][1]) * 100;
+            $unitPrice = seoRateLabel($approvedRates, 'types.'.$product['type'].'.1', 'm');
             $productUrl = '/konfigurator?' . http_build_query(['type' => $product['type'], 'model' => $product['model']]);
         ?>
             <article class="product-card">
@@ -18,7 +18,7 @@
                         <?php foreach ($product['spec'] as $spec): ?><li><?= icon('shield') ?> <?= e($spec) ?></li><?php endforeach; ?>
                     </ul>
                     <div class="product-bottom">
-                        <div><strong><?= e(money($unitPrice)) ?><small> / m</small></strong><p><?= $pricing['demo'] ? 'Cena demonstracyjna' : 'Szacunkowa cena materiału' ?> · wys. 1,50 m</p></div>
+                        <div><strong><?= e($unitPrice) ?></strong><p>Stawka bazowa netto · wys. 1,50 m</p></div>
                         <a class="button outline" href="<?= e($productUrl) ?>" aria-label="<?= e('Wybierz ' . $product['name'] . ' w konfiguratorze') ?>">Wybierz <?= icon('arrow') ?></a>
                     </div>
                 </div>
@@ -54,7 +54,7 @@
                 <tr><th scope="row">Prywatność</th><td>Widok przez ogrodzenie</td><td>Zależna od prześwitu</td><td>Pełna osłona</td></tr>
                 <tr><th scope="row">Gdzie się sprawdzi</th><td>Granice działki i długie odcinki</td><td>Front domu oraz wjazd</td><td>Taras, ogród i osłona od ulicy</td></tr>
                 <tr><th scope="row">Koszt materiału*</th>
-                    <?php foreach (['panelowe-3d', 'palisadowe-poziome', 'betonowe'] as $type): ?><td><strong><?= e(money($pricing['types'][$type][1] * 100)) ?> / m</strong></td><?php endforeach; ?>
+                    <?php foreach (['panelowe-3d', 'palisadowe-poziome', 'betonowe'] as $type): ?><td><strong><?= e(seoRateLabel($approvedRates, 'types.'.$type.'.1', 'm')) ?></strong></td><?php endforeach; ?>
                 </tr>
             </tbody>
             <tfoot><tr><th scope="row">Policz koszt</th>
@@ -62,7 +62,7 @@
             </tr></tfoot>
         </table>
     </div>
-    <p class="section-note">* Przykładowe ogrodzenie w wariancie standardowym przy wysokości 1,50 m. <?= $pricing['demo'] ? 'Stawki demonstracyjne.' : '' ?></p>
+    <p class="section-note">* Przykładowe ogrodzenie w wariancie standardowym przy wysokości 1,50 m. <a class="text-link" href="/cennik-ogrodzen">Cennik i założenia obliczeń <?= icon('arrow') ?></a></p>
 </section>
 <?php
 $promoFence = fenceConfiguration(['type' => 'palisadowe-poziome', 'model' => 'standard', 'length' => '15', 'sliding' => '400', 'wicket' => '1', 'foundation' => 'prefab'], $pricing);

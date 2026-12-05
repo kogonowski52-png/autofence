@@ -29,7 +29,11 @@ const report = message => { byId('document-status').textContent=message; };
 const chosen = () => !byId('configuration-transfer').disabled;
 const model = () => current.model3d;
 const costs = () => current.costs;
-const summarize = () => [`Netto ${amount(costs().net)}`,`VAT ${costs().vat_rate}% · ${amount(costs().vat)}`,`Brutto ${amount(costs().total)}`];
+const summarize = () => {
+    const cost = costs();
+    if (cost.pending && !cost.total) return ['Indywidualna wycena'];
+    return ['Netto '+amount(cost.net), 'VAT '+cost.vat_rate+'% · '+amount(cost.vat), 'Brutto '+amount(cost.total)];
+};
 
 function row(container, values, tag='td') {
     const tr=document.createElement('tr');
@@ -52,7 +56,8 @@ function refresh() {
     const warnings=byId('studio-warnings');
     warnings.replaceChildren(...model().warnings.map(warning=>Object.assign(document.createElement('li'),{textContent:warning})));
     warnings.hidden=!model().warnings.length;
-    byId('mobile-design-total').textContent=amount(costs().total);
+    byId('mobile-design-total').textContent = costs().pending && !costs().total ? 'Indywidualna wycena' : amount(costs().total);
+    byId('studio-total-label').textContent = costs().pending ? 'Suma wycenionych pozycji brutto' : 'Razem brutto (orientacyjnie)';
     if(visible) viewer.build(model());
 }
 function mode(enable) {

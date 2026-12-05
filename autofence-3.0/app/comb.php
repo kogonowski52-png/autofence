@@ -52,11 +52,11 @@ function combParts(array $fit,int $height,array $style,array $pricing): array
 {
     $comb=$style['comb'];
     $rates=$pricing['comb']['rates'];
-    $profileRate=(int)round($rates['profile_40x60']*($comb['w']+$comb['d'])/100);
+    $profileRate=estimateRate($pricing,'comb.rates.profile_40x60',(int)round($rates['profile_40x60']*($comb['w']+$comb['d'])/100));
     $profileMeters=$fit['count']*$height/100;
     return [
         ['Profile grzebieniowe · '.$comb['w'].' × '.$comb['d'].' mm · '.$fit['count'].' szt.',$profileMeters,'m',$profileRate],
-        [$comb['rail']==='hidden'?'Dolna belka ukryta':'Dolna belka widoczna',$fit['width_mm']/1000,'m',$rates['rail_'.$comb['rail']]],
-        ['Mocowania konstrukcji dolnej',2,'szt.',$rates['end_fixing']],
+        [$comb['rail']==='hidden'?'Dolna belka ukryta':'Dolna belka widoczna',$fit['width_mm']/1000,'m',estimateRate($pricing,'comb.rates.rail_'.$comb['rail'],$rates['rail_'.$comb['rail']])],
+        ['Mocowania konstrukcji dolnej',2,'szt.',estimateRate($pricing,'comb.rates.end_fixing',$rates['end_fixing'])],
     ];
 }

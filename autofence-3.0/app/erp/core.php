@@ -102,9 +102,14 @@ function erpPeriod(string $period): array
 function erpDispatch(PDO $db, array $config, string $module, string $action, int $actor,array $access): void
 {
     if ($module === 'seo-centrum') {
-        if ($action !== 'erp-seo-mode' || !erpRight($access, 'settings')) throw new DomainException('Wybierz dostępną operację SEO.');
-        seoSaveMode($db, $config, $_POST, $actor);
-        salesFlash('Zapisano tryb indeksowania.', salesUrl($module));
+        if (!erpRight($access, 'settings')) throw new DomainException('Brak uprawnienia do edycji SEO.');
+        if ($action === 'erp-seo-mode') {
+            seoSaveMode($db, $config, $_POST, $actor);
+            salesFlash('Zapisano tryb indeksowania.', salesUrl($module));
+        } elseif ($action === 'erp-seo-rate' && erpMigrated($db, '1008.2')) {
+            seoChangeRate($db, require __DIR__.'/../../config/pricing.php', $_POST, $actor);
+            salesFlash('Zapisano ustawienie publikacji stawki.', salesUrl($module, ['sekcja'=>'cennik']));
+        } else throw new DomainException('Wybierz dostępną operację SEO.');
         return;
     }
     if ($module === 'lejek') {

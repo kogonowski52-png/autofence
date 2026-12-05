@@ -12,7 +12,7 @@ $joniecSettings=$configuration['joniec']??joniecDefaults($pricing['joniec']);
     <div class="wrap workspace-section">
         <?php if ($configurationError): ?><p class="notice notice-error">Parametry z adresu są nieprawidłowe. Możesz skonfigurować ogrodzenie od początku.</p><?php endif; ?>
         <?php require __DIR__ . '/design-presets.php'; ?>
-        <form id="fence-configurator"  action="/konfigurator" method="get" class="config-layout" <?= $joniecActive?'data-joniec-active':'' ?> data-model-options="<?= e(json_encode($modelOptions, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) ?>">
+        <form id="fence-configurator"  action="<?= e($page['path']) ?>" method="get" class="config-layout" <?= $joniecActive?'data-joniec-active':'' ?> data-model-options="<?= e(json_encode($modelOptions, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) ?>">
             <input type="hidden" name="advanced" value="1">
             <?php if ($selectedCatalogProduct): ?>
                 <input type="hidden" name="produkt" value="<?= e($selectedCatalogProduct['sku']) ?>"><input type="hidden" name="wariant" value="<?= e($selectedCatalogProduct['variant']) ?>">
@@ -77,10 +77,10 @@ $joniecSettings=$configuration['joniec']??joniecDefaults($pricing['joniec']);
                     <div class="cost-head"><h2 id="config-price">Szacunkowa wycena</h2><?php if ($pricing['demo']): ?><span>Ceny demonstracyjne</span><?php endif; ?></div>
                     <dl class="cost-lines">
                         <?php foreach (['fence' => 'Przęsła i słupki', 'foundation' => 'Podmurówka', 'access' => 'Bramy i furtka', 'motor' => 'Automatyka', 'materials' => 'Materiały razem', 'labor' => 'Robocizna i transport'] as $key => $label): ?>
-                            <div class="<?= $key === 'materials' ? 'cost-subtotal' : '' ?>" <?= in_array($key, ['foundation', 'access', 'motor'], true) && !$estimate[$key] ? 'hidden' : '' ?>><dt><?= e($label) ?></dt><dd data-cost="<?= e($key) ?>"><?= e(money($estimate[$key])) ?></dd></div>
+                            <div class="<?= $key === 'materials' ? 'cost-subtotal' : '' ?>" <?= in_array($key, ['foundation', 'access', 'motor'], true) && !$estimate[$key] ? 'hidden' : '' ?>><dt><?= e($label) ?></dt><dd data-cost="<?= e($key) ?>"><?= e($estimate['pending'] && !$estimate[$key] ? 'Do wyceny' : money($estimate[$key])) ?></dd></div>
                         <?php endforeach; ?>
                     </dl>
-                    <div class="cost-total"><span>Razem brutto (orientacyjnie)</span><strong data-cost="total" aria-live="polite"><?= e(money($estimate['total'])) ?></strong></div>
+                    <div class="cost-total"><span id="studio-total-label"><?= $estimate['pending'] ? 'Suma wycenionych pozycji brutto' : 'Razem brutto (orientacyjnie)' ?></span><strong data-cost="total" aria-live="polite"><?= e($estimate['pending'] && !$estimate['total'] ? 'Indywidualna wycena' : money($estimate['total'])) ?></strong></div>
                     <p class="field-hint" id="studio-price-pending" <?= empty($estimate['pending'])?'hidden':'' ?>>Suma obejmuje wycenione pozycje. Pozostałe wymagają indywidualnej oferty.</p>
                     <p class="notice notice-error" id="configuration-status" role="status" hidden></p>
                     <button class="button outline" id="configuration-retry" type="submit" hidden>Przelicz ponownie <?= icon('arrow') ?></button>
@@ -98,13 +98,26 @@ $joniecSettings=$configuration['joniec']??joniecDefaults($pricing['joniec']);
         </form>
         <?php require __DIR__ . '/estimate-document.php'; ?>
         <div class="mobile-design-price">
-            <span>Szacunek brutto <strong id="mobile-design-total"><?= e(money($estimate['total'])) ?></strong></span>
+            <span>Szacunek brutto <strong id="mobile-design-total"><?= e($estimate['pending'] && !$estimate['total'] ? 'Indywidualna wycena' : money($estimate['total'])) ?></strong></span>
             <a href="#podglad-konfiguratora" class="studio-button">Podgląd <?= icon('arrow') ?></a>
         </div>
         <script type="application/json" id="initial-design"><?= json_encode(['costs'=>$estimate,'fields'=>$values,'summary'=>fenceSummary($configuration,$pricing),'model3d'=>$drawingScene], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
         <script type="application/json" id="comb-models"><?= json_encode($pricing['comb']['models'],JSON_HEX_TAG|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR) ?></script>
-        <script type="application/json" id="joniec-catalog"><?= json_encode(['catalog'=>$pricing['joniec'],'initial'=>$joniecSettings,
+        <script type="application/json" id="joniec-catalog"><?= json_encode(['catalog'=>seoJoniecForClient($pricing['joniec']),'initial'=>$joniecSettings,
             'defaults'=>array_map(static fn($id)=>joniecDefaults($pricing['joniec'],$id),array_combine(array_keys($pricing['joniec']['systems']),array_keys($pricing['joniec']['systems'])))],
             JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
     </div>
+    <section class="wrap workspace-section config-guide" aria-labelledby="config-guide-title">
+        <h2 id="config-guide-title"><?= isset($page['guide']) ? 'Jak ustawić ten projekt?' : 'Zaprojektuj ogrodzenie krok po kroku' ?></h2>
+        <p><?= e($page['guide'] ?? 'Wybierz system, ustaw długość odcinka i wysokość, a następnie dodaj bramę oraz furtkę. Podgląd 2D pokazuje położenie otworów i podział przęseł. Z modelu możesz też przejść do zestawienia materiałów i zapytania o wycenę.') ?></p>
+        <div class="offer-actions">
+            <?php if (isset($page['service_link'])): ?><a class="text-link" href="<?= e($page['service_link']) ?>">Warianty i montaż</a><a class="text-link" href="<?= e($page['calculator_link']) ?>">Powiązany kalkulator</a><?php endif; ?>
+            <a class="text-link" href="/planer-ogrodzenia">Zaplanuj cały obwód działki</a>
+            <a class="text-link" href="/cennik-ogrodzen">Zasady wyceny i stawki</a>
+        </div>
+        <p class="offer-scope-links">Narzędzia dla wybranych systemów</p>
+        <ul class="offer-link-list"><?php foreach (seoToolPages() as $slug=>$tool): if ($page['path']==='/konfigurator/'.$slug) continue; ?>
+            <li><a class="text-link" href="/konfigurator/<?= e($slug) ?>"><?= e($tool[0]) ?></a></li>
+        <?php endforeach; ?></ul>
+    </section>
 </main>

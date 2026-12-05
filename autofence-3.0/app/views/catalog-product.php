@@ -1,15 +1,17 @@
 <?php
 $product=$page['product'];$item=$page['values'];$variants=$catalog->variants($product['sku']);$category=$page['category'];
-$images=array_values(array_filter(array_map('catalogImage',$product['gallery'])));
+$images = array_values(array_filter(array_map(static fn($image)=>seoPublicImage($image, $catalog), $product['gallery'])));
 if (!$images) $images[]=catalogPhotoUrl($product);
 $studio=catalogToolUrl($product);
 $planner=catalogToolUrl($product,true);
+$serviceUrl = seoServiceForCategory($product['category']);
+[$mainWidth,$mainHeight] = catalogImageSize($catalog, $images[0]);
 ?><main id="tresc" class="catalog-product">
     <?php pageHeading($page); ?>
     <div class="wrap catalog-container">
         <div class="product-detail-grid">
             <section class="product-detail-gallery" aria-label="Zdjęcia produktu">
-                <a class="product-main-image" href="<?= e($images[0]) ?>" data-catalog-photo="<?= e($images[0]) ?>"><img src="<?= e($images[0]) ?>" alt="<?= e(catalogMediaAlt($catalog,$images[0],$product['name'])) ?>" width="800" height="540" fetchpriority="high"></a>
+                <a class="product-main-image" href="<?= e($images[0]) ?>" data-catalog-photo="<?= e($images[0]) ?>"><img src="<?= e($images[0]) ?>" alt="<?= e(catalogMediaAlt($catalog,$images[0],$product['name'])) ?>" width="<?= e($mainWidth) ?>" height="<?= e($mainHeight) ?>" fetchpriority="high"></a>
                 <div class="product-detail-thumbs"><?php foreach ($images as $image): ?><a href="<?= e($image) ?>" data-catalog-photo="<?= e($image) ?>"><img src="<?= e($image) ?>" alt="<?= e(catalogMediaAlt($catalog,$image,'Przykład · '.$product['name'])) ?>" width="120" height="80" loading="lazy"></a><?php endforeach; ?></div>
                 <?php if ($item['demo']): ?><p class="field-hint">Zdjęcie poglądowe dla tego typu produktu.</p><?php endif; ?>
             </section>
@@ -27,6 +29,7 @@ $planner=catalogToolUrl($product,true);
                     <button class="button" data-add-product="<?= e($item['sku']) ?>" data-product-variant="<?= e($item['variant']) ?>" data-product-tool="<?= e($studio??'') ?>" data-product-kind="<?= e($item['kind']) ?>" type="button"><?= icon('calc') ?> Dodaj do koszyka wyceny</button>
                     <?php if ($studio): ?><a class="button outline" href="<?= e($studio) ?>"><?= $item['kind']==='kit'?'Edytuj zestaw':'Otwórz konfigurację 3D' ?> <?= icon('arrow') ?></a><?php endif; ?>
                     <?php if ($planner): ?><a class="studio-button" href="<?= e($planner) ?>">Dodaj do boku działki</a><?php endif; ?>
+                    <?php if ($serviceUrl): ?><a class="text-link" href="<?= e($serviceUrl) ?>">Oferta i montaż</a><?php endif; ?>
                     <a class="text-link" href="/wycena?produkt=<?= e(rawurlencode($item['sku'])) ?>&amp;wariant=<?= e(rawurlencode($item['variant'])) ?>">Zamów wycenę tego produktu</a>
                 </div>
                 <label class="catalog-compare"><input type="checkbox" data-compare="<?= e($item['sku']) ?>"> Porównaj produkt</label>

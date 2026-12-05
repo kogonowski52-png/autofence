@@ -2,17 +2,13 @@
     <section class="hero" aria-labelledby="hero-title">
         <img class="hero-photo" src="/assets/hero-1920.webp" srcset="/assets/hero-480.webp 480w, /assets/hero-768.webp 768w, /assets/hero-1280.webp 1280w, /assets/hero-1920.webp 1920w" sizes="100vw" width="1920" height="586" alt="Front posesji z ciemną bramą i słupkami z jasnych bloczków" fetchpriority="high">
         <div class="hero-inner">
-            <h1 id="hero-title">Nowoczesne ogrodzenia,<br> bramy i automatyka</h1>
-            <p>Kompleksowe rozwiązania dla Twojej posesji –<br> Łomża i okolice.</p>
+            <h1 id="hero-title">Ogrodzenia i bramy<br> na wymiar w Łomży</h1>
+            <p>Produkujemy, dobieramy i montujemy ogrodzenia, bramy oraz automatykę. Zacznij od wymiarów swojej posesji lub zamów pomiar.</p>
             <div class="hero-actions">
                 <a class="button" href="/wycena"><?= icon('calc') ?> Darmowa wycena <?= icon('arrow') ?></a>
-                <a class="button outline light" href="#realizacje"><?= icon('play') ?> Zobacz realizacje</a>
+                <a class="button outline light" href="/konfigurator"><?= icon('panel') ?> Konfigurator 3D</a>
             </div>
-            <ul class="hero-perks">
-                <li><?= icon('shield') ?><span>Solidne<br> wykonanie</span></li>
-                <li><?= icon('tools') ?><span>Montaż<br> od A do Z</span></li>
-                <li><?= icon('pin') ?><span>Łomża<br> i okolice</span></li>
-            </ul>
+            <p class="hero-tools"><a href="/planer-ogrodzenia">Planer działki</a><a href="#kalkulator">Kalkulator kosztów</a><a href="#realizacje">Realizacje</a></p>
         </div>
         <span class="hero-caption">Zdjęcie z galerii Bramtex</span>
     </section>
@@ -49,7 +45,7 @@
         <section id="oferta" class="home-section" aria-labelledby="offer-title">
         <div class="section-heading">
             <div><h2 id="offer-title" class="ruled">Ogrodzenia, bramy i wyposażenie</h2><p>Wybierz system na całą posesję lub dopasuj pojedynczy element wjazdu.</p></div>
-            <a class="text-link" href="/katalog">Przeglądaj katalog <?= icon('arrow') ?></a>
+            <div class="offer-actions"><a class="text-link" href="/uslugi">Przeglądaj usługi <?= icon('arrow') ?></a><a class="text-link" href="/katalog">Katalog <?= icon('arrow') ?></a></div>
         </div>
         <div class="categories">
             <?php foreach ($cards as $i => [$label, $name, $image, $symbol]): ?>
@@ -86,6 +82,14 @@
             <?php endforeach; ?>
         </section>
         <?php require __DIR__ . '/home-resources.php'; ?>
+        <section class="home-section" aria-labelledby="home-audience">
+            <div class="section-heading"><h2 class="ruled" id="home-audience">Zaplanujmy zakres Twojej inwestycji</h2></div>
+            <div class="offer-directory">
+                <article class="tool-card"><h3>Dla domu i posesji</h3><p>Dobierz bramę, furtkę i osłonę od ulicy. Prześlij wymiary, żeby ustalić wariant i koszt montażu.</p><a class="text-link" href="/wycena?typ=inwestycja">Wyceń ogrodzenie posesji <?= icon('arrow') ?></a></article>
+                <article class="tool-card"><h3>Dla firm</h3><p>Rozdziel wjazd dostaw, wejścia piesze i strefy składowe. Możesz zamówić wycenę dla poszczególnych odcinków.</p><a class="text-link" href="/wycena?typ=firma&amp;project_type=firma">Zapytaj o wycenę dla firmy <?= icon('arrow') ?></a></article>
+                <article class="tool-card"><h3>Dla generalnych wykonawców</h3><p>Dołącz rysunki, przedmiar i wymagania odbiorowe. Omówimy terminy, zakres wyposażenia i etapy montażu.</p><a class="text-link" href="/wycena?typ=wykonawca&amp;project_type=firma">Prześlij dokumentację inwestycji <?= icon('arrow') ?></a></article>
+            </div>
+        </section>
         <section class="local" id="obszar" aria-labelledby="area-title">
             <?= icon('pin', 'accent') ?>
             <div><h2 id="area-title">Obszar działania</h2><p>Działamy w Łomży i okolicznych miejscowościach. Zapewniamy dojazd, pomiar i wycenę.</p></div>
@@ -110,6 +114,7 @@
             <div><h2 class="ruled">Planujesz ogrodzenie, bramę lub automatykę?</h2><p>Opisz potrzeby albo dołącz gotową konfigurację do zapytania.</p></div>
             <div class="contact-actions">
                 <a href="/wycena" class="button"><?= icon('calc') ?> Darmowa wycena <?= icon('arrow') ?></a>
+                <a href="/wycena?typ=contact" class="button outline light">Napisz do nas</a>
                 <?php if ($phone): ?><a href="tel:<?= e($phone) ?>" class="button outline light"><?= icon('phone') ?> <?= e($config['phone']) ?></a><?php endif; ?>
             </div>
         </div>

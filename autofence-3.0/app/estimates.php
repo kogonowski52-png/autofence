@@ -96,38 +96,55 @@ function meterRate(int $centimeters, int $centsPerMeter): int
     return intdiv($centimeters * $centsPerMeter + 50, 100);
 }
 
+function estimateRate(array $pricing, string $key, int $amount, bool $isSurcharge = false): ?int
+{
+    if (!isset($pricing['public_rates']) || isset($pricing['public_rates'][$key]) || ($isSurcharge && $amount === 0)) return $amount;
+    return null;
+}
+
+function fenceMeterPrice(array $pricing, string $type, string $model, int|string $color, int $height): ?int
+{
+    $base = estimateRate($pricing, 'types.'.$type.'.1', $pricing['types'][$type][1]);
+    $modelPrice = estimateRate($pricing, 'models.'.$type.'.'.$model.'.1', $pricing['models'][$type][$model][1], true);
+    $colorPrice = estimateRate($pricing, 'colors.'.$color.'.2', $pricing['colors'][$color][2], true);
+    if ($base === null || $modelPrice === null || $colorPrice === null) return null;
+    return $base * $pricing['heights'][$height] + ($modelPrice + $colorPrice) * 100;
+}
+
 function estimateFence(array $configuration, array $pricing): array
 {
     if (isset($configuration['design'])) return detailedEstimate($configuration,$pricing);
     $type = $configuration['type'];
     $length = $configuration['length_cm'];
-    $height = $pricing['heights'][$configuration['height']];
-    $model = $pricing['models'][$type][$configuration['model']][1];
-    $color = $pricing['colors'][$configuration['color']][2];
-    $fence = meterRate($length, $pricing['types'][$type][1] * $height + ($model + $color) * 100);
-    $foundation = meterRate($length, $pricing['foundations'][$configuration['foundation']][1] * 100);
-    $access = $configuration['wicket'] ? $pricing['wicket']['rate'] : 0;
-    $accessLabor = $configuration['wicket'] ? $pricing['wicket']['mounting'] : 0;
+    $laborRequested = (bool)$configuration['labor'];
+    $pending = 0;
+    $cost = static function(?int $rate, int $quantityCm = 100) use (&$pending): int {
+        if ($rate === null) { $pending++; return 0; }
+        return meterRate($quantityCm, $rate);
+    };
+    $rate = static fn(string $key, int $value): ?int => estimateRate($pricing, $key, $value);
+    $fence = $cost(fenceMeterPrice($pricing, $type, $configuration['model'], $configuration['color'], $configuration['height']), $length);
+    $foundation = $configuration['foundation'] === 'none' ? 0
+        : $cost($rate('foundations.'.$configuration['foundation'].'.1', $pricing['foundations'][$configuration['foundation']][1] * 100), $length);
+    $access = $configuration['wicket'] ? $cost($rate('wicket.rate', $pricing['wicket']['rate'] * 100)) : 0;
+    $labor = $laborRequested ? $cost($rate('mounting.'.$type, $pricing['mounting'][$type] * 100), $length) : 0;
+    if ($laborRequested && $configuration['wicket']) $labor += $cost($rate('wicket.mounting', $pricing['wicket']['mounting'] * 100));
     $motor = 0;
     foreach ($pricing['gates'] as $gate => [, $widths, $mounting]) {
         $width = $configuration[$gate];
-        if ($width === 0) {
-            continue;
-        }
-        $access += $widths[$width];
-        $accessLabor += $mounting;
-        if ($configuration['motor'] !== 'none') {
-            $automation = $pricing['motors'][$configuration['motor']];
-            $motor += $automation[1][$gate];
-            $accessLabor += $automation[2][$gate];
-        }
+        if ($width === 0) continue;
+        $access += $cost($rate('gates.'.$gate.'.1.'.$width, $widths[$width] * 100));
+        if ($laborRequested) $labor += $cost($rate('gates.'.$gate.'.2', $mounting * 100));
+        if ($configuration['motor'] === 'none') continue;
+        $automation = $pricing['motors'][$configuration['motor']];
+        $key = 'motors.'.$configuration['motor'];
+        $motor += $cost($rate($key.'.1.'.$gate, $automation[1][$gate] * 100));
+        if ($laborRequested) $labor += $cost($rate($key.'.2.'.$gate, $automation[2][$gate] * 100));
     }
-
-    $materials = $fence + $foundation + ($access + $motor) * 100;
-    $labor = $configuration['labor'] ? meterRate($length, $pricing['mounting'][$type] * 100) + $accessLabor * 100 : 0;
+    $materials = $fence + $foundation + $access + $motor;
     return [
-        'fence' => $fence, 'foundation' => $foundation, 'access' => $access * 100, 'motor' => $motor * 100,
-        'materials' => $materials, 'labor' => $labor, 'total' => $materials + $labor,
+        'fence'=>$fence, 'foundation'=>$foundation, 'access'=>$access, 'motor'=>$motor,
+        'materials'=>$materials, 'labor'=>$labor, 'total'=>$materials+$labor, 'pending'=>$pending,
     ];
 }
 

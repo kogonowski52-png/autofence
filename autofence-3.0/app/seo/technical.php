@@ -176,6 +176,17 @@ function seoSchema(array $page, array $config, string $canonical, string $image)
         $schema[] = ['@type'=>'Article', '@id'=>$canonical.'#artykul', 'headline'=>$page['title'], 'description'=>$page['description'],
             'image'=>[$image], 'author'=>['@id'=>$org], 'publisher'=>['@id'=>$org], 'mainEntityOfPage'=>['@id'=>$webPage['@id']]];
     }
+    if (!empty($page['service_schema'])) {
+        $schema[] = ['@type'=>'Service','@id'=>$canonical.'#usluga','name'=>$page['title'],'description'=>$page['description'],
+            'url'=>$canonical,'provider'=>['@id'=>$org],'areaServed'=>$company['areaServed'],'image'=>$image];
+    }
+    if (!empty($page['faqs'])) {
+        $faq = [];
+        foreach ($page['faqs'] as $question=>$answer) {
+            $faq[] = ['@type'=>'Question','name'=>$question,'acceptedAnswer'=>['@type'=>'Answer','text'=>$answer]];
+        }
+        $schema[] = ['@type'=>'FAQPage','@id'=>$canonical.'#pytania','mainEntity'=>$faq];
+    }
     if (isset($page['product_schema'])) {
         $product = $page['product_schema'];
         $product['@id'] = $canonical.'#produkt';

@@ -1,10 +1,13 @@
 <?php
 declare(strict_types=1);
 
-function plannerItem(array &$items,string $label,int|float $quantity,string $unit,int $price,string $group): void
+function plannerItem(array &$items,string $label,int|float $quantity,string $unit,?int $price,string $group): void
 {
-    if ($quantity>0 && $price>0) $items[]=['label'=>$label,'quantity'=>$quantity,'unit'=>$unit,'price'=>$price,
-        'amount'=>(int)round($quantity*$price),'group'=>$group];
+    if ($quantity <= 0 || ($price !== null && $price <= 0)) return;
+    $line = ['label'=>$label,'quantity'=>$quantity,'unit'=>$unit,'price'=>$price ?? 0,
+        'amount'=>(int)round($quantity*($price ?? 0)),'group'=>$group];
+    if ($price === null) $line['unpriced'] = true;
+    $items[] = $line;
 }
 
 function plannerRuns(array $project,array $p): array
@@ -265,7 +268,8 @@ function fenceMaterialBill(array $side, array $run,array $p): array
     $fenceProduct=$selection&&($selection['spec']['kind']??'')==='fence'?$selection:null;
     $s=$p['design_rates']; $type=$side['type']; $model=$side['model']; $style=$p['types'][$type][2];
     $items=[]; $counts=[];
-    $add=static function(string $label,int|float $qty,string $unit,int $price,string $group='materials') use (&$items): void {
+    $publicRate=static fn(string $key,int $amount): ?int => estimateRate($p,$key,$amount);
+    $add=static function(string $label,int|float $qty,string $unit,?int $price,string $group='materials') use (&$items): void {
         plannerItem($items,$label,$qty,$unit,$price,$group);
     };
     if (isset($run['joniec'])) {
@@ -274,7 +278,7 @@ function fenceMaterialBill(array $side, array $run,array $p): array
         $spans=array_values(array_filter($run['bays'],static fn($b)=>$b['kind']==='span'));
         $mesh=str_starts_with($style,'mesh');
         $count=count($spans);
-        $meter=$p['types'][$type][1]*$p['heights'][$side['height']]+100*($p['models'][$type][$model][1]+$p['colors'][$side['color']][2]);
+        $meter=fenceMeterPrice($p,$type,$model,$side['color'],$side['height']);
         $factor=in_array($style,['horizontal','vertical','louver'],true)
             ? (100+intdiv(($side['profile']??40)-40,4)+intdiv(40-($side['spacing']??40),4))/100 : 1;
         $catalogRate=$fenceProduct?catalogPrice($fenceProduct,$p):null;
@@ -298,15 +302,15 @@ function fenceMaterialBill(array $side, array $run,array $p): array
                 else $add(...$part);
             }
         } elseif (!$fixed) {
-            $add($mesh?'Panele (w tym docinane)':'Przęsła (w tym docinane)',$count,'szt.',(int)round($meter*$side['module']/100*$factor));
+            $add($mesh?'Panele (w tym docinane)':'Przęsła (w tym docinane)',$count,'szt.',$meter===null?null:(int)round($meter*$side['module']/100*$factor));
         }
         $counts['spans']=$count;
         $counts['cuts']=count(array_filter($spans,static fn($b)=>$b['cut']??false));
         $counts['clamps']=$mesh?$count*6:0;
         $counts['connectors']=$mesh||$style==='comb'?0:$count*4;
         $counts['foundations']=$side['foundation']==='none'?0:$count;
-        $add($mesh?'Obejmy panelowe':'Zestawy mocowań',$mesh?$counts['clamps']:$counts['connectors'],'szt.',$mesh?$s['clamp']:$s['fastener']);
-        if ($counts['foundations']) $add('Podmurówki',$count,'szt.',(int)round($p['foundations'][$side['foundation']][1]*$side['module']*$side['base_height']/20),'foundation');
+        $add($mesh?'Obejmy panelowe':'Zestawy mocowań',$mesh?$counts['clamps']:$counts['connectors'],'szt.',$mesh?$publicRate('design_rates.clamp',$s['clamp']):$publicRate('design_rates.fastener',$s['fastener']));
+        if ($counts['foundations']) $add('Podmurówki',$count,'szt.',$publicRate('foundations.'.$side['foundation'].'.1',(int)round($p['foundations'][$side['foundation']][1]*$side['module']*$side['base_height']/20)),'foundation');
         $postLabels=['start'=>'Słupki początkowe','end'=>'Słupki końcowe','intermediate'=>'Słupki pośrednie','corner'=>'Wspólne słupki narożne','gate'=>'Słupki przy otworach'];
         $groups=[];
         foreach ($run['posts'] as $post) {
@@ -320,12 +324,12 @@ function fenceMaterialBill(array $side, array $run,array $p): array
         foreach ($groups as ['post'=>$post,'qty'=>$qty]) {
             $special=$post['kind']!=='standard';
             $add($special?PLANNER_EQUIPMENT[$post['kind']].' · '.$postLabels[$post['role']]:$postLabels[$post['role']].' · '.$post['section'].' mm',
-                $qty,'szt.',$special?$p['planner']['equipment'][$post['kind']]:$s['posts'][$post['section']]);
-            if ($special&&$side['labor']) $add('Osadzenie słupków specjalnych',$qty,'szt.',$p['planner']['equipment_install'][$post['kind']],'labor');
+                $qty,'szt.',$special?$publicRate('planner.equipment.'.$post['kind'],$p['planner']['equipment'][$post['kind']]):$publicRate('design_rates.posts.'.$post['section'],$s['posts'][$post['section']]));
+            if ($special&&$side['labor']) $add('Osadzenie słupków specjalnych',$qty,'szt.',$publicRate('planner.equipment_install.'.$post['kind'],$p['planner']['equipment_install'][$post['kind']]),'labor');
             $postConcrete+=$qty*$s['concrete_per_post']*($post['kind']==='masonry-post'?2.4:$post['section']/60);
         }
         $counts['concrete']=ceil($postConcrete*100)/100;
-        $add('Beton do osadzenia słupków',$counts['concrete'],'m³',$s['concrete']);
+        $add('Beton do osadzenia słupków',$counts['concrete'],'m³',$publicRate('design_rates.concrete',$s['concrete']));
     }
     foreach ($run['bays'] as $bay) {
         $kind=$bay['kind'];
@@ -341,34 +345,34 @@ function fenceMaterialBill(array $side, array $run,array $p): array
                 catalogBillLine($items,$openingProduct,1,$prices[$width]*100,0,false,'access',$p);
                 if ($side['labor']) catalogBillLine($items,$openingProduct,1,$labor*100,0,true,'labor',$p);
             } else {
-                $add(PLANNER_APERTURES[$kind].' · '.meters($width),1,'szt.',$prices[$width]*100,'access');
-                if ($side['labor']) $add('Montaż bramy',1,'szt.',$labor*100,'labor');
+                $add(PLANNER_APERTURES[$kind].' · '.meters($width),1,'szt.',$publicRate('gates.'.$kind.'.1.'.$width,$prices[$width]*100),'access');
+                if ($side['labor']) $add('Montaż bramy',1,'szt.',$publicRate('gates.'.$kind.'.2',$labor*100),'labor');
             }
             if (($bay['motor']??'none')!=='none') {
                 $motor=$p['motors'][$bay['motor']];
                 $counts['motor']=($counts['motor']??0)+1;
-                $add('Napęd · '.PLANNER_APERTURES[$kind],1,'kpl.',$motor[1][$kind]*100,'motor');
-                if ($side['labor']) $add('Montaż napędu',1,'kpl.',$motor[2][$kind]*100,'labor');
+                $add('Napęd · '.PLANNER_APERTURES[$kind],1,'kpl.',$publicRate('motors.'.$bay['motor'].'.1.'.$kind,$motor[1][$kind]*100),'motor');
+                if ($side['labor']) $add('Montaż napędu',1,'kpl.',$publicRate('motors.'.$bay['motor'].'.2.'.$kind,$motor[2][$kind]*100),'labor');
             }
         } elseif ($kind==='wicket') {
             if ($openingProduct) {
                 catalogBillLine($items,$openingProduct,1,$p['wicket']['rate']*$width,0,false,'access',$p);
                 if ($side['labor']) catalogBillLine($items,$openingProduct,1,$p['wicket']['mounting']*100,0,true,'labor',$p);
             } else {
-                $add('Furtka · '.meters($width),1,'szt.',$p['wicket']['rate']*$width,'access');
-                if ($side['labor']) $add('Montaż furtki',1,'szt.',$p['wicket']['mounting']*100,'labor');
+                $add('Furtka · '.meters($width),1,'szt.',$publicRate('wicket.rate',$p['wicket']['rate']*$width),'access');
+                if ($side['labor']) $add('Montaż furtki',1,'szt.',$publicRate('wicket.mounting',$p['wicket']['mounting']*100),'labor');
             }
         } else {
-            $add('Szlaban · '.meters($width),1,'kpl.',$p['planner']['barrier'][$width],'access');
-            if ($side['labor']) $add('Montaż szlabanu',1,'kpl.',$p['planner']['barrier_install'],'labor');
+            $add('Szlaban · '.meters($width),1,'kpl.',$publicRate('planner.barrier.'.$width,$p['planner']['barrier'][$width]),'access');
+            if ($side['labor']) $add('Montaż szlabanu',1,'kpl.',$publicRate('planner.barrier_install',$p['planner']['barrier_install']),'labor');
         }
     }
     foreach ($run['equipment'] as $entry) {
         $kind=$entry['kind'];
         if (in_array($kind,['special-post','masonry-post'],true)) continue;
         $counts[$kind]=($counts[$kind]??0)+1;
-        $add(PLANNER_EQUIPMENT[$kind],1,'kpl.',$p['planner']['equipment'][$kind],'equipment');
-        if ($side['labor']) $add('Montaż · '.PLANNER_EQUIPMENT[$kind],1,'kpl.',$p['planner']['equipment_install'][$kind],'labor');
+        $add(PLANNER_EQUIPMENT[$kind],1,'kpl.',$publicRate('planner.equipment.'.$kind,$p['planner']['equipment'][$kind]),'equipment');
+        if ($side['labor']) $add('Montaż · '.PLANNER_EQUIPMENT[$kind],1,'kpl.',$publicRate('planner.equipment_install.'.$kind,$p['planner']['equipment_install'][$kind]),'labor');
     }
     foreach ($side['extras']??[] as $extra) {
         $product=catalogSelected($p,$extra);
@@ -381,9 +385,9 @@ function fenceMaterialBill(array $side, array $run,array $p): array
             catalogBillLine($items,$fenceProduct,$fenceProduct['unit']==='m'?$run['span_cm']/100:$counts['spans'],
                 $p['mounting'][$type]*100,0,true,'labor',$p);
         } else {
-            $add('Montaż ogrodzenia',$run['span_cm']/100,'m',$p['mounting'][$type]*100,'labor');
+            $add('Montaż ogrodzenia',$run['span_cm']/100,'m',$publicRate('mounting.'.$type,$p['mounting'][$type]*100),'labor');
         }
-        $add('Przygotowanie terenu',$run['span_cm']/100,'m',$s['prep'][$side['ground']],'prep');
+        $add('Przygotowanie terenu',$run['span_cm']/100,'m',estimateRate($p,'design_rates.prep.'.$side['ground'],$s['prep'][$side['ground']],true),'prep');
     }
     return [$items,$counts];
 }
@@ -411,7 +415,7 @@ function plannerEstimate(array $project,array $p): array
         $byType[$label]['net']=($byType[$label]['net']??0)+$net;
     }
     $transport=[];
-    if ($items) plannerItem($transport,'Transport w jedną stronę',$project['distance']/100,'km',$p['design_rates']['transport'],'transport');
+    if ($items) plannerItem($transport,'Transport w jedną stronę',$project['distance']/100,'km',estimateRate($p,'design_rates.transport',$p['design_rates']['transport']),'transport');
     foreach ($transport as $line) $items[]=$line+['edge'=>0];
     $groups=['materials'=>0,'foundation'=>0,'access'=>0,'motor'=>0,'equipment'=>0,'labor'=>0,'prep'=>0,'transport'=>0];
     foreach ($items as $item) $groups[$item['group']]+=$item['amount'];
@@ -441,7 +445,7 @@ function plannerVariants(array $project,array $p): array
         }
         unset($edge);
         $cost=plannerEstimate($option,$p);
-        $choices[$key]=['label'=>$label,'net'=>$cost['net'],'vat'=>$cost['vat'],'total'=>$cost['total']];
+        $choices[$key]=['label'=>$label,'net'=>$cost['net'],'vat'=>$cost['vat'],'total'=>$cost['total'],'pending'=>$cost['pending']];
     }
     return $choices;
 }

@@ -3,3 +3,4 @@
 | Etap | Zakres | Weryfikacja |
 | --- | --- | --- |
 | 1008.1 | Audyt bazowy, mapa fraz, canonical, metadane, sitemap, robots, przekierowania i tryby indeksowania | Test reguł SEO, składni PHP, odczyt nagłówków i statusów w podglądzie oraz w lokalnym PHP CGI z trybem produkcyjnym oraz testy regresji PHP |
+| 1008.2 | Strona główna, 17 stron usług, 5 konfiguratorów z treścią HTML, karty produktów i cennik zatwierdzonych stawek | Chromium bez JavaScript i WebGL, 7 zestawów testów PHP oraz zatwierdzenie i wycofanie stawki w osobnym środowisku CGI |

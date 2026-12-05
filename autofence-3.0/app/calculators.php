@@ -138,6 +138,7 @@ function calculateTool(string $slug, array $calculator, array $pricing, array $q
     $labor = 0;
     $configure = null;
     $vat = null;
+    $pending = false;
     $configuration = null;
     if (isset($calculator['types'])) {
         $extra=$input['type']==='joniec'
@@ -149,6 +150,7 @@ function calculateTool(string $slug, array $calculator, array $pricing, array $q
         $materials = $estimate['materials'];
         $labor = $estimate['labor'];
         $vat = $estimate['vat']??null;
+        $pending = !empty($estimate['pending']);
         $configure = '/konfigurator?' . http_build_query(fenceFields($configuration));
     } elseif ($slug === 'panele-i-slupki') {
         $perRun = intdiv($length + (int)$input['width'] - 1, (int)$input['width']);
@@ -165,24 +167,32 @@ function calculateTool(string $slug, array $calculator, array $pricing, array $q
         if ($input['type']==='joniec') {
             $configuration=fenceConfiguration($input+['labor'=>'1','basis'=>'total'],$pricing);
             if ($configuration===null) return [$input,null,'Podana długość nie mieści konstrukcji ogrodzenia.'];
-            $labor=estimateFence($configuration,$pricing)['labor'];
+            $estimate=estimateFence($configuration,$pricing);
+            $labor=$estimate['labor'];
+            $pending=!empty($estimate['pending']);
             $configure='/konfigurator?'.http_build_query(fenceFields($configuration));
         } else {
-            $labor = meterRate($length, $pricing['mounting'][$input['type']] * $pricing['ground'][$input['ground']][1]);
+            $rate = estimateRate($pricing,'mounting.'.$input['type'],$pricing['mounting'][$input['type']] * $pricing['ground'][$input['ground']][1]);
+            $labor = $rate === null ? null : meterRate($length, $rate);
         }
     } elseif ($slug === 'brama') {
         $gate = $pricing['gates'][$input['gate']];
-        $materials = $gate[1][$input['width']] * 100;
-        $labor = (int)$input['labor'] * $gate[2] * 100;
+        $materials = estimateRate($pricing,'gates.'.$input['gate'].'.1.'.$input['width'],$gate[1][$input['width']] * 100);
+        $labor = $input['labor'] === '1' ? estimateRate($pricing,'gates.'.$input['gate'].'.2',$gate[2] * 100) : 0;
     } elseif ($slug === 'automatyka') {
         $motor = $pricing['motors'][$input['motor']];
-        $materials = $motor[1][$input['gate']] * (int)$input['count'] * 100;
-        $labor = (int)$input['labor'] * $motor[2][$input['gate']] * (int)$input['count'] * 100;
+        $key = 'motors.'.$input['motor'];
+        $materials = estimateRate($pricing,$key.'.1.'.$input['gate'],$motor[1][$input['gate']] * (int)$input['count'] * 100);
+        $labor = $input['labor'] === '1' ? estimateRate($pricing,$key.'.2.'.$input['gate'],$motor[2][$input['gate']] * (int)$input['count'] * 100) : 0;
     }
-    $lines=['Materiały / urządzenia' => money($materials), 'Robocizna' => money($labor)];
-    if ($vat!==null) $lines+=['Netto'=>money($materials+$labor),'VAT'=>money($vat)];
+    $pending = $pending || $materials === null || $labor === null;
+    $known = (int)$materials + (int)$labor;
+    $format = static fn(?int $amount): string => $amount === null || ($pending && !$amount) ? 'Do wyceny' : money($amount);
+    $lines=['Materiały / urządzenia'=>$format($materials),'Robocizna'=>$format($labor)];
+    if ($vat!==null && $known) $lines+=['Netto'=>money($known),'VAT'=>money($vat)];
     return [$input, [
-        'value' => money($materials + $labor + ($vat??0)), 'label' => $vat===null?'Koszt orientacyjny':'Orientacyjne brutto',
+        'value'=>$known || !$pending ? money($known + ($vat??0)) : 'Indywidualna wycena',
+        'label'=>$pending ? 'Stawki dostępne dla tego wariantu' : ($vat===null?'Koszt orientacyjny':'Orientacyjne brutto'),
         'lines' => $lines,
         'configure' => $configure,
     ], null];
