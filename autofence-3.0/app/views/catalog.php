@@ -81,4 +81,5 @@ $link=static function(array $more=[]) use ($filterRoute,$filterQuery): string {
             <?php if ($activeCategory['family']): ?><a class="text-link" href="/konfigurator?type=<?= e($activeCategory['family']) ?>">Dopasuj parametry w konfiguratorze <?= icon('arrow') ?></a><?php endif; ?></section><?php endif; ?>
         <?php endif; ?>
     </div>
+    <?php require __DIR__.'/seo-copy.php'; ?>
 </main>

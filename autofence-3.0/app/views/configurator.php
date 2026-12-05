@@ -120,4 +120,5 @@ $joniecSettings=$configuration['joniec']??joniecDefaults($pricing['joniec']);
             <li><a class="text-link" href="/konfigurator/<?= e($slug) ?>"><?= e($tool[0]) ?></a></li>
         <?php endforeach; ?></ul>
     </section>
+    <?php require __DIR__.'/seo-copy.php'; ?>
 </main>

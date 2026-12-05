@@ -153,7 +153,7 @@ function catalogPage(?CatalogStore $store,string $path,array $pricing,array $con
     $results=$store?$store->listing($filters):['rows'=>[],'pages'=>1,'total'=>0,'page'=>1];
     $availability=$store?$store->availability():[];
     if ($config['seo_state']['index']) {
-        $groups = seoSitemapGroups([], [], $store, $config['redirects'], $config['gone']);
+        $groups = seoSitemapGroups([], [], $store, $config['seo_redirects_active'], $config['gone'], [], $config['seo_pages']);
         $data['noindex'] = !array_key_exists($path, $groups['produkty'] ?? []);
     }
     return $data+compact('filters','category','categories','results','availability');

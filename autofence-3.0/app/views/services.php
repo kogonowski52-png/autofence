@@ -9,4 +9,5 @@
             </article>
         <?php endforeach; ?>
     </div>
+    <?php require __DIR__.'/seo-copy.php'; ?>
 </main>

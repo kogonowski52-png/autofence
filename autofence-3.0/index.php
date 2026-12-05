@@ -29,6 +29,8 @@ require __DIR__ . '/app/seo/technical.php';
 require __DIR__ . '/app/seo/services.php';
 require __DIR__ . '/app/seo/prices.php';
 require __DIR__ . '/app/seo/locations.php';
+require __DIR__ . '/app/seo/management.php';
+require __DIR__ . '/app/seo/search-console.php';
 
 $requestPath = explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0];
 $path = rtrim($requestPath, '/') ?: '/';
@@ -66,6 +68,8 @@ if ($path==='/klient'||str_starts_with($path,'/klient/')) {
     return;
 }
 $config['seo_settings'] = seoSettings($catalog);
+$config['seo_legacy_redirects'] = $config['redirects'];
+$config['redirects'] = array_replace($config['redirects'], $config['seo_settings']['redirects'] ?? []);
 $config['seo_state'] = seoIndexState($config, $config['seo_settings'], $_SERVER['HTTP_HOST'] ?? '', PHP_SAPI,
     (bool)getenv('CODEX_CLOUD_ENVIRONMENT_ID'));
 if (!$config['seo_state']['index'] || seoProtected($path)) header('X-Robots-Tag: noindex, nofollow');
@@ -134,6 +138,22 @@ foreach (array_keys($toolPages) as $slug) $publicPaths[] = '/konfigurator/'.$slu
 foreach (array_keys($calculators) as $slug) $publicPaths[] = '/kalkulatory/' . $slug;
 foreach (array_keys($articles) as $slug) $publicPaths[] = '/poradniki/' . $slug;
 $reading = in_array($method, ['GET','HEAD'], true);
+$exists = static function(string $target) use ($publicPaths, $townPaths, $projects, $catalog): bool {
+    if (in_array($target, $publicPaths, true) || array_key_exists($target, $townPaths) || $target === '/realizacje'
+        || (str_starts_with($target, '/realizacje/') && isset($projects[substr($target, strlen('/realizacje/'))]))) return true;
+    if ($target === '/katalog') return $catalog !== null;
+    if (!str_starts_with($target, '/katalog/') || !$catalog) return false;
+    $parts = explode('/', $target);
+    return count($parts) === 3 ? isset($catalog->categories()[$parts[2]]) : isset($catalog->seoProducts()[$target]);
+};
+$config['seo_path_exists'] = $exists;
+$config['seo_redirects_active'] = [];
+foreach ($config['redirects'] as $source=>$unused) {
+    $target = seoRedirectTarget($source,$config['redirects'],$config['gone'],$exists);
+    if ($target !== null) $config['seo_redirects_active'][$source] = $target;
+}
+$config['seo_pages'] = seoManagedPages($catalog);
+$sitemap = static fn(array $pages = []): array => seoSitemapGroups($publicPaths,$projects,$catalog,$config['seo_redirects_active'],$config['gone'],$townPaths,$pages);
 if ($reading && $path === '/robots.txt') {
     header('Content-Type: text/plain; charset=UTF-8');
     echo seoRobots($config['seo_state']['index']);
@@ -141,7 +161,7 @@ if ($reading && $path === '/robots.txt') {
 }
 if ($reading && ($path === '/sitemap.xml' || in_array($path, SEO_SITEMAPS, true))) {
     $document = $config['seo_state']['index']
-        ? seoXml(seoSitemapGroups($publicPaths, $projects, $catalog, $config['redirects'], $config['gone'], $townPaths), $path)
+        ? seoXml($sitemap($config['seo_pages']), $path)
         : null;
     if ($document !== null) {
         header('Content-Type: application/xml; charset=UTF-8');
@@ -149,20 +169,9 @@ if ($reading && ($path === '/sitemap.xml' || in_array($path, SEO_SITEMAPS, true)
         return;
     }
 }
-if ($reading && isset($config['redirects'][$path])) {
-    $exists = static function(string $target) use ($publicPaths, $townPaths, $projects, $catalog): bool {
-        if (in_array($target, $publicPaths, true) || array_key_exists($target, $townPaths) || $target === '/realizacje'
-            || (str_starts_with($target, '/realizacje/') && isset($projects[substr($target, strlen('/realizacje/'))]))) return true;
-        if ($target === '/katalog') return $catalog !== null;
-        if (!str_starts_with($target, '/katalog/') || !$catalog) return false;
-        $parts = explode('/', $target);
-        return count($parts) === 3 ? isset($catalog->categories()[$parts[2]]) : isset($catalog->seoProducts()[$target]);
-    };
-    $target = seoRedirectTarget($path, $config['redirects'], $config['gone'], $exists);
-    if ($target !== null) {
-        seoRedirect($target);
-        return;
-    }
+if ($reading && isset($config['seo_redirects_active'][$path])) {
+    seoRedirect($config['seo_redirects_active'][$path]);
+    return;
 }
 if ($method !== 'GET' && $method !== 'HEAD' && !($method === 'POST' && in_array($path,['/wycena','/instalator','/administracja'],true))) {
     header('Allow: ' . ($path === '/wycena' ? 'GET, HEAD, POST' : 'GET, HEAD'));
@@ -328,6 +337,10 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
                 $salesAdmin=erpInstallerPanel($store->db,$admin['installer'],$admin['versions'],$method);
                 if ($salesAdmin['responded']) return;
             } elseif ($salesEnabled&&(isset(SALES_MODULES[$module])||erpModuleReady($module,$admin['versions']))) {
+                if ($module === 'seo-centrum') {
+                    $config['seo_inventory'] = seoFlatInventory($sitemap());
+                    $config['seo_index_inventory'] = seoFlatInventory($sitemap($config['seo_pages']));
+                }
                 $salesAdmin=salesAdmin($store->db,$config,$adminPricing,$module,$method,$admin['versions'],$access);
                 if ($salesAdmin['responded']) return;
             } else {
@@ -369,7 +382,22 @@ if ($statusOk && $page['view'] !== 'error') {
         seoRedirect($canonicalPath);
         return;
     }
+    $editor = $config['seo_pages'][$canonicalPath] ?? [];
+    if (!$protected && $editor) {
+        $page = array_replace($page, array_intersect_key($editor, array_flip(['title','description','heading','lead'])));
+        $page['editor'] = $editor;
+        if (!empty($editor['related']) && !$exists($editor['related'])) unset($page['editor']['related']);
+        if (!empty($editor['canonical'])) {
+            $destination = $editor['canonical'];
+            $inventory = seoFlatInventory($sitemap($config['seo_pages']));
+            if (isset($inventory[$destination])) $page['canonical_path'] = $destination;
+            $page['noindex'] = true;
+            $page['no_schema'] = true;
+        }
+        if (!empty($editor['noindex'])) $page['noindex']=true;
+    }
 }
+if ($method === 'GET' && !$protected && !$config['seo_state']['maintenance'] && http_response_code() === 404) seoRemember404($catalog,$path);
 $page['robots'] = !$config['seo_state']['index'] || !$statusOk || $protected ? 'noindex, nofollow'
     : (($_GET || !empty($page['noindex'])) ? 'noindex, follow' : null);
 if ($protected && (!empty($page['private']) || in_array($path, ['/administracja','/instalator','/wycena','/koszyk-wyceny','/porownywarka'], true))) {

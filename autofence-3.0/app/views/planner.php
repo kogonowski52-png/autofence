@@ -156,4 +156,5 @@ $plannerConfig=[
         </div>
         <p class="planner-related"><a class="text-link" href="/konfigurator">Konfigurator pojedynczego ogrodzenia 3D <?= icon('arrow') ?></a><a class="text-link" href="/kalkulatory">Kalkulatory materiałów i montażu <?= icon('arrow') ?></a><a class="text-link" href="/poradniki/brama-przesuwna-czy-dwuskrzydlowa">Jak rozplanować bramę <?= icon('arrow') ?></a><a class="text-link" href="/realizacje">Realizacje ogrodzeń <?= icon('arrow') ?></a><a class="text-link" href="/wycena">Indywidualna wycena <?= icon('arrow') ?></a></p>
     </section>
+    <?php require __DIR__.'/seo-copy.php'; ?>
 </main>

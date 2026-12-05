@@ -41,7 +41,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <?php endif; ?>
 <link rel="stylesheet" href="/assets/build-1003.css?v=1003">
 <link rel="stylesheet" href="/assets/build-1004.css?v=1004">
-<link rel="stylesheet" href="/assets/build-1008.css?v=1008.3">
+<link rel="stylesheet" href="/assets/build-1008.css?v=1008.4">
 <?php if (str_starts_with($page['view'],'catalog')||in_array($page['view'],['planner','configurator','admin','project','projects','comb-landing'],true)): ?>
 <link rel="stylesheet" href="/assets/build-1005.css?v=1005">
 <script type="module" src="/assets/catalog.js?v=1005"></script>
@@ -55,6 +55,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <?php endif; ?>
 <script type="module" src="/assets/catalog-admin.js?v=1005"></script>
 <?php if (isset($salesAdmin)): ?><script type="module" src="/assets/sales-editor.js?v=1006"></script><?php endif; ?>
+<?php if (($salesAdmin['module'] ?? '')==='seo-centrum'): ?><script src="/assets/seo-panel.js?v=1008.4" defer></script><?php endif; ?>
 <?php endif; ?>
 <?php if (in_array($page['view'],['configurator','planner'],true)): ?><link rel="stylesheet" href="/assets/joniec.css?v=1005"><?php endif; ?>
 <?php if ($page['view'] === 'configurator'): ?>

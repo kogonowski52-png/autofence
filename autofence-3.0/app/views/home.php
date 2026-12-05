@@ -2,8 +2,8 @@
     <section class="hero" aria-labelledby="hero-title">
         <img class="hero-photo" src="/assets/hero-1920.webp" srcset="/assets/hero-480.webp 480w, /assets/hero-768.webp 768w, /assets/hero-1280.webp 1280w, /assets/hero-1920.webp 1920w" sizes="100vw" width="1920" height="586" alt="Front posesji z ciemną bramą i słupkami z jasnych bloczków" fetchpriority="high">
         <div class="hero-inner">
-            <h1 id="hero-title">Ogrodzenia i bramy<br> na wymiar w Łomży</h1>
-            <p>Produkujemy, dobieramy i montujemy ogrodzenia, bramy oraz automatykę. Zacznij od wymiarów swojej posesji lub zamów pomiar.</p>
+            <h1 id="hero-title"><?php if (isset($page['heading'])): ?><?= e($page['heading']) ?><?php else: ?>Ogrodzenia i bramy<br> na wymiar w Łomży<?php endif; ?></h1>
+            <p><?= e($page['lead'] ?? 'Produkujemy, dobieramy i montujemy ogrodzenia, bramy oraz automatykę. Zacznij od wymiarów swojej posesji lub zamów pomiar.') ?></p>
             <div class="hero-actions">
                 <a class="button" href="/wycena"><?= icon('calc') ?> Darmowa wycena <?= icon('arrow') ?></a>
                 <a class="button outline light" href="/konfigurator"><?= icon('panel') ?> Konfigurator 3D</a>
@@ -119,6 +119,7 @@
             </div>
         </div>
     </section>
+    <?php require __DIR__.'/seo-copy.php'; ?>
 </main>
 <?php foreach ($cards as $i => [, $name, $image, , $slugs]): ?>
     <dialog id="oferta-<?= $i ?>" aria-labelledby="category-title-<?= $i ?>">

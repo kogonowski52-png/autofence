@@ -67,4 +67,5 @@
         <?php endif; ?>
         <p class="section-note">Wybrane zdjęcia udostępnione przez właściciela galerii <a class="text-link" href="https://bramtex.pl/naszerealizacje">Bramtex</a>.</p>
     </div>
+    <?php require __DIR__.'/seo-copy.php'; ?>
 </main>

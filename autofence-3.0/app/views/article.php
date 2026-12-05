@@ -10,4 +10,5 @@
             <a class="button" href="<?= e($article['link']) ?>"><?= e($article['action']) ?> <?= icon('arrow') ?></a>
         </div>
     </article>
+    <?php require __DIR__.'/seo-copy.php'; ?>
 </main>

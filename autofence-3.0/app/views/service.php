@@ -46,4 +46,5 @@
             <a class="button" href="<?= e('/wycena?'.http_build_query(['typ'=>'inwestycja','usluga'=>$service['slug']])) ?>">Otwórz formularz wyceny <?= icon('arrow') ?></a>
         </section>
     </div>
+    <?php require __DIR__.'/seo-copy.php'; ?>
 </main>

@@ -97,10 +97,11 @@ function seoPublicImage(mixed $value, ?CatalogStore $catalog): string
     return $extension && is_file(__DIR__.'/../../storage/catalog-media/'.substr($image, 7).'.'.$extension) ? $image : '';
 }
 
-function seoSitemapGroups(array $public, array $projects, ?CatalogStore $catalog, array $redirects, array $gone, array $cities = []): array
+function seoSitemapGroups(array $public, array $projects, ?CatalogStore $catalog, array $redirects, array $gone, array $cities = [], array $pages = []): array
 {
     $allowed = static fn(string $path): bool => seoPath($path) !== null && !seoProtected($path)
-        && !array_key_exists($path, $redirects) && !in_array($path, $gone, true);
+        && !array_key_exists($path, $redirects) && !in_array($path, $gone, true)
+        && empty($pages[$path]['noindex']) && empty($pages[$path]['canonical']);
     $groups = array_fill_keys(array_keys(SEO_SITEMAPS), []);
     foreach ($public as $path) {
         if ($allowed($path)) $groups['uslugi'][$path] = null;
@@ -121,6 +122,14 @@ function seoSitemapGroups(array $public, array $projects, ?CatalogStore $catalog
     foreach ($cities as $path=>$lastmod) {
         if ($allowed($path)) $groups['miejscowosci'][$path] = $lastmod;
     }
+    foreach ($groups as &$entries) {
+        foreach ($entries as $path=>&$lastmod) {
+            $update = $pages[$path]['updated_at'] ?? null;
+            if ($update !== null && ($lastmod === null || $update > $lastmod)) $lastmod = $update;
+        }
+        unset($lastmod);
+    }
+    unset($entries);
     return array_filter($groups);
 }
 
@@ -214,7 +223,5 @@ function seoSaveMode(PDO $db, array $config, array $post, int $actor): void
     if ($mode === 'production' && (($post['confirm'] ?? '') !== '1' || !$config['seo_state']['can_index'])) {
         throw new DomainException('Potwierdź indeksowanie na produkcyjnej domenie AutoFence.');
     }
-    $settings = $config['seo_settings'];
-    $settings['mode'] = $mode;
-    seoSaveSettings($db, $settings, $actor);
+    seoUpdateSettings($db,$actor,static fn(array $settings): array => ['mode'=>$mode]+$settings);
 }

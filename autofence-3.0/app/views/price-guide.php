@@ -38,4 +38,5 @@
         <section class="offer-cta"><div><h2>Wycena całego ogrodzenia</h2><p>Uwzględnij przejścia, narożniki, fundament, dojazd i prace ziemne. Podaj miejscowość, wymiary, oczekiwaną wysokość oraz zakres robocizny.</p></div>
             <a class="button" href="/wycena?typ=inwestycja">Przejdź do formularza <?= icon('arrow') ?></a></section>
     </div>
+    <?php require __DIR__.'/seo-copy.php'; ?>
 </main>

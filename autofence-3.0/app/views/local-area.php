@@ -17,4 +17,5 @@
         <section class="offer-cta"><div><h2>Zapytanie o pomiar</h2><p>Podaj wymiary, dogodny termin i zakres prac. Możesz dołączyć szkic i zdjęcia.</p></div>
             <a class="button" href="<?= e('/wycena?'.http_build_query(['typ'=>'pomiar','miasto'=>$town['slug']])) ?>">Zamów pomiar <?= icon('arrow') ?></a></section>
     </div>
+    <?php require __DIR__.'/seo-copy.php'; ?>
 </main>

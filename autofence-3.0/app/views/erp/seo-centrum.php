@@ -1,11 +1,32 @@
-<?php if (in_array('1008.3',$versions,true)): ?>
+<?php
+$seoTabs = ['pulpit'=>'Pulpit SEO','strony'=>'Podstrony i meta tagi','uslugi'=>'Usługi','produkty'=>'Produkty',
+    'miejscowosci'=>'Miejscowości','realizacje'=>'Realizacje','przekierowania'=>'Przekierowania',
+    'mapy'=>'Canonical, sitemap i schema','frazy'=>'Słowa kluczowe','audyt'=>'Linkowanie i błędy 404',
+    'search-console'=>'Search Console','cennik'=>'Stawki publiczne','indeksowanie'=>'Indeksowanie'];
+if (!in_array('1008.4',$versions,true)) $seoTabs = array_intersect_key($seoTabs,array_flip(['pulpit','miejscowosci','cennik','indeksowanie']));
+$seoTab = catalogKey($_GET['sekcja'] ?? '');
+if (!isset($seoTabs[$seoTab])) $seoTab = 'pulpit';
+?>
 <nav class="af-actions" aria-label="Centrum SEO">
-    <a class="af-quiet" href="<?= e(salesUrl('seo-centrum')) ?>">Indeksowanie</a>
-    <a class="af-quiet" href="<?= e(salesUrl('seo-centrum',['sekcja'=>'cennik'])) ?>#cennik-publiczny">Stawki publiczne</a>
-    <a class="af-quiet" href="<?= e(salesUrl('seo-centrum',['sekcja'=>'miejscowosci'])) ?>#miejscowosci">Miejscowości</a>
-    <a class="af-quiet" href="<?= e(salesUrl('realizacje')) ?>">Realizacje</a>
+    <?php foreach ($seoTabs as $key=>$label): ?><a class="af-quiet" href="<?= e(salesUrl('seo-centrum',['sekcja'=>$key])) ?>" <?= $key===$seoTab?'aria-current="page"':'' ?>><?= e($label) ?></a><?php endforeach; ?>
 </nav>
-<?php if (($_GET['sekcja'] ?? '') === 'miejscowosci'): require __DIR__.'/seo-locations.php'; return; endif; ?>
+<?php
+if ($seoTab === 'miejscowosci' && in_array('1008.3',$versions,true)) { require __DIR__.'/seo-locations.php'; return; }
+if (in_array($seoTab,['strony','uslugi','produkty','realizacje'],true)) { require __DIR__.'/seo-pages.php'; return; }
+if (in_array($seoTab,['mapy','przekierowania','audyt'],true)) { require __DIR__.'/seo-audit.php'; return; }
+if ($seoTab === 'search-console') { require __DIR__.'/seo-search.php'; return; }
+if ($seoTab === 'frazy') { require __DIR__.'/seo-keywords.php'; return; }
+?>
+<?php if ($seoTab === 'pulpit'): ?>
+<section class="af-panel">
+    <h2>Stan publicznej witryny</h2>
+    <dl class="af-summary">
+        <dt>Adresy kwalifikujące się do sitemap</dt><dd><?= count($config['seo_index_inventory'] ?? []) ?></dd>
+        <dt>Reguły meta i treści</dt><dd><?= count($config['seo_pages'] ?? []) ?></dd>
+        <dt>Przekierowania aktywne</dt><dd><?= count($config['seo_redirects_active'] ?? []) ?></dd>
+        <dt>Opublikowane miejscowości</dt><dd><?= count($towns) ?></dd>
+    </dl>
+</section>
 <?php endif; ?>
 <?php $seoState = $config['seo_state']; ?>
 <section class="af-panel">

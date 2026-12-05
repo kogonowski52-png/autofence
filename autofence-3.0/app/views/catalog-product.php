@@ -50,4 +50,5 @@ $serviceUrl = seoServiceForCategory($product['category']);
         <?php $examples=array_slice(array_filter($projects,static fn($p)=>$p['kind']===($product['spec']['params']['type']??'')||$p['kind']===($category['family']?:'none')||($category['family']==='grzebieniowe'&&$p['slug']==='pionowe-profile-wjazdu')),0,3);
         if ($examples): ?><section class="tool-card catalog-related"><h2>Powiązane realizacje Bramtex</h2><ul><?php foreach ($examples as $example): ?><li><a href="/realizacje/<?= e($example['slug']) ?>"><?= e($example['title']) ?></a></li><?php endforeach; ?></ul></section><?php endif; ?>
     </div>
+    <?php require __DIR__.'/seo-copy.php'; ?>
 </main>

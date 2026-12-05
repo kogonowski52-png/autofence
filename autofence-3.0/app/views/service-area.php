@@ -43,4 +43,5 @@
             </form>
         </section>
     </div>
+    <?php require __DIR__.'/seo-copy.php'; ?>
 </main>

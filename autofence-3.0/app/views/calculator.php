@@ -63,4 +63,5 @@
             </section>
         </div>
     </div>
+    <?php require __DIR__.'/seo-copy.php'; ?>
 </main>
