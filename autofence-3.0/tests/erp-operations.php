@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-function testErpOperations(PDO $db,int $actor,int $client,int $quote,int $offerId): int
+function testErpOperations(PDO $db,int $actor,int $client,int $quote,int $offerId): array
 {
     global $pricing;
     $crewA=erpSaveRoster($db,'erp-crew-save',['name'=>'Ekipa A','active'=>'1'],$actor);
@@ -39,7 +39,7 @@ function testErpOperations(PDO $db,int $actor,int $client,int $quote,int $offerI
     erpAssert((bool)erpInstallerJob($db,$employee,$job),'Worker cannot see own job.');
     erpAssert(salesOne($db,crmDealSelect().' WHERE q.id=?',[$quote])['stage']==='installation','Job stage and CRM are inconsistent.');
     erpReject(static fn()=>erpUpdateJob($db,array_replace($jobFields,['version'=>2,'status'=>'closed','progress'=>100]),$actor),'Unconfirmed handover was closed.');
-    erpJobLog($db,['id'=>$job,'kind'=>'work','employee_id'=>$employee,'entry_date'=>'2027-01-21','minutes'=>90,'body'=>'Montaż słupków'],[],$installer,$employee);
+    erpJobLog($db,['id'=>$job,'kind'=>'work','employee_id'=>$employee,'entry_date'=>(new DateTimeImmutable('today',erpWarsaw()))->format('Y-m-d'),'minutes'=>90,'body'=>'Montaż słupków'],[],$installer,$employee);
     erpAssert((int)salesQuery($db,'SELECT cost_cents FROM af_erp_job_logs WHERE job_id=?',[$job])->fetchColumn()===13350,'Labor cost did not preserve the recorded rate.');
 
     $entry=['title'=>'Montaż przy Testowej','kind'=>'installation','starts_at'=>'2027-01-21T10:00','ends_at'=>'2027-01-21T13:00','job_id'=>$job];
@@ -62,5 +62,5 @@ function testErpOperations(PDO $db,int $actor,int $client,int $quote,int $offerI
     ]],salesSettings($db),$actor);
     erpAssert(erpJob($db,$job)['snapshot']===$jobRow['snapshot'], 'A revised offer modified the accepted snapshot in the job.');
     echo "OK ekipy, pomiar i PDF, konwersja oferty, migawka, kalendarz i zakres montera\n";
-    return $job;
+    return [$job,$measurement];
 }

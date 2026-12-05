@@ -49,9 +49,15 @@
 - Potrzeby materiałowe można pobrać z przyjętej oferty, RMS lub rozkroju po wskazaniu pozycji i zgodnego indeksu. Zamówienia obliczają niedobór po uwzględnieniu wydania, rezerwacji i otwartych dostaw. Odbiór całości księguje wszystkie przyjęcia w jednej transakcji.
 - Przeszły testy PHP i Chromium. Dwa równoczesne żądania wydania ostatniej sztuki dały jedno wydanie. Testy objęły blokady rezerwacji, podwójny odbiór i niezmienny rozkrój. Lokalny SMTP przyjął zatwierdzone zamówienie z załączonym PDF. Podgląd na porcie 3000 odpowiada.
 
+## 1007.4 — finanse, rentowność i protokoły
+
+- Migracja 1007.4 dodaje ewidencję należności, wpłat netto i brutto, kosztów oraz zatwierdzonych prac dodatkowych. Zapis, ponowienie i korekta mają audyt. Historia rozchodu oraz dziennik pracy wchodzą do kosztów realizacji.
+- Karta finansowa rozróżnia wartość umowy, pozostałą należność, rzeczywiste środki, koszty, wynik, marżę i narzut. Dashboard pokazuje okresowe wpłaty i koszty. Terminy otwartych płatności są widoczne w kalendarzu.
+- Panel dokumentów generuje 15 typów PDF i pozwala zmieniać ich tytuł, wprowadzenie, sekcję ustaleń oraz zakończenie. Ustalenia są zapisywane przy konkretnym dokumencie, a dane techniczne i finansowe pochodzą z rzeczywistych rekordów.
+- Przeszły testy PHP i Chromium. Sprawdzono wiązanie wpłat z należnością, duplikaty, korektę, wartości netto i brutto oraz wszystkie 15 typów PDF. Sprawdzono też zmieniony szablon i treść protokołu w pobranym pliku. Podgląd na porcie 3000 odpowiada.
+
 ## Otwarte podetapy
 
-4. **1007.4** — finanse, rentowność i dokumenty PDF.
 5. **1007.5** — strefa klienta, serwis i przetargi.
 6. **1007.6** — użytkownicy, uprawnienia, powiadomienia i bezpieczeństwo.
 7. **1007.7** — pełna regresja, weryfikacja migracji i nowej instalacji, optymalizacja, instrukcje home.pl, pakiety instalacyjne i aktualizacyjne, zrzuty, dokumenty, Git Bundle i wydanie GitHub.

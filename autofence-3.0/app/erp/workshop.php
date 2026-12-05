@@ -58,19 +58,18 @@ function erpSetWorkshopStage(PDO $db,array $post,int $actor): int
     });
 }
 
-function erpWorkshopPdf(array $order): string
+function erpWorkshopPdf(array $order,array $template=[],bool $cutOnly=false): string
 {
     $snapshot=salesReadJson($order['snapshot']);
     $result=$snapshot['result'];
-    $label='Karta produkcyjna';
-    $pdf=new SalesPdf($label,'PROD/'.$order['id'],true);
-    $pdf->SetCreator('AutoFence 3.0 Build 1007',true);
-    $pdf->heading($label,22);
+    $label=$cutOnly?'Karta rozkroju':'Karta produkcyjna';
+    $pdf=new SalesPdf($template['title']??$label,'PROD/'.$order['id'],true);
+    erpDocIntro($pdf,$template,$label);
     $pdf->paragraph($order['title']."\n".$result['product'].' · realizacja #'.$order['job_id']);
     $pdf->paragraph('Zapotrzebowanie na stal: '.number_format($result['totals']['stock_weight'],2,',',' ').' kg. Masa detali: '.
         number_format($result['totals']['weight'],2,',',' ').' kg.');
     $pdf->paragraph('Kalkulacja warsztatowa. Wymiary i nośność wymagają potwierdzenia w projekcie konstrukcyjnym.');
-    if ($order['fittings']!=='') { $pdf->heading('Okucia'); $pdf->paragraph($order['fittings']); }
+    if (!$cutOnly&&$order['fittings']!=='') { $pdf->heading('Okucia'); $pdf->paragraph($order['fittings']); }
     foreach ($result['profiles'] as $profile) {
         $pdf->heading($profile['section'].' · '.$profile['dimensions'],11);
         $pdf->paragraph($profile['material'].' · odcinek handlowy '.($profile['stock']/10).' mm');
@@ -98,5 +97,5 @@ function erpWorkshopPdf(array $order): string
         }
         $pdf->grid([['Odcinek',20],['Elementy i długości',110],['Resztka',25],['Rzaz',23]],$rows);
     }
-    return $pdf->Output('S');
+    return erpDocEnd($pdf,$template);
 }

@@ -20,6 +20,7 @@ if ($job):
     <div class="af-panel-top"><div><h2><?= e($job['title']) ?></h2>
         <p><?= e($job['number'].' · '.$job['address']) ?></p></div>
         <div class="af-actions">
+            <?php if (in_array('1007.4',$versions,true)): ?><a class="af-quiet" href="<?= e(salesUrl('finanse',['id'=>$id])) ?>">Rozliczenie</a><?php endif; ?>
             <?php if ($job['offer_id']): ?><a class="af-quiet" href="<?= e(salesUrl('oferty',['id'=>$job['offer_id'],'rewizja'=>$job['offer_revision']])) ?>">Oferta v<?= (int)$job['offer_revision'] ?></a><?php endif; ?>
             <?php if ($job['client_id']): ?><a class="af-quiet" href="<?= e(salesUrl('klienci',['id'=>$job['client_id']])) ?>">Klient</a><?php endif; ?>
             <?php if ($job['measurement_id']): ?><a class="af-quiet" href="<?= e(salesUrl('pomiary',['id'=>$job['measurement_id']])) ?>">Pomiar</a><?php endif; ?>
@@ -88,6 +89,13 @@ if ($job):
         <?php if (!$logs): ?><tr><td colspan="5">Brak wpisów wykonawczych.</td></tr><?php endif; ?>
     </tbody></table></div>
 </section>
+<?php if (in_array('1007.4',$versions,true)): ?>
+<section class="af-panel"><h2>Dokumenty realizacji</h2><div class="af-actions">
+    <?php foreach (ERP_DOCUMENTS as $type=>[$label,$scope]): if ($scope!=='job') continue; ?>
+        <a class="af-quiet" href="<?= e(salesUrl('dokumenty',['typ'=>$type,'id'=>$id])) ?>"><?= e($label) ?></a>
+    <?php endforeach; ?>
+</div></section>
+<?php endif; ?>
 <section class="af-panel"><h2>Historia realizacji</h2><?php afSalesActivity(salesEvents($db,'job',$id)); ?></section>
 <?php return; endif;
 $q=salesFilter();

@@ -115,6 +115,17 @@ function erpCalendarEntries(PDO $db, DateTimeImmutable $begin, DateTimeImmutable
             $entries[] = $offer+['kind'=>'offer','uid'=>'offer-'.$offer['id'],'url'=>salesUrl('oferty',['id'=>$offer['id']]),
                 'starts_at'=>erpUtc($due),'ends_at'=>erpUtc($due->modify('+1 day')),'all_day'=>true];
         }
+        if (erpMigrated($db,'1007.4')) {
+            $dues=salesQuery($db,"SELECT e.id,e.title,e.job_id,e.entry_date FROM af_erp_finance_entries e WHERE e.kind='due' AND e.voided_at IS NULL
+                AND e.entry_date>=? AND e.entry_date<? AND e.gross_cents>COALESCE((SELECT SUM(r.gross_cents)
+                    FROM af_erp_finance_entries r WHERE r.due_id=e.id AND r.voided_at IS NULL),0)
+                ORDER BY e.entry_date,e.id LIMIT 401",[$begin->format('Y-m-d'),$end->format('Y-m-d')])->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($dues as $due) {
+                $day=new DateTimeImmutable($due['entry_date'],erpWarsaw());
+                $entries[]=$due+['kind'=>'payment','uid'=>'due-'.$due['id'],'url'=>salesUrl('finanse',['id'=>$due['job_id']]),
+                    'starts_at'=>erpUtc($day),'ends_at'=>erpUtc($day->modify('+1 day')),'all_day'=>true];
+            }
+        }
         if (erpMigrated($db,'1007.3')) {
             $deliveries=salesQuery($db,"SELECT id,number,delivery_due FROM af_erp_purchase_orders
                 WHERE status IN ('approved','ordered') AND delivery_due>=? AND delivery_due<? ORDER BY delivery_due,id LIMIT 401",

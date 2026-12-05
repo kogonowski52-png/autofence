@@ -100,7 +100,7 @@ async function crm(page, browser, credentials) {
     assert.match(await page.locator('main').innerText(),/Następne wystąpienie/);
     await shot(page,'05-zadanie-cykliczne');
     await go(page,admin('dashboard',{okres:'kwartal'}));
-    assert.equal(await page.locator('.erp-trend li').count(),4);
+    assert.equal(await page.locator('.erp-trend').first().locator('li').count(),4);
     await shot(page,'01-dashboard');
 
     const mobile = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
@@ -198,7 +198,7 @@ async function operations(page,browser,fixture) {
         await go(worker,admin('montaz',{id:job}));
         assert.doesNotMatch(await worker.locator('main').innerText(),/Koszt|Marża|Rentowność|Planowany zysk/);
         await field(worker,'kind').selectOption('work');
-        await fill(worker,{entry_date:'2027-01-21',minutes:'70',body:'Zamontowano słupki frontu.'});
+        await fill(worker,{minutes:'70',body:'Zamontowano słupki frontu.'});
         await submit(worker,'Dodaj wpis');
         assert.match(await worker.locator('main').innerText(),/Zamontowano słupki frontu/);
         await shot(worker,'12-panel-montera');
@@ -272,6 +272,35 @@ async function stockAndPurchasing(page,fixture) {
     return {...fixture,item,work,purchase};
 }
 
+async function financeAndPaperwork(page,fixture) {
+    const {job}=fixture;
+    await go(page,admin('finanse',{id:job}));
+    const date=await field(page,'entry_date').inputValue();
+    const add=async (fields) => {
+        await go(page,await post(page,'finanse','erp-finance-save',{id:job,entry_date:date,
+            request_key:await field(page,'request_key').inputValue(),...fields},{id:job}));
+    };
+    await add({kind:'due',category:'advance',title:'Zaliczka umowna',net:'600',gross:'738'});
+    const due=(await page.locator('tbody').getByText(/Zaliczka umowna/).innerText()).match(/^#(\d+)/)[1];
+    await add({kind:'receipt',category:'advance',title:'Przelew bankowy',net:'500',gross:'615',due_id:due});
+    await add({kind:'cost',category:'transport',title:'Transport profili',net:'125',gross:'153.75'});
+    assert.match(await page.locator('tbody').innerText(),/Pozostało 123[,.]00/);
+    await shot(page,'19-finanse-i-rentownosc');
+    await go(page,admin('dokumenty',{typ:'odbior',id:job}));
+    await fill(page,{title:'Protokół odbioru ogrodzenia',heading:'Uwagi z odbioru',intro:'Sprawdzenie odcinka przy wjeździe.'});
+    await submit(page,'Zapisz szablon');
+    await field(page,'notes').fill('Potwierdzono swobodny ruch bramy.');
+    await submit(page,'Zapisz ustalenia');
+    for (const [type,name] of [['odbior','protokol-odbioru.pdf'],['rozliczenie','rozliczenie-inwestycji.pdf']]) {
+        const pdf=await page.request.get(admin('dokumenty',{id:job,typ:type,format:'pdf'}));
+        assert.equal(pdf.status(),200);
+        assert.equal((await pdf.body()).subarray(0,5).toString(),'%PDF-');
+        await fs.writeFile(path.join(output,name),await pdf.body());
+    }
+    await shot(page,'20-szablony-dokumentow');
+    return fixture;
+}
+
 async function run() {
     await fs.mkdir(output,{recursive:true});
     assert.ok(loginFile, 'Set AF_ADMIN_JSON to the demo login.');
@@ -284,9 +313,10 @@ async function run() {
         await auth(page,credentials);
         const stageOne=await crm(page,browser,credentials);
         const stageTwo=await operations(page,browser,stageOne);
-        await stockAndPurchasing(page,stageTwo);
+        const stageThree=await stockAndPurchasing(page,stageTwo);
+        await financeAndPaperwork(page,stageThree);
         assert.deepEqual(errors,[]);
-        console.log('OK CRM, realizacje, produkcja, zapotrzebowanie, dostawca, zamówienie PDF, wysyłka testowa i odbiór');
+        console.log('OK CRM, realizacje, produkcja, zakup, rozliczenie i edycja dokumentów PDF');
     } finally { await browser.close(); }
 }
 

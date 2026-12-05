@@ -38,7 +38,8 @@ function erpDashboard(PDO $db, string $period, int $actor): array
             'rok' => $bucket->format('Y'),
             default => $bucket->format('m.Y'),
         };
-        $trend[] = ['label'=>$label] + erpSalesPeriod($db, $bucket, $bucket->modify($step));
+        $limit=$bucket->modify($step);
+        $trend[] = ['label'=>$label,'from'=>$bucket,'until'=>$limit] + erpSalesPeriod($db,$bucket,$limit);
     }
     return ['metrics'=>$metrics,'trend'=>array_reverse($trend),'reminders'=>$reminders,'start'=>$start,'end'=>$end];
 }

@@ -25,6 +25,20 @@ if (in_array('1007.3',$versions,true)) {
     $operations[1]=['Produkcja w toku',(int)$db->query("SELECT COUNT(DISTINCT production_id) FROM af_erp_production_steps WHERE status='active'")->fetchColumn(),'Zlecenia z aktywnym etapem'];
     $operations[]=['Braki magazynowe',(int)$db->query('SELECT COUNT(*) FROM af_erp_stock WHERE active=1 AND on_hand-reserved<minimum_qty')->fetchColumn(),'Pozycje poniżej progu'];
 }
+$ledger=in_array('1007.4',$versions,true);
+if ($ledger) {
+    $periodTrend=array_map(static fn(array $point): array => ['label'=>$point['label']]+erpFinancePeriod($db,$point['from'],$point['until']),$overview['trend']);
+    $cash=$periodTrend[array_key_last($periodTrend)];
+    $cashMax=max(1,...array_map(static fn(array $point): int => max($point['cash'],abs($point['cost'])),$periodTrend));
+    $unpaid=(int)$db->query("SELECT COUNT(*) FROM af_erp_jobs j WHERE j.status NOT IN ('cancelled')
+        AND j.contract_gross+COALESCE((SELECT SUM(gross_cents) FROM af_erp_finance_entries e WHERE e.job_id=j.id AND e.kind='extra' AND e.voided_at IS NULL),0)>
+        COALESCE((SELECT SUM(gross_cents) FROM af_erp_finance_entries e WHERE e.job_id=j.id AND e.kind='receipt' AND e.voided_at IS NULL),0)")->fetchColumn();
+    $operations[]=['Nierozliczone inwestycje',$unpaid,'Z otwartą należnością brutto'];
+    $operations[]=['Przewidywane wpływy',money($cash['expected']),'Niewpłacona część terminów w okresie'];
+    $operations[]=['Faktyczne wpłaty',money($cash['cash']),'Potwierdzone brutto w okresie'];
+    $operations[]=['Koszty realizacji',money($cash['cost']),'Rzeczywiste netto w okresie'];
+    $operations[]=['Wynik na wpłatach',money($cash['result']),'Wpłaty netto minus koszty netto w okresie'];
+}
 $moneyMax = max(1,...array_map(static fn(array $bucket): int => (int)$bucket['waiting_value']+(int)$bucket['accepted_value'],$overview['trend']));
 ?>
 <section class="af-panel erp-summary">
@@ -74,6 +88,13 @@ $moneyMax = max(1,...array_map(static fn(array $bucket): int => (int)$bucket['wa
         </div>
     </section>
 </div>
+<?php if ($ledger): ?><section class="af-panel"><div class="af-panel-top"><h2>Wpłaty i koszty według okresu</h2>
+    <a class="af-quiet" href="<?= e(salesUrl('finanse')) ?>">Rozliczenia</a></div>
+    <ul class="erp-trend"><?php foreach ($periodTrend as $item): ?><li><h3><?= e($item['label']) ?></h3>
+        <label>Wpłaty brutto <meter max="<?= $cashMax ?>" value="<?= $item['cash'] ?>"></meter><span><?= e(money($item['cash'])) ?></span></label>
+        <label>Koszty netto <meter max="<?= $cashMax ?>" value="<?= abs($item['cost']) ?>"></meter><span><?= e(money($item['cost'])) ?></span></label>
+    </li><?php endforeach; ?></ul>
+</section><?php endif; ?>
 <section class="af-panel"><div class="af-panel-top"><h2>Ostatnia aktywność</h2><a class="af-quiet" href="<?= e(salesUrl('zapytania')) ?>">Zapytania</a></div>
     <?php afSalesActivity(salesDashboard($db)['events']); ?>
 </section>

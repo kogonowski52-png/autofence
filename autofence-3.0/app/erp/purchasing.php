@@ -159,12 +159,11 @@ function erpPurchaseUpdate(PDO $db,string $action,array $post,int $actor): int
     });
 }
 
-function erpPurchasePdf(PDO $db,array $order): string
+function erpPurchasePdf(PDO $db,array $order,array $template=[]): string
 {
     $vendor=salesReadJson($order['supplier_snapshot']);
-    $pdf=new SalesPdf('Zamówienie materiałów',$order['number']);
-    $pdf->SetCreator('AutoFence 3.0 Build 1007',true);
-    $pdf->heading('Zamówienie materiałów',22);
+    $pdf=new SalesPdf($template['title']??'Zamówienie materiałów',$order['number']);
+    erpDocIntro($pdf,$template,'Zamówienie materiałów');
     $pdf->paragraph(implode("\n",array_filter([$vendor['name'],$vendor['address'],$vendor['nip']?'NIP '.$vendor['nip']:'',$vendor['representative'],$vendor['email']])));
     if ($order['delivery_due']) $pdf->paragraph('Oczekiwana dostawa: '.$order['delivery_due']);
     $pdf->paragraph($vendor['terms']);
@@ -179,7 +178,7 @@ function erpPurchasePdf(PDO $db,array $order): string
     $pdf->grid([['Materiał',87],['Ilość',25],['Cena netto',33],['Netto',33]],$table);
     $pdf->total('Razem netto',$total,true);
     $pdf->paragraph($order['notes']);
-    return $pdf->Output('S');
+    return erpDocEnd($pdf,$template);
 }
 
 function erpPurchaseItems(PDO $db,int $order): array
@@ -205,7 +204,8 @@ function erpPurchaseSend(PDO $db,array $config,int $id,int $actor): ?string
         $mailer->addAddress($order['recipient']);
         $mailer->Subject='AutoFence · zamówienie '.$order['number'];
         $mailer->Body="Dzień dobry,\n\nprzesyłamy zatwierdzone zamówienie ".$order['number'].". Prosimy o potwierdzenie terminu dostawy.\n\nAutoFence";
-        $mailer->addStringAttachment(erpPurchasePdf($db,$order),'zamowienie-materialow.pdf','base64','application/pdf');
+        $pdf=erpMigrated($db,'1007.4')?erpGenerateDocument($db,'zamowienie',$order):erpPurchasePdf($db,$order);
+        $mailer->addStringAttachment($pdf,'zamowienie-materialow.pdf','base64','application/pdf');
         $mailer->send();
     } catch (Throwable $e) {
         $error=salesMailError($e,$config);

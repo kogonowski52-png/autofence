@@ -20,3 +20,5 @@ require_once __DIR__.'/../erp/installer.php';
 require_once __DIR__.'/../erp/stock.php';
 require_once __DIR__.'/../erp/workshop.php';
 require_once __DIR__.'/../erp/purchasing.php';
+require_once __DIR__.'/../erp/finance.php';
+require_once __DIR__.'/../erp/paperwork.php';

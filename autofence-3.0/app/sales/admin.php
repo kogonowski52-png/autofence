@@ -93,7 +93,9 @@ function salesEventName(string $key): string
         'erp_stock_saved'=>'Zapisano materiał','erp_stock_move'=>'Zapisano ruch magazynowy','erp_requirement_saved'=>'Zapisano zapotrzebowanie',
         'erp_workshop_created'=>'Utworzono zlecenie produkcyjne','erp_workshop_stage'=>'Zmieniono etap produkcji',
         'erp_supplier_saved'=>'Zapisano dostawcę','erp_supplier_price'=>'Zapisano cenę dostawcy',
-        'erp_purchase_created'=>'Utworzono zamówienie','erp_purchase_updated'=>'Zaktualizowano zamówienie','client_saved'=>'Zapisano kartę klienta','mail_sent'=>'Wysłano wiadomość','mail_failed'=>'Błąd wysyłki',
+        'erp_purchase_created'=>'Utworzono zamówienie','erp_purchase_updated'=>'Zaktualizowano zamówienie',
+        'erp_finance_saved'=>'Zapisano wpis rozliczeniowy','erp_finance_void'=>'Wycofano wpis rozliczeniowy',
+        'erp_doc_saved'=>'Zapisano ustawienia dokumentu','client_saved'=>'Zapisano kartę klienta','mail_sent'=>'Wysłano wiadomość','mail_failed'=>'Błąd wysyłki',
         'worksheet_saved'=>'Zapisano kosztorys','rate_saved'=>'Zapisano cenę','template_saved'=>'Zapisano szablon',
         'settings_saved'=>'Zapisano ustawienia','smtp_saved'=>'Zapisano konfigurację SMTP','smtp_test'=>'Test SMTP','report_export'=>'Wyeksportowano dane',
     ][$key]??$key;

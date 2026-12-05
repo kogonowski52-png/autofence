@@ -12,6 +12,8 @@ const ERP_MODULES = [
     'magazyn' => ['Magazyn', '1007.3'],
     'dostawcy' => ['Dostawcy', '1007.3'],
     'zamowienia' => ['Zamówienia materiałów', '1007.3'],
+    'finanse' => ['Finanse i rentowność', '1007.4'],
+    'dokumenty' => ['Dokumenty i protokoły', '1007.4'],
 ];
 
 const ERP_PRIORITIES = ['low'=>'Niski', 'normal'=>'Zwykły', 'high'=>'Wysoki', 'urgent'=>'Pilny'];
@@ -183,6 +185,20 @@ function erpDispatch(PDO $db, array $config, string $module, string $action, int
         salesFlash('Zapisano zamówienie.',salesUrl($module,['id'=>$id]));
         return;
     }
+    if ($module==='finanse') {
+        $id=match ($action) {
+            'erp-finance-save'=>erpFinanceSave($db,$_POST,$actor),
+            'erp-finance-void'=>erpFinanceVoid($db,$_POST,$actor),
+            default=>throw new DomainException('Wybierz operację rozliczeniową.'),
+        };
+        salesFlash('Zaktualizowano rozliczenie.',salesUrl($module,['id'=>$id]));
+        return;
+    }
+    if ($module==='dokumenty') {
+        $params=erpDocSave($db,$action,$_POST,$actor);
+        salesFlash('Zapisano ustawienia dokumentu.',salesUrl($module,$params));
+        return;
+    }
     throw new DomainException('Wybierz prawidłową operację.');
 }
 
@@ -206,22 +222,29 @@ function erpAdminRead(PDO $db,string $module,array $query): bool
         echo erpCalendarIcs(erpCalendarEntries($db,$start,$end,$crew));
         return true;
     }
+    if ($module==='dokumenty' && $format==='pdf') {
+        $key=salesChoice($query,'typ',ERP_DOCUMENTS);
+        $record=erpDocRecord($db,$key,$id);
+        if (!$record) http_response_code(404);
+        else salesPdfDownload(erpGenerateDocument($db,$key,$record),'autofence-'.$key.'-'.$id);
+        return true;
+    }
     if ($module==='pomiary' && $format==='pdf') {
         $record = salesOne($db,'SELECT * FROM af_erp_measurements WHERE id=?',[$id]);
         if (!$record) http_response_code(404);
-        else salesPdfDownload(erpMeasurementPdf($db,$record),'autofence-pomiar-'.$id);
+        else salesPdfDownload(erpMigrated($db,'1007.4')?erpGenerateDocument($db,'pomiar',$record):erpMeasurementPdf($db,$record),'autofence-pomiar-'.$id);
         return true;
     }
     if ($module==='warsztat' && $format==='pdf') {
         $record=salesOne($db,'SELECT * FROM af_erp_production_orders WHERE id=?',[$id]);
         if (!$record) http_response_code(404);
-        else salesPdfDownload(erpWorkshopPdf($record),'autofence-karta-produkcji-'.$id);
+        else salesPdfDownload(erpMigrated($db,'1007.4')?erpGenerateDocument($db,'karta-produkcji',$record):erpWorkshopPdf($record),'autofence-karta-produkcji-'.$id);
         return true;
     }
     if ($module==='zamowienia' && $format==='pdf') {
         $record=salesOne($db,'SELECT * FROM af_erp_purchase_orders WHERE id=?',[$id]);
         if (!$record) http_response_code(404);
-        else salesPdfDownload(erpPurchasePdf($db,$record),'autofence-zamowienie-'.$id);
+        else salesPdfDownload(erpMigrated($db,'1007.4')?erpGenerateDocument($db,'zamowienie',$record):erpPurchasePdf($db,$record),'autofence-zamowienie-'.$id);
         return true;
     }
     if ($module==='zlecenia' && $format==='json') {

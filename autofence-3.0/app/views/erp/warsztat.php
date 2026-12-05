@@ -12,6 +12,10 @@ if ($record):
 <section class="af-panel"><a class="af-back" href="<?= e(salesUrl('warsztat')) ?>">← Produkcja</a>
     <div class="af-panel-top"><div><h2><?= e($record['title']) ?></h2><p><?= e($computed['product'].' · '.$record['job_number']) ?></p></div>
         <div class="af-actions"><a class="af-quiet" href="<?= e(salesUrl('zlecenia',['id'=>$record['job_id']]).'#materialy') ?>">Materiały realizacji</a>
+            <?php if (in_array('1007.4',$versions,true)): ?>
+                <a class="af-quiet" href="<?= e(salesUrl('dokumenty',['typ'=>'rozkroj','id'=>$id,'format'=>'pdf'])) ?>">Karta rozkroju</a>
+                <a class="af-quiet" href="<?= e(salesUrl('dokumenty',['typ'=>'zlecenie-produkcyjne','id'=>$id])) ?>">Dokument zlecenia</a>
+            <?php endif; ?>
             <a class="button" href="<?= e($workshopUrl.'&format=pdf') ?>">Karta produkcyjna PDF</a></div>
     </div>
     <?php afSalesMetrics([['Liczba detali',$computed['totals']['pieces'],''],['Odcinki handlowe',$computed['totals']['bars'],''],

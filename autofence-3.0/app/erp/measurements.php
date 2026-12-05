@@ -140,11 +140,10 @@ function erpMeasurementProject(array $measurement, array $pricing): array
         'points'=>$points,'edges'=>$edges],$pricing);
 }
 
-function erpMeasurementPdf(PDO $db, array $measurement): string
+function erpMeasurementPdf(PDO $db, array $measurement,array $template=[]): string
 {
-    $pdf = new SalesPdf('Protokół pomiarowy','POM/'.$measurement['id'],true);
-    $pdf->SetCreator('AutoFence 3.0 Build 1007',true);
-    $pdf->heading('Protokół pomiarowy',22);
+    $pdf = new SalesPdf($template['title']??'Protokół pomiarowy','POM/'.$measurement['id'],true);
+    erpDocIntro($pdf,$template,'Protokół pomiarowy');
     $pdf->paragraph($measurement['title']."\n".$measurement['address']."\n".erpLocalDate($measurement['measured_at'],'d.m.Y H:i'));
     $data = salesReadJson($measurement['payload']);
     $pdf->heading('Odcinki i ukształtowanie');
@@ -168,5 +167,5 @@ function erpMeasurementPdf(PDO $db, array $measurement): string
             if ($blob) $pdf->picture($blob+$file+['kind'=>'photo']);
         }
     }
-    return $pdf->Output('S');
+    return erpDocEnd($pdf,$template);
 }

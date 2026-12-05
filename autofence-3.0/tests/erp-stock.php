@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-function testErpStock(PDO $db,array $connection,int $actor,int $job): void
+function testErpStock(PDO $db,array $connection,int $actor,int $job): array
 {
     $item=erpStockItem($db,['sku'=>'QA-60','name'=>'Profil stalowy 60 × 40 × 3','category'=>'steel','unit'=>'szt.',
         'minimum_qty'=>'4','unit_cost'=>'95.00','active'=>'1'],$actor);
@@ -70,4 +70,5 @@ function testErpStock(PDO $db,array $connection,int $actor,int $job): void
     erpAssert($statuses===['denied','issued'],'Concurrent requests did not serialize to one successful issue.');
     erpAssert((int)salesQuery($db,'SELECT on_hand FROM af_erp_stock WHERE id=?',[$race])->fetchColumn()===0,'Unexpected final stock level.');
     echo "OK produkcja, rozkrój PDF, rezerwacje, zamówienie i współbieżne wydanie ostatniej sztuki\n";
+    return [$purchase,$order,$item];
 }

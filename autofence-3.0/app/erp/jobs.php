@@ -111,7 +111,9 @@ function erpJobLog(PDO $db,array $post,array $files,int $actor,?int $ownEmployee
     $job = salesId($post['id']??null);
     $kind = salesChoice($post,'kind',$ownEmployee?array_intersect_key(ERP_JOB_LOG_TYPES,['work'=>1,'stage'=>1,'issue'=>1,'note'=>1]):ERP_JOB_LOG_TYPES);
     $date = salesDate($post['entry_date']??null);
-    if (!$date) throw new DomainException('Podaj datę zdarzenia.');
+    if (!$date||$date>(new DateTimeImmutable('today',erpWarsaw()))->format('Y-m-d')) {
+        throw new DomainException('Wpis wykonawczy wymaga daty dzisiejszej lub wcześniejszej.');
+    }
     $body = salesText($post,'body',3500,true);
     $uploads = salesReadUploads($files,$ownEmployee===null);
     return salesAtomic($db,static function () use ($db,$post,$actor,$ownEmployee,$job,$kind,$date,$body,$uploads): int {
