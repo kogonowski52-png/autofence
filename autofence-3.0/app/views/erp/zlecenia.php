@@ -4,7 +4,7 @@ if ($id&&!$job) { echo '<p class="af-warning">Nie znaleziono realizacji.</p>'; r
 if ($job):
     $jobUrl=salesUrl('zlecenia',['id'=>$id]);
     $frozen=salesReadJson($job['snapshot']);
-    $variant=$frozen['data']['variants'][$frozen['variant']]??null;
+    $variant=$frozen['data']['variants'][$frozen['variant']??0]??null;
     $checklist=salesReadJson($job['checklist']);
     $dates=salesQuery($db,'SELECT id,title,kind,starts_at,ends_at FROM af_erp_calendar
         WHERE job_id=? AND cancelled_at IS NULL ORDER BY starts_at DESC LIMIT 25',[$id])->fetchAll(PDO::FETCH_ASSOC);
@@ -96,6 +96,7 @@ if ($job):
     <?php endforeach; ?>
 </div></section>
 <?php endif; ?>
+<?php if (in_array('1007.5',$versions,true)) require __DIR__.'/job-customer.php'; ?>
 <section class="af-panel"><h2>Historia realizacji</h2><?php afSalesActivity(salesEvents($db,'job',$id)); ?></section>
 <?php return; endif;
 $q=salesFilter();

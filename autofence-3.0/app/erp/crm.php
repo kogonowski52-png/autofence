@@ -180,6 +180,10 @@ function crmMergeClients(PDO $db, int $source, int $target, bool $confirmed, int
         }
         $references = ['af_sales_requests','af_sales_offers','af_crm_client_sites','af_crm_contacts','af_crm_tasks'];
         if (erpMigrated($db,'1007.2')) array_push($references,'af_erp_measurements','af_erp_jobs');
+        if (erpMigrated($db,'1007.5')) {
+            $references[]='af_erp_service';
+            salesQuery($db,'UPDATE af_erp_tenders SET person_id=? WHERE person_id=?',[$target,$source]);
+        }
         foreach ($references as $table) {
             salesQuery($db, 'UPDATE '.$table.' SET client_id=? WHERE client_id=?', [$target,$source]);
         }

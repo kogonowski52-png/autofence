@@ -47,6 +47,10 @@ if ($path==='/oferta'||str_starts_with($path,'/oferta/')) {
     salesPublicController($path,$method,$config);
     return;
 }
+if ($path==='/klient'||str_starts_with($path,'/klient/')) {
+    erpCustomerController($path,$method,$config);
+    return;
+}
 if (!$config['index']) {
     header('X-Robots-Tag: noindex, nofollow');
 }
@@ -117,7 +121,7 @@ foreach (array_keys($articles) as $slug) {
 
 if ($path === '/robots.txt') {
     header('Content-Type: text/plain; charset=UTF-8');
-    echo "User-agent: *\n", $config['index'] ? "Allow: /\nDisallow: /api/\nDisallow: /oferta/\nDisallow: /administracja\nSitemap: " . $base . "/sitemap.xml\n" : "Disallow: /\n";
+    echo "User-agent: *\n", $config['index'] ? "Allow: /\nDisallow: /api/\nDisallow: /oferta/\nDisallow: /klient/\nDisallow: /administracja\nSitemap: " . $base . "/sitemap.xml\n" : "Disallow: /\n";
     return;
 }
 if ($path === '/sitemap.xml' && $config['index']) {

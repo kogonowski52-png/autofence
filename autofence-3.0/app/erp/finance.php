@@ -33,7 +33,9 @@ function erpFinanceTotals(PDO $db,array $job): array
     $labor=(int)salesQuery($db,'SELECT COALESCE(SUM(cost_cents),0) FROM af_erp_job_logs WHERE job_id=?',[$id])->fetchColumn();
     $contractNet=(int)$job['contract_net']+$totals['extra_net'];
     $contractGross=(int)$job['contract_gross']+$totals['extra_gross'];
-    $actual=$totals['direct']+$materials+$labor;
+    $service=erpMigrated($db,'1007.5')?(int)salesQuery($db,'SELECT COALESCE(SUM(r.cost_cents),0) FROM af_erp_service_repairs r
+        JOIN af_erp_service s ON s.id=r.service_id WHERE s.job_id=?',[$id])->fetchColumn():0;
+    $actual=$totals['direct']+$materials+$labor+$service;
     $forecast=$contractNet-(int)$job['planned_cost'];
     $result=$totals['cash_net']-$actual;
     return $totals+compact('materials','labor','contractNet','contractGross','actual','forecast','result')+[
@@ -130,6 +132,8 @@ function erpFinancePeriod(PDO $db,DateTimeImmutable $from,DateTimeImmutable $unt
     $materials=(int)salesQuery($db,"SELECT COALESCE(SUM(SIGN(-delta_on_hand)*ROUND(ABS(delta_on_hand)*CAST(unit_cost AS DECIMAL(30,0))/1000)),0)
         FROM af_erp_stock_moves WHERE job_id IS NOT NULL AND kind IN ('issue','return') AND created_at>=? AND created_at<?",$utc)->fetchColumn();
     $labor=(int)salesQuery($db,'SELECT COALESCE(SUM(cost_cents),0) FROM af_erp_job_logs WHERE entry_date>=? AND entry_date<?',$dates)->fetchColumn();
-    $cost=(int)$entries['manual']+$materials+$labor;
+    $service=erpMigrated($db,'1007.5')?(int)salesQuery($db,'SELECT COALESCE(SUM(r.cost_cents),0) FROM af_erp_service_repairs r
+        JOIN af_erp_service s ON s.id=r.service_id WHERE s.job_id IS NOT NULL AND r.repaired_on>=? AND r.repaired_on<?',$dates)->fetchColumn():0;
+    $cost=(int)$entries['manual']+$materials+$labor+$service;
     return array_map('intval',$entries)+['cost'=>$cost,'result'=>(int)$entries['cash_net']-$cost];
 }

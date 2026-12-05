@@ -139,7 +139,7 @@ function erpMaterialSources(PDO $db,array $job,string $source,int $sourceId): ar
 {
     if ($source==='offer') {
         $snapshot=salesReadJson($job['snapshot']);
-        $variant=$snapshot['data']['variants'][$snapshot['variant']]??[];
+        $variant=$snapshot['data']['variants'][$snapshot['variant']??0]??[];
         $result=[];
         foreach (($variant['lines']??[]) as $i=>$line) {
             if ($line['quantity']&&(($line['resource']??'')==='material'||!empty($line['direct_costs']['material']))) {

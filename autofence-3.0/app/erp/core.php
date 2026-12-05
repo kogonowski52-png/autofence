@@ -14,6 +14,8 @@ const ERP_MODULES = [
     'zamowienia' => ['Zamówienia materiałów', '1007.3'],
     'finanse' => ['Finanse i rentowność', '1007.4'],
     'dokumenty' => ['Dokumenty i protokoły', '1007.4'],
+    'serwis' => ['Serwis i gwarancja', '1007.5'],
+    'przetargi' => ['Przetargi', '1007.5'],
 ];
 
 const ERP_PRIORITIES = ['low'=>'Niski', 'normal'=>'Zwykły', 'high'=>'Wysoki', 'urgent'=>'Pilny'];
@@ -136,6 +138,15 @@ function erpDispatch(PDO $db, array $config, string $module, string $action, int
         return;
     }
     if ($module === 'zlecenia') {
+        if (str_starts_with($action,'erp-customer-')) {
+            if (!erpMigrated($db,'1007.5')) throw new DomainException('Zastosuj migrację strefy klienta.');
+            $id=salesId($_POST['id']??null);
+            $payload=[];
+            if ($action==='erp-customer-link') $payload=['link'=>erpCustomerLink($db,$id,salesExpiry($_POST['expires']??null),$actor)];
+            else erpCustomerManage($db,$action,$_POST,$actor);
+            salesFlash('Zaktualizowano strefę klienta.',salesUrl($module,['id'=>$id]),$payload);
+            return;
+        }
         $id = match ($action) {
             'erp-job-create'=>erpCreateJob($db,$_POST,$actor),
             'erp-job-save'=>erpUpdateJob($db,$_POST,$actor),
@@ -199,6 +210,16 @@ function erpDispatch(PDO $db, array $config, string $module, string $action, int
         salesFlash('Zapisano ustawienia dokumentu.',salesUrl($module,$params));
         return;
     }
+    if ($module==='serwis') {
+        $id=erpServiceSave($db,$action,$_POST,$_FILES['documents']??[],$actor);
+        salesFlash('Zapisano dane serwisu.',salesUrl($module,['id'=>$id]));
+        return;
+    }
+    if ($module==='przetargi') {
+        $id=erpTenderSave($db,$action,$_POST,$_FILES['documents']??[],$actor);
+        salesFlash('Zapisano postępowanie.',salesUrl($action==='erp-tender-job'?'zlecenia':$module,['id'=>$id]));
+        return;
+    }
     throw new DomainException('Wybierz prawidłową operację.');
 }
 
@@ -206,7 +227,7 @@ function erpAdminRead(PDO $db,string $module,array $query): bool
 {
     $id = salesId($query['id']??null);
     $format = $query['format']??'';
-    $scope = ['pomiary'=>'measurement','zlecenia'=>'job','dostawcy'=>'supplier','warsztat'=>'production'][$module]??null;
+    $scope = ['pomiary'=>'measurement','zlecenia'=>'job','dostawcy'=>'supplier','warsztat'=>'production','serwis'=>'service','przetargi'=>'tender'][$module]??null;
     if ($scope && isset($query['zalacznik'])) {
         $record = salesOne($db,'SELECT content,mime,label FROM af_erp_files WHERE scope=? AND record_id=? AND id=?',
             [$scope,$id,salesId($query['zalacznik'])]);
@@ -220,6 +241,12 @@ function erpAdminRead(PDO $db,string $module,array $query): bool
         header('Content-Type: text/calendar; charset=UTF-8');
         header('Content-Disposition: attachment; filename="autofence-harmonogram.ics"');
         echo erpCalendarIcs(erpCalendarEntries($db,$start,$end,$crew));
+        return true;
+    }
+    if ($module==='serwis' && $format==='pdf') {
+        $ticket=salesOne($db,'SELECT * FROM af_erp_service WHERE id=?',[$id]);
+        if (!$ticket) http_response_code(404);
+        else salesPdfDownload(erpServicePdf($db,$ticket,($query['typ']??'')==='usterki'),'autofence-serwis-'.$id);
         return true;
     }
     if ($module==='dokumenty' && $format==='pdf') {

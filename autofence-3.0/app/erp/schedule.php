@@ -115,6 +115,20 @@ function erpCalendarEntries(PDO $db, DateTimeImmutable $begin, DateTimeImmutable
             $entries[] = $offer+['kind'=>'offer','uid'=>'offer-'.$offer['id'],'url'=>salesUrl('oferty',['id'=>$offer['id']]),
                 'starts_at'=>erpUtc($due),'ends_at'=>erpUtc($due->modify('+1 day')),'all_day'=>true];
         }
+        if (erpMigrated($db,'1007.5')) {
+            $tenders=salesQuery($db,"SELECT id,title,deadline FROM af_erp_tenders
+                WHERE status IN ('review','preparing') AND deadline>=? AND deadline<? ORDER BY deadline,id LIMIT 401",$range)->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($tenders as $tender) $entries[]=$tender+['kind'=>'tender','uid'=>'tender-'.$tender['id'],'url'=>salesUrl('przetargi',['id'=>$tender['id']]),
+                'starts_at'=>$tender['deadline'],'ends_at'=>gmdate('Y-m-d H:i:s',strtotime($tender['deadline'].' UTC')+1800)];
+            foreach (['inspection_at'=>'Przegląd','next_visit'=>'Wizyta'] as $field=>$label) {
+                $states=$field==='next_visit'?" AND status NOT IN ('done','closed')":'';
+                $tickets=salesQuery($db,'SELECT id,title,'.$field.' AS scheduled FROM af_erp_service WHERE '.$field.'>=? AND '.$field.'<?'
+                    .$states.' ORDER BY '.$field.',id LIMIT 401',$range)->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($tickets as $ticket) $entries[]=['id'=>$ticket['id'],'kind'=>'service','uid'=>$field.'-'.$ticket['id'],'title'=>$label.' · '.$ticket['title'],
+                    'url'=>salesUrl('serwis',['id'=>$ticket['id']]),'starts_at'=>$ticket['scheduled'],
+                    'ends_at'=>gmdate('Y-m-d H:i:s',strtotime($ticket['scheduled'].' UTC')+1800)];
+            }
+        }
         if (erpMigrated($db,'1007.4')) {
             $dues=salesQuery($db,"SELECT e.id,e.title,e.job_id,e.entry_date FROM af_erp_finance_entries e WHERE e.kind='due' AND e.voided_at IS NULL
                 AND e.entry_date>=? AND e.entry_date<? AND e.gross_cents>COALESCE((SELECT SUM(r.gross_cents)

@@ -86,4 +86,14 @@ $active = !$client['archived_at'];
     </section>
 </div>
 <?php endif; ?>
+<?php if (in_array('1007.5',$versions,true)):
+    $service=salesQuery($db,'SELECT id,title,status FROM af_erp_service WHERE client_id=? ORDER BY id DESC LIMIT 50',[$id])->fetchAll(PDO::FETCH_ASSOC);
+?>
+<section class="af-panel"><div class="af-panel-top"><h2>Zgłoszenia serwisowe</h2>
+    <?php if ($active): ?><a href="<?= e(salesUrl('serwis',['nowe'=>1,'klient'=>$id])) ?>" class="af-quiet">Dodaj zgłoszenie</a><?php endif; ?></div>
+    <?php if (!$service): ?><p>Brak zgłoszeń.</p><?php endif; ?>
+    <ul class="erp-list"><?php foreach ($service as $ticket): ?><li><a href="<?= e(salesUrl('serwis',['id'=>$ticket['id']])) ?>"><?= e($ticket['title']) ?></a>
+        <span><?= e(ERP_SERVICE_STATES[$ticket['status']]) ?></span></li><?php endforeach; ?></ul>
+</section>
+<?php endif; ?>
 <section class="af-panel"><h2>Aktywność klienta</h2><?php afSalesActivity(salesEvents($db,'client',$id)); ?></section>

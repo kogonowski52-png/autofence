@@ -56,8 +56,15 @@
 - Panel dokumentów generuje 15 typów PDF i pozwala zmieniać ich tytuł, wprowadzenie, sekcję ustaleń oraz zakończenie. Ustalenia są zapisywane przy konkretnym dokumencie, a dane techniczne i finansowe pochodzą z rzeczywistych rekordów.
 - Przeszły testy PHP i Chromium. Sprawdzono wiązanie wpłat z należnością, duplikaty, korektę, wartości netto i brutto oraz wszystkie 15 typów PDF. Sprawdzono też zmieniony szablon i treść protokołu w pobranym pliku. Podgląd na porcie 3000 odpowiada.
 
+## 1007.5 — strefa klienta, serwis i przetargi
+
+- Migracja 1007.5 dodaje czasowe, unieważnialne linki przypisane do pojedynczej realizacji, jawne uprawnienia do jej załączników, korespondencję, zgłoszenia i przetargi.
+- Portal pokazuje przyjętą ofertę, projekt, udostępnione pliki, stan prac, terminy i potwierdzone kwoty brutto. Pytanie i zgłoszenie trafiają do właściwej inwestycji. Koszty, marża, nieudostępnione dokumenty i dziennik wewnętrzny pozostają w panelu.
+- Serwis zapisuje model, numer seryjny, terminy, źródło warunków gwarancji, materiały i koszty napraw. Karta i protokół PDF korzystają z zapisanych danych. Terminy wizyt i przeglądów są widoczne w kalendarzu.
+- Rejestr postępowań obsługuje dokumenty, checklistę, konkurencyjne oferty wprowadzone ręcznie i RMS. Konwersja wygranej utrwala dane w jednej realizacji. Termin postępowania jest widoczny w kalendarzu.
+- Przeszły testy PHP i Chromium. Sprawdzono izolację plików między realizacjami, wygaśnięcie przez unieważnienie, zapis zgłoszenia z telefonu, naprawę i konwersję przetargu. Podgląd na porcie 3000 odpowiada.
+
 ## Otwarte podetapy
 
-5. **1007.5** — strefa klienta, serwis i przetargi.
 6. **1007.6** — użytkownicy, uprawnienia, powiadomienia i bezpieczeństwo.
 7. **1007.7** — pełna regresja, weryfikacja migracji i nowej instalacji, optymalizacja, instrukcje home.pl, pakiety instalacyjne i aktualizacyjne, zrzuty, dokumenty, Git Bundle i wydanie GitHub.

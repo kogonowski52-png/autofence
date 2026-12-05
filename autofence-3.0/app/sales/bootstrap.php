@@ -22,3 +22,5 @@ require_once __DIR__.'/../erp/workshop.php';
 require_once __DIR__.'/../erp/purchasing.php';
 require_once __DIR__.'/../erp/finance.php';
 require_once __DIR__.'/../erp/paperwork.php';
+require_once __DIR__.'/../erp/aftercare.php';
+require_once __DIR__.'/../erp/customer.php';

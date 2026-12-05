@@ -13,7 +13,7 @@ const idFrom = (url) => new URL(url, base).searchParams.get('id');
 
 async function go(page, url) {
     const response = await page.goto(new URL(url, base).href);
-    assert.equal(response.status(), 200, url);
+    assert.equal(response.status(), 200, url.replace(/\/klient\/[a-f0-9]{64}/g,'/klient/[token]'));
     await ready(page);
 }
 async function ready(page) {
@@ -301,6 +301,63 @@ async function financeAndPaperwork(page,fixture) {
     return fixture;
 }
 
+async function aftercare(page,browser,fixture) {
+    const {job,ref}=fixture;
+    await go(page,admin('zlecenia',{id:job}));
+    const csrf=await field(page,'csrf').first().inputValue();
+    const log=await page.request.post(admin('zlecenia',{id:job}),{multipart:{csrf,action:'erp-job-log',id:job,kind:'note',
+        entry_date:new Date().toISOString().slice(0,10),body:'Wewnętrzne ustalenia wykonawcze',
+        'documents[]':{name:'widok-frontu.webp',mimeType:'image/webp',buffer:await fs.readFile('public/assets/product-slat-320.webp')}},
+        maxRedirects:0});
+    assert.equal(log.status(),303);
+    await go(page,admin('zlecenia',{id:job}));
+    const file=await field(page,'file_id').last().inputValue();
+    await submit(page,'Utwórz link dla klienta');
+    const customerUrl=new URL(await page.locator('#af-private-link').inputValue(),base).pathname;
+    assert.ok(/^\/klient\/[a-f0-9]{64}$/.test(customerUrl));
+    const visitor=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    try {
+        await go(visitor,customerUrl);
+        const headers=(await visitor.request.get(new URL(customerUrl,base).href)).headers();
+        assert.match(headers['x-robots-tag'],/noindex/);
+        assert.match(headers['cache-control'],/no-store/);
+        assert.doesNotMatch(await visitor.locator('main').innerText(),/Koszt|Marża|Wewnętrzne ustalenia/);
+        assert.equal((await visitor.request.get(new URL(customerUrl+'/plik/'+file,base).href)).status(),404);
+        await submit(page,'Udostępnij klientowi');
+        await go(visitor,customerUrl);
+        assert.equal(await visitor.getByRole('link',{name:'widok-frontu.webp',exact:true}).count(),1);
+        await field(visitor,'category').selectOption('service');
+        await field(visitor,'device').selectOption('motor');
+        await fill(visitor,{subject:'Zgłoszenie napędu '+ref,body:'Napęd zatrzymuje się podczas pracy.'});
+        await submit(visitor,'Przekaż wiadomość');
+        await shot(visitor,'21-strefa-klienta');
+        await go(page,admin('serwis',{q:ref}));
+        await page.getByRole('link',{name:'Zgłoszenie napędu '+ref,exact:true}).click();
+        const ticket=idFrom(page.url());
+        await fill(page,{maker:'Producent demonstracyjny',model:'Model próbny',serial_number:'AF-DEMO-'+ref});
+        await submit(page,'Zapisz zgłoszenie');
+        await fill(page,{work_done:'Wykonano próbny przegląd',materials:'Przewód testowy',cost:'42'});
+        await submit(page,'Zapisz naprawę');
+        const pdf=await page.request.get(admin('serwis',{id:ticket,format:'pdf'}));
+        assert.equal(pdf.status(),200);
+        await fs.writeFile(path.join(output,'karta-serwisowa.pdf'),await pdf.body());
+        await shot(page,'22-serwis');
+        await go(page,admin('zlecenia',{id:job}));
+        await submit(page,'Unieważnij');
+        assert.equal((await visitor.request.get(new URL(customerUrl,base).href)).status(),404);
+    } finally { await visitor.close(); }
+
+    await go(page,admin('przetargi',{nowy:1}));
+    await fill(page,{title:'Modernizacja ogrodzenia '+ref,buyer:'Zamawiający demonstracyjny',locality:'Łomża',deadline:'2027-02-02T10:00',
+        quote_net:'35000',quote_gross:'43050',expected_cost:'27000',scope:'Budowa bramy i ogrodzenia.',checklist:'Potwierdzenie dostawy'});
+    await field(page,'status').selectOption('won');
+    await submit(page,'Zapisz postępowanie');
+    await shot(page,'23-przetargi');
+    await submit(page,'Utwórz realizację');
+    assert.match(await page.url(),/modul=zlecenia&id=\d+/);
+    return fixture;
+}
+
 async function run() {
     await fs.mkdir(output,{recursive:true});
     assert.ok(loginFile, 'Set AF_ADMIN_JSON to the demo login.');
@@ -314,9 +371,10 @@ async function run() {
         const stageOne=await crm(page,browser,credentials);
         const stageTwo=await operations(page,browser,stageOne);
         const stageThree=await stockAndPurchasing(page,stageTwo);
-        await financeAndPaperwork(page,stageThree);
+        const stageFour=await financeAndPaperwork(page,stageThree);
+        await aftercare(page,browser,stageFour);
         assert.deepEqual(errors,[]);
-        console.log('OK CRM, realizacje, produkcja, zakup, rozliczenie i edycja dokumentów PDF');
+        console.log('OK CRM, realizacje, rozliczenie, prywatny portal, serwis i konwersja przetargu');
     } finally { await browser.close(); }
 }
 
