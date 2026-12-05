@@ -68,6 +68,7 @@ if ($job):
         <ul class="erp-list"><?php foreach ($files as $file): ?><li><a href="<?= e($jobUrl.'&zalacznik='.$file['id']) ?>"><?= e($file['label']) ?></a></li><?php endforeach; ?></ul>
     </section>
 </div>
+<?php if (in_array('1007.3',$versions,true)) require __DIR__.'/job-materials.php'; ?>
 <section class="af-panel"><h2>Dziennik robót</h2>
     <form method="post" enctype="multipart/form-data" action="<?= e($jobUrl) ?>" class="af-form-grid">
         <?php adminToken('erp-job-log'); ?><input type="hidden" name="id" value="<?= $id ?>">

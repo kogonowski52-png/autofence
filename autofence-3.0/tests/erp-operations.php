@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-function testErpOperations(PDO $db,int $actor,int $client,int $quote,int $offerId): void
+function testErpOperations(PDO $db,int $actor,int $client,int $quote,int $offerId): int
 {
     global $pricing;
     $crewA=erpSaveRoster($db,'erp-crew-save',['name'=>'Ekipa A','active'=>'1'],$actor);
@@ -62,4 +62,5 @@ function testErpOperations(PDO $db,int $actor,int $client,int $quote,int $offerI
     ]],salesSettings($db),$actor);
     erpAssert(erpJob($db,$job)['snapshot']===$jobRow['snapshot'], 'A revised offer modified the accepted snapshot in the job.');
     echo "OK ekipy, pomiar i PDF, konwersja oferty, migawka, kalendarz i zakres montera\n";
+    return $job;
 }

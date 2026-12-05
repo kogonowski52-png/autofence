@@ -8,6 +8,10 @@ const ERP_MODULES = [
     'pomiary' => ['Pomiary', '1007.2'],
     'zlecenia' => ['Realizacje', '1007.2'],
     'ekipy' => ['Ekipy i pracownicy', '1007.2'],
+    'warsztat' => ['Zlecenia produkcyjne', '1007.3'],
+    'magazyn' => ['Magazyn', '1007.3'],
+    'dostawcy' => ['Dostawcy', '1007.3'],
+    'zamowienia' => ['Zamówienia materiałów', '1007.3'],
 ];
 
 const ERP_PRIORITIES = ['low'=>'Niski', 'normal'=>'Zwykły', 'high'=>'Wysoki', 'urgent'=>'Pilny'];
@@ -86,7 +90,7 @@ function erpPeriod(string $period): array
     };
 }
 
-function erpDispatch(PDO $db, string $module, string $action, int $actor): void
+function erpDispatch(PDO $db, array $config, string $module, string $action, int $actor): void
 {
     if ($module === 'lejek') {
         $id = crmSaveDeal($db, $_POST, $actor, $action);
@@ -134,6 +138,8 @@ function erpDispatch(PDO $db, string $module, string $action, int $actor): void
             'erp-job-create'=>erpCreateJob($db,$_POST,$actor),
             'erp-job-save'=>erpUpdateJob($db,$_POST,$actor),
             'erp-job-log'=>erpJobLog($db,$_POST,$_FILES['documents']??[],$actor),
+            'erp-job-material'=>erpMigrated($db,'1007.3')
+                ? erpSaveRequirement($db,$_POST,$actor) : throw new DomainException('Zastosuj migrację magazynu.'),
             default=>throw new DomainException('Wybierz operację realizacji.'),
         };
         salesFlash('Zapisano realizację.',salesUrl($module,['id'=>$id]));
@@ -144,6 +150,39 @@ function erpDispatch(PDO $db, string $module, string $action, int $actor): void
         salesFlash('Zapisano zespół.',salesUrl($module,['id'=>$id,'typ'=>$action==='erp-crew-save'?'ekipa':'pracownik']));
         return;
     }
+    if ($module==='magazyn') {
+        $id=salesId($_POST['id']??null);
+        if ($action==='erp-stock-move') erpMoveStock($db,$_POST,$actor);
+        elseif ($action==='erp-stock-save') $id=erpStockItem($db,$_POST,$actor);
+        else throw new DomainException('Wybierz operację magazynową.');
+        salesFlash('Zapisano zmiany magazynowe.',salesUrl($module,['id'=>$id]));
+        return;
+    }
+    if ($module==='warsztat') {
+        $id=match ($action) {
+            'erp-workshop-create'=>erpCreateWorkshop($db,$_POST,$actor),
+            'erp-workshop-stage'=>erpSetWorkshopStage($db,$_POST,$actor),
+            default=>throw new DomainException('Wybierz operację produkcji.'),
+        };
+        salesFlash('Zapisano zlecenie produkcyjne.',salesUrl($module,['id'=>$id]));
+        return;
+    }
+    if ($module==='dostawcy') {
+        $id=erpSupplierSave($db,$action,$_POST,$_FILES['documents']??[],$actor);
+        salesFlash('Zapisano kartę dostawcy.',salesUrl($module,['id'=>$id]));
+        return;
+    }
+    if ($module==='zamowienia') {
+        if ($action==='erp-purchase-send') {
+            $id=salesId($_POST['id']??null);
+            $error=erpPurchaseSend($db,$config,$id,$actor);
+            salesFlash($error??'Wysłano zamówienie z PDF.',salesUrl($module,['id'=>$id]),['error'=>$error!==null]);
+            return;
+        }
+        $id=$action==='erp-purchase-create'?erpPurchaseCreate($db,$_POST,$actor):erpPurchaseUpdate($db,$action,$_POST,$actor);
+        salesFlash('Zapisano zamówienie.',salesUrl($module,['id'=>$id]));
+        return;
+    }
     throw new DomainException('Wybierz prawidłową operację.');
 }
 
@@ -151,7 +190,7 @@ function erpAdminRead(PDO $db,string $module,array $query): bool
 {
     $id = salesId($query['id']??null);
     $format = $query['format']??'';
-    $scope = ['pomiary'=>'measurement','zlecenia'=>'job'][$module]??null;
+    $scope = ['pomiary'=>'measurement','zlecenia'=>'job','dostawcy'=>'supplier','warsztat'=>'production'][$module]??null;
     if ($scope && isset($query['zalacznik'])) {
         $record = salesOne($db,'SELECT content,mime,label FROM af_erp_files WHERE scope=? AND record_id=? AND id=?',
             [$scope,$id,salesId($query['zalacznik'])]);
@@ -171,6 +210,18 @@ function erpAdminRead(PDO $db,string $module,array $query): bool
         $record = salesOne($db,'SELECT * FROM af_erp_measurements WHERE id=?',[$id]);
         if (!$record) http_response_code(404);
         else salesPdfDownload(erpMeasurementPdf($db,$record),'autofence-pomiar-'.$id);
+        return true;
+    }
+    if ($module==='warsztat' && $format==='pdf') {
+        $record=salesOne($db,'SELECT * FROM af_erp_production_orders WHERE id=?',[$id]);
+        if (!$record) http_response_code(404);
+        else salesPdfDownload(erpWorkshopPdf($record),'autofence-karta-produkcji-'.$id);
+        return true;
+    }
+    if ($module==='zamowienia' && $format==='pdf') {
+        $record=salesOne($db,'SELECT * FROM af_erp_purchase_orders WHERE id=?',[$id]);
+        if (!$record) http_response_code(404);
+        else salesPdfDownload(erpPurchasePdf($db,$record),'autofence-zamowienie-'.$id);
         return true;
     }
     if ($module==='zlecenia' && $format==='json') {

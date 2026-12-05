@@ -89,7 +89,11 @@ function salesEventName(string $key): string
         'crm_task_repeated'=>'Utworzono następną instancję zadania',
         'erp_calendar_saved'=>'Zapisano termin','erp_calendar_cancelled'=>'Odwołano termin',
         'erp_employee_saved'=>'Zapisano pracownika','erp_crew_saved'=>'Zapisano ekipę','erp_measurement_saved'=>'Zapisano pomiar',
-        'erp_job_created'=>'Utworzono realizację','erp_job_saved'=>'Zaktualizowano realizację','erp_job_log'=>'Dodano wpis wykonawczy','client_saved'=>'Zapisano kartę klienta','mail_sent'=>'Wysłano wiadomość','mail_failed'=>'Błąd wysyłki',
+        'erp_job_created'=>'Utworzono realizację','erp_job_saved'=>'Zaktualizowano realizację','erp_job_log'=>'Dodano wpis wykonawczy',
+        'erp_stock_saved'=>'Zapisano materiał','erp_stock_move'=>'Zapisano ruch magazynowy','erp_requirement_saved'=>'Zapisano zapotrzebowanie',
+        'erp_workshop_created'=>'Utworzono zlecenie produkcyjne','erp_workshop_stage'=>'Zmieniono etap produkcji',
+        'erp_supplier_saved'=>'Zapisano dostawcę','erp_supplier_price'=>'Zapisano cenę dostawcy',
+        'erp_purchase_created'=>'Utworzono zamówienie','erp_purchase_updated'=>'Zaktualizowano zamówienie','client_saved'=>'Zapisano kartę klienta','mail_sent'=>'Wysłano wiadomość','mail_failed'=>'Błąd wysyłki',
         'worksheet_saved'=>'Zapisano kosztorys','rate_saved'=>'Zapisano cenę','template_saved'=>'Zapisano szablon',
         'settings_saved'=>'Zapisano ustawienia','smtp_saved'=>'Zapisano konfigurację SMTP','smtp_test'=>'Test SMTP','report_export'=>'Wyeksportowano dane',
     ][$key]??$key;
@@ -431,7 +435,7 @@ function salesAdmin(PDO $db,array $config,array $pricing,string $module,string $
                     if ($json || !(erpModuleReady($module,$versions) || ($module==='klienci'&&in_array('1007',$versions,true)))) {
                         throw new DomainException('Ta operacja jest niedostępna w tym module.');
                     }
-                    erpDispatch($db,$module,$action,$actor);
+                    erpDispatch($db,$config,$module,$action,$actor);
                 }
                 elseif ($json) salesApi(salesAdminJson($db,$config,$pricing,$actor,$action));
                 else salesAdminAction($db,$config,$actor,$module,$action);

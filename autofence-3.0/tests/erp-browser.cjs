@@ -206,6 +206,72 @@ async function operations(page,browser,fixture) {
     return {...fixture,measure,crew,employee,job};
 }
 
+async function stockAndPurchasing(page,fixture) {
+    const {job,ref}=fixture;
+    await go(page,admin('magazyn',{nowy:1}));
+    const itemUrl=await post(page,'magazyn','erp-stock-save',{
+        sku:'QA-PROFIL-'+ref,name:'Profil do realizacji testowej',category:'steel',unit:'szt.',minimum_qty:'6',unit_cost:'74.00',active:1,
+    });
+    const item=idFrom(itemUrl);
+    await go(page,itemUrl);
+    const key=await field(page,'request_key').inputValue();
+    await go(page,await post(page,'magazyn','erp-stock-move',{id:item,kind:'receipt',quantity:'2',request_key:key},{id:item}));
+    await go(page,await post(page,'magazyn','erp-stock-move',{id:item,kind:'receipt',quantity:'2',request_key:key},{id:item}));
+    assert.equal(await page.locator('tbody').getByText('Przyjęcie',{exact:true}).count(),1);
+    await shot(page,'13-magazyn');
+
+    const csrf=await field(page,'csrf').first().inputValue();
+    const sheet=await page.request.post(admin('produkcja',{api:1}),{form:{csrf,kind:'production',action:'worksheet-save',
+        data:JSON.stringify({title:'Pilotaż rozkroju '+ref,product:'custom',profiles:[
+            {name:'Profil ramy',section:'rhs',a:'60',b:'40',wall:'3',length:'1800',stock:'6000',count:'4',kg_rate:'5',material:'Stal'}]})}});
+    const calc=await sheet.json();
+    assert.equal(sheet.status(),200,calc.error);
+    const workUrl=await post(page,'warsztat','erp-workshop-create',{job_id:job,worksheet_id:calc.id,fittings:'Zawiasy 4 szt.'});
+    const work=idFrom(workUrl);
+    await go(page,workUrl);
+    const prod=await page.request.get(admin('warsztat',{id:work,format:'pdf'}));
+    assert.equal(prod.status(),200);
+    await fs.writeFile(path.join(output,'karta-produkcyjna.pdf'),await prod.body());
+    await shot(page,'14-produkcja');
+
+    await go(page,admin('zlecenia',{id:job,zrodlo:'production',dokument:work}));
+    assert.match(await page.locator('#materialy').innerText(),/60 × 40 × 3/);
+    await go(page,await post(page,'zlecenia','erp-job-material',{id:job,item_id:item,source:'production',source_id:work,line:1,use_source:1},{id:job}));
+    await go(page,await post(page,'zlecenia','erp-job-material',{id:job,item_id:item,source:'manual',quantity:'3'},{id:job}));
+    await shot(page,'15-zapotrzebowanie');
+
+    await go(page,admin('dostawcy',{nowy:1}));
+    const supplierUrl=await post(page,'dostawcy','erp-supplier-save',{name:'Hurtownia demonstracyjna '+ref,email:'hurtownia@example.test',active:1,terms:'Przykładowe warunki dostawy.'});
+    const supplier=idFrom(supplierUrl);
+    await go(page,supplierUrl);
+    await go(page,await post(page,'dostawcy','erp-supplier-price',{id:supplier,item_id:item,unit_price:'100',discount:'10',lead_days:3},{id:supplier}));
+    await shot(page,'16-dostawca');
+    const orderUrl=await post(page,'zamowienia','erp-purchase-create',{supplier_id:supplier,source:'job',job_id:job,delivery_due:'2027-01-21'});
+    const purchase=idFrom(orderUrl);
+    await go(page,orderUrl);
+    const orderPdf=await page.request.get(admin('zamowienia',{id:purchase,format:'pdf'}));
+    assert.equal(orderPdf.status(),200);
+    await fs.writeFile(path.join(output,'zamowienie-materialow.pdf'),await orderPdf.body());
+    await go(page,await post(page,'zamowienia','erp-purchase-status',{id:purchase,version:1,status:'approved'},{id:purchase}));
+    await shot(page,'17-zamowienie');
+    if (process.env.AF_ERP_SMTP_PORT) {
+        await go(page,admin('sprzedaz-ustawienia'));
+        await post(page,'sprzedaz-ustawienia','smtp-save',{host:'127.0.0.1',port:process.env.AF_ERP_SMTP_PORT,security:'none',
+            from:'autofence@example.test',from_name:'AutoFence test'});
+        await go(page,orderUrl);
+        await submit(page,'Wyślij zatwierdzony PDF przez SMTP');
+        assert.match(await page.locator('main').innerText(),/Wysłano zamówienie z PDF/);
+        await go(page,await post(page,'zamowienia','erp-purchase-status',{id:purchase,version:4,status:'received'},{id:purchase}));
+    } else {
+        await go(page,await post(page,'zamowienia','erp-purchase-status',{id:purchase,version:2,status:'ordered'},{id:purchase}));
+        await go(page,await post(page,'zamowienia','erp-purchase-status',{id:purchase,version:3,status:'received'},{id:purchase}));
+    }
+    await go(page,itemUrl);
+    assert.match(await page.locator('main').innerText(),/Odbiór zamówienia/);
+    await shot(page,'18-przyjecie-dostawy');
+    return {...fixture,item,work,purchase};
+}
+
 async function run() {
     await fs.mkdir(output,{recursive:true});
     assert.ok(loginFile, 'Set AF_ADMIN_JSON to the demo login.');
@@ -217,9 +283,10 @@ async function run() {
         page.on('pageerror',error=>errors.push(error.message));
         await auth(page,credentials);
         const stageOne=await crm(page,browser,credentials);
-        await operations(page,browser,stageOne);
+        const stageTwo=await operations(page,browser,stageOne);
+        await stockAndPurchasing(page,stageTwo);
         assert.deepEqual(errors,[]);
-        console.log('OK CRM i Kanban, pomiar z PDF i planerem, realizacja, harmonogram ICS i izolacja panelu montera');
+        console.log('OK CRM, realizacje, produkcja, zapotrzebowanie, dostawca, zamówienie PDF, wysyłka testowa i odbiór');
     } finally { await browser.close(); }
 }
 

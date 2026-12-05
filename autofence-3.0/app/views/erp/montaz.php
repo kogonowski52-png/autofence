@@ -4,6 +4,7 @@ $job=$salesAdmin['job'];
 if ($job):
     $frozen=salesReadJson($job['snapshot']);
     $materials=$frozen['data']['variants'][$frozen['variant']]['lines']??[];
+    $stockNeeds=in_array('1007.3',$versions,true)?erpJobRequirements($db,(int)$job['id']):[];
     $tasks=salesQuery($db,'SELECT t.title,t.due_at,t.completed_at FROM af_crm_tasks t JOIN af_erp_job_tasks jt ON jt.task_id=t.id
         WHERE jt.job_id=? ORDER BY t.due_at LIMIT 40',[$job['id']])->fetchAll(PDO::FETCH_ASSOC);
     $dates=salesQuery($db,'SELECT title,starts_at FROM af_erp_calendar WHERE job_id=? AND cancelled_at IS NULL
@@ -26,6 +27,9 @@ if ($job):
     <section class="af-panel"><h2>Zestawienie zakresu</h2>
         <ul class="erp-list"><?php foreach ($materials as $line): ?><li><?= e($line['name']) ?><span><?= e(salesQuantity($line['quantity']).' '.$line['unit']) ?></span></li><?php endforeach; ?></ul>
         <?php if (!$materials): ?><p>Sprawdź zakres w karcie realizacji.</p><?php endif; ?>
+        <?php if ($stockNeeds): ?><h3>Materiały magazynowe</h3><ul class="erp-list">
+            <?php foreach ($stockNeeds as $need): ?><li><?= e($need['name']) ?><span><?= e(salesQuantity((int)$need['needed']).' '.$need['unit']) ?></span></li><?php endforeach; ?>
+        </ul><?php endif; ?>
     </section>
 </div>
 <section class="af-panel"><h2>Wykonane prace i zgłoszenia</h2>

@@ -115,6 +115,17 @@ function erpCalendarEntries(PDO $db, DateTimeImmutable $begin, DateTimeImmutable
             $entries[] = $offer+['kind'=>'offer','uid'=>'offer-'.$offer['id'],'url'=>salesUrl('oferty',['id'=>$offer['id']]),
                 'starts_at'=>erpUtc($due),'ends_at'=>erpUtc($due->modify('+1 day')),'all_day'=>true];
         }
+        if (erpMigrated($db,'1007.3')) {
+            $deliveries=salesQuery($db,"SELECT id,number,delivery_due FROM af_erp_purchase_orders
+                WHERE status IN ('approved','ordered') AND delivery_due>=? AND delivery_due<? ORDER BY delivery_due,id LIMIT 401",
+                [$begin->format('Y-m-d'),$end->format('Y-m-d')])->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($deliveries as $delivery) {
+                $due=new DateTimeImmutable($delivery['delivery_due'],erpWarsaw());
+                $entries[]=['id'=>$delivery['id'],'kind'=>'delivery','uid'=>'purchase-'.$delivery['id'],'title'=>$delivery['number'],
+                    'url'=>salesUrl('zamowienia',['id'=>$delivery['id']]),'starts_at'=>erpUtc($due),
+                    'ends_at'=>erpUtc($due->modify('+1 day')),'all_day'=>true];
+            }
+        }
     }
     usort($entries, static fn(array $a,array $b): int => [$a['starts_at'],$a['uid']]<=>[$b['starts_at'],$b['uid']]);
     return $entries;

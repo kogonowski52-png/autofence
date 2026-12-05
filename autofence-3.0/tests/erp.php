@@ -6,6 +6,7 @@ foreach (['content','estimates','design','fence-geometry','planner','quotes','ca
 
 $pricing = require 'config/pricing.php';
 require 'tests/erp-operations.php';
+require 'tests/erp-stock.php';
 
 function erpAssert(bool $condition, string $message): void
 {
@@ -19,6 +20,16 @@ function erpReject(Closure $operation, string $message): void
     throw new RuntimeException($message);
 }
 
+if (($argv[1]??null)==='--stock-child') {
+    $fixture=salesReadJson(stream_get_contents(STDIN));
+    if (!preg_match('/\bdbname=af_build1006_test_[0-9a-f]{12}\b/',$fixture['config']['dsn']??'')) exit(2);
+    $db=quoteConnection($fixture['config']);
+    try {
+        erpMoveStock($db,['id'=>$fixture['item'],'kind'=>'issue','quantity'=>'1','request_key'=>bin2hex(random_bytes(16))],$fixture['actor']);
+        echo "issued\n";
+    } catch (DomainException) { echo "denied\n"; }
+    exit;
+}
 $config = require ($argv[1] ?? 'config/local.php');
 $connection = $config['database'];
 if (empty($config['quote_demo']) || !preg_match('/\bdbname=af_build1006_[a-z0-9_]+\b/i', $connection['dsn'])) {
@@ -94,7 +105,8 @@ try {
     erpAssert(erpUtc(crmNextTaskDate($next))==='2027-03-31 10:30:00', 'Monthly recurrence lost its anchor across DST.');
     erpAssert(!salesReadJson($next['checklist'])[0]['done'], 'New checklist should start unchecked.');
     erpAssert(count(erpDashboard($db,'kwartal',$actor)['trend'])===4, 'Dashboard chart did not return quarterly data.');
-    testErpOperations($db,$actor,$alice,$quote,$offer['id']);
+    $job=testErpOperations($db,$actor,$alice,$quote,$offer['id']);
+    testErpStock($db,$connection,$actor,$job);
     echo "OK migracja Build 1006, CRM, scalenie, historia lejka, zadania cykliczne i dashboard\n";
 } finally {
     $server->exec("DROP DATABASE `$testSchema`");

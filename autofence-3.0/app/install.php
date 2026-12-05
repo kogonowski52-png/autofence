@@ -5,7 +5,8 @@ function migrationFiles(): array
 {
     return ['1002'=>__DIR__.'/../database/schema.sql','1003'=>__DIR__.'/../database/migrations/1003.sql','1004'=>__DIR__.'/../database/migrations/1004.sql','1005'=>__DIR__.'/../database/migrations/1005.sql','1006'=>__DIR__.'/../database/migrations/1006.sql',
         '1007'=>__DIR__.'/../database/migrations/1007.sql',
-        '1007.2'=>__DIR__.'/../database/migrations/1007.2.sql'];
+        '1007.2'=>__DIR__.'/../database/migrations/1007.2.sql',
+        '1007.3'=>__DIR__.'/../database/migrations/1007.3.sql'];
 }
 
 function migrateDatabase(PDO $db, ?array $files=null): array

@@ -41,9 +41,16 @@
 - Monter loguje się na własne konto i widzi wyłącznie powierzone, otwarte realizacje. Sprawdzono odmowę dostępu do CRM, nieprzydzielonego rekordu i danych finansowych.
 - Testy PHP i Chromium przeszły. Test bazy obejmuje kolizje między ekipami, ponowienie konwersji oferty, trwałość migawki, koszt pracy i zakres dostępu montera. W Chromium zweryfikowano zdjęcie, PDF, wczytanie pomiaru, realizację, ICS i wpis mobilny. Podgląd na porcie 3000 odpowiada.
 
+## 1007.3 — produkcja, stany magazynowe, dostawcy i zamówienia
+
+- Migracja 1007.3 dodaje zlecenia produkcyjne, osiem etapów, materiały i ruchy, rezerwacje przypisane do realizacji, dostawców, cenniki oraz zamówienia.
+- Zlecenie produkcyjne zapisuje kopię wybranego rozkroju i kalkulacji z Build 1006. Karta PDF zawiera rysunki rozkroju, profile, długości, masę stali i okucia. Kontrola jakości jest warunkiem potwierdzenia gotowości do transportu.
+- Stany i rezerwacje są aktualizowane transakcyjnie. Ponowienie tego samego formularza nie tworzy drugiego ruchu, a wynik inwentaryzacji respektuje rezerwacje.
+- Potrzeby materiałowe można pobrać z przyjętej oferty, RMS lub rozkroju po wskazaniu pozycji i zgodnego indeksu. Zamówienia obliczają niedobór po uwzględnieniu wydania, rezerwacji i otwartych dostaw. Odbiór całości księguje wszystkie przyjęcia w jednej transakcji.
+- Przeszły testy PHP i Chromium. Dwa równoczesne żądania wydania ostatniej sztuki dały jedno wydanie. Testy objęły blokady rezerwacji, podwójny odbiór i niezmienny rozkrój. Lokalny SMTP przyjął zatwierdzone zamówienie z załączonym PDF. Podgląd na porcie 3000 odpowiada.
+
 ## Otwarte podetapy
 
-3. **1007.3** — produkcja, magazyn, dostawcy i zamówienia.
 4. **1007.4** — finanse, rentowność i dokumenty PDF.
 5. **1007.5** — strefa klienta, serwis i przetargi.
 6. **1007.6** — użytkownicy, uprawnienia, powiadomienia i bezpieczeństwo.

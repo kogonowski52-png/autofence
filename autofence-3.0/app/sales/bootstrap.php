@@ -17,3 +17,6 @@ require_once __DIR__.'/../erp/schedule.php';
 require_once __DIR__.'/../erp/measurements.php';
 require_once __DIR__.'/../erp/jobs.php';
 require_once __DIR__.'/../erp/installer.php';
+require_once __DIR__.'/../erp/stock.php';
+require_once __DIR__.'/../erp/workshop.php';
+require_once __DIR__.'/../erp/purchasing.php';

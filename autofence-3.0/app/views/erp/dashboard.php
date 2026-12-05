@@ -21,6 +21,10 @@ if (in_array('1007.2',$versions,true)) {
             AND starts_at>=UTC_TIMESTAMP() AND starts_at<DATE_ADD(UTC_TIMESTAMP(),INTERVAL 14 DAY)")->fetchColumn(),'Kolejne 14 dni'],
     ];
 }
+if (in_array('1007.3',$versions,true)) {
+    $operations[1]=['Produkcja w toku',(int)$db->query("SELECT COUNT(DISTINCT production_id) FROM af_erp_production_steps WHERE status='active'")->fetchColumn(),'Zlecenia z aktywnym etapem'];
+    $operations[]=['Braki magazynowe',(int)$db->query('SELECT COUNT(*) FROM af_erp_stock WHERE active=1 AND on_hand-reserved<minimum_qty')->fetchColumn(),'Pozycje poniżej progu'];
+}
 $moneyMax = max(1,...array_map(static fn(array $bucket): int => (int)$bucket['waiting_value']+(int)$bucket['accepted_value'],$overview['trend']));
 ?>
 <section class="af-panel erp-summary">
