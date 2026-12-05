@@ -74,3 +74,27 @@
     .erp-calendar { grid-template-columns: minmax(0,1fr); }
     .erp-day { min-height: 72px; }
 }
+
+.erp-topbar { display:flex; flex-wrap:wrap; justify-content:space-between; gap:9px; align-items:center; }
+.erp-search { display:flex; flex:1 1 270px; margin:0; gap:6px; max-width:515px; }
+.erp-search input { min-width:0; flex:1; }
+.erp-tools { flex-wrap:wrap; }
+.erp-sort { font:inherit; font-weight:750; border:0; background:none; color:inherit; text-align:left; cursor:pointer; padding:0; }
+th[aria-sort="ascending"] .erp-sort::after { content:" ↑"; }
+th[aria-sort="descending"] .erp-sort::after { content:" ↓"; }
+.af-backoffice[data-theme="dark"] {
+    --af-ink:#e8eef3; --af-dim:#bdcad4; --af-wash:#101923; --af-line:#405363;
+    color-scheme:dark;
+}
+.af-backoffice[data-theme="dark"] :is(.af-panel,.af-metric,.erp-deal,.af-option,.af-quiet) {
+    background:#202e3b; color:var(--af-ink);
+}
+.af-backoffice[data-theme="dark"] :is(.af-panel,.af-metric,.erp-deal,.af-option,.af-table,.af-data,.af-details) :is(h2,h3,h4,label,p,small,dt,th) { color:var(--af-ink); }
+.af-backoffice[data-theme="dark"] :is(input,textarea,select) { background:#151f29; color:var(--af-ink); border-color:var(--af-line); }
+.af-backoffice[data-theme="dark"] :is(.af-table th,.af-table td,.af-data div,.af-details,.af-activity blockquote) { background:#253543; color:var(--af-ink); }
+.af-backoffice[data-theme="dark"] :is(.af-back,.af-table a,.af-activity a) { color:#ffb77d; }
+.af-backoffice[data-theme="dark"] .erp-event { color:#233447; }
+@media (max-width:720px) {
+    .erp-topbar { align-items:stretch; }
+    .erp-tools { flex-basis:100%; }
+}

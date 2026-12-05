@@ -47,6 +47,10 @@ if ($path==='/oferta'||str_starts_with($path,'/oferta/')) {
     salesPublicController($path,$method,$config);
     return;
 }
+if (str_starts_with($path,'/reset-hasla/')) {
+    erpResetController($path,$method,$config);
+    return;
+}
 if ($path==='/klient'||str_starts_with($path,'/klient/')) {
     erpCustomerController($path,$method,$config);
     return;
@@ -193,7 +197,7 @@ if ($redirectedGone) {
         salesPrivacy();
         $access=adminPanel($config,'GET');
         $transfer=$_SESSION['af_measurement_plan']??[];
-        if ($access['authorized']&&empty($access['installer'])&&in_array('1007.2',$access['versions'],true)
+        if ($access['authorized']&&empty($access['installer'])&&erpRight($access['access'],'measurements')&&in_array('1007.2',$access['versions'],true)
             && ($transfer['actor']??null)===(int)$_SESSION['af_admin']&&($transfer['expires']??0)>=time()) {
             try {
                 $store=$catalog?->db??quoteConnection($config['database']);
@@ -265,20 +269,19 @@ if ($redirectedGone) {
         if ($admin['authorized']&&in_array('1005',$admin['versions'],true)) {
             $store=$catalog??new CatalogStore(quoteConnection($config['database']),true);
             $salesEnabled=in_array('1006',$admin['versions'],true);
-            $module=catalogKey($_GET['modul']??'')?:'dashboard';
-            if (!empty($admin['installer'])) {
-                if (isset($_GET['modul'])&&$module!=='montaz') {
-                    http_response_code(403);
-                    $page['view']='error';
-                } else {
-                    $salesAdmin=erpInstallerPanel($store->db,$admin['installer'],$admin['versions'],$method);
-                    if ($salesAdmin['responded']) return;
-                }
+            $access=$admin['access'];
+            $module=catalogKey($_GET['modul']??'')?:($admin['installer']?'montaz':erpDefaultRoute($access));
+            if ((!empty($admin['installer'])&&!$access['enforced']&&$module!=='montaz')||!erpAllowRoute($access,$module)) {
+                salesPrivacy(); http_response_code(403);
+                $page=array_replace($page,['view'=>'error','title'=>'Brak dostępu do modułu']);
+            } elseif (!empty($admin['installer'])&&$module==='montaz') {
+                $salesAdmin=erpInstallerPanel($store->db,$admin['installer'],$admin['versions'],$method);
+                if ($salesAdmin['responded']) return;
             } elseif ($salesEnabled&&(isset(SALES_MODULES[$module])||erpModuleReady($module,$admin['versions']))) {
-                $salesAdmin=salesAdmin($store->db,$config,$pricing,$module,$method,$admin['versions']);
+                $salesAdmin=salesAdmin($store->db,$config,$pricing,$module,$method,$admin['versions'],$access);
                 if ($salesAdmin['responded']) return;
             } else {
-                $catalogAdmin=catalogAdmin($store,$pricing,$projects,$config,$method);
+                $catalogAdmin=catalogAdmin($store,$pricing,$projects,$config,$method,$access);
                 if ($catalogAdmin['responded']) return;
             }
         }

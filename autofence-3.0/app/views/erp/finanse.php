@@ -66,7 +66,7 @@ $list=salesQuery($db,$sql,$q!==''?array_fill(0,2,salesSearch($q)):[])->fetchAll(
 <section class="af-panel"><h2>Rozliczenia inwestycji</h2>
     <form method="get" action="/administracja" class="af-toolbar"><input type="hidden" name="modul" value="finanse">
         <?php afSalesText('Realizacja lub numer','q',$q,180,'search'); ?><button class="af-quiet" type="submit">Szukaj</button></form>
-    <div class="table-scroll"><table class="af-table"><thead><tr><th>Realizacja</th><th>Umowa brutto</th><th>Wpłaty brutto</th><th>Należność brutto</th></tr></thead><tbody>
+    <div class="table-scroll"><table class="af-table" data-sortable><thead><tr><th>Realizacja</th><th>Umowa brutto</th><th>Wpłaty brutto</th><th>Należność brutto</th></tr></thead><tbody>
         <?php foreach (array_slice($list,0,40) as $row): $gross=(int)$row['contract_gross']+(int)$row['extras']; ?>
             <tr><td><a href="<?= e(salesUrl('finanse',['id'=>$row['id']])) ?>"><?= e($row['number']) ?></a><small><?= e($row['title']) ?></small></td>
                 <td><?= e(money($gross)) ?></td><td><?= e(money((int)$row['receipts'])) ?></td><td><?= e(money(max(0,$gross-(int)$row['receipts']))) ?></td></tr>

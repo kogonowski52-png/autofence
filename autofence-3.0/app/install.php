@@ -8,7 +8,8 @@ function migrationFiles(): array
         '1007.2'=>__DIR__.'/../database/migrations/1007.2.sql',
         '1007.3'=>__DIR__.'/../database/migrations/1007.3.sql',
         '1007.4'=>__DIR__.'/../database/migrations/1007.4.sql',
-        '1007.5'=>__DIR__.'/../database/migrations/1007.5.sql'];
+        '1007.5'=>__DIR__.'/../database/migrations/1007.5.sql',
+        '1007.6'=>__DIR__.'/../database/migrations/1007.6.sql'];
 }
 
 function migrateDatabase(PDO $db, ?array $files=null): array
@@ -159,10 +160,23 @@ function adminPanel(array $config,string $method): array
                 $upsert=$db->prepare('INSERT INTO af_admin_limits VALUES(?,?,1) ON DUPLICATE KEY UPDATE attempts=IF(bucket=VALUES(bucket),attempts+1,1), bucket=VALUES(bucket)');
                 $upsert->execute([$ip,$bucket]);
                 $limit=$db->prepare('SELECT attempts FROM af_admin_limits WHERE visitor=?');$limit->execute([$ip]);
-                if((int)$limit->fetchColumn()>10)throw new RuntimeException('Rate limit');
-                $account=$db->prepare('SELECT id,password_hash FROM af_admins WHERE email=?');$account->execute([trim(setupText($_POST,'email'))]);
-                $admin=$account->fetch(PDO::FETCH_ASSOC);
-                if(!$admin||!password_verify(setupText($_POST,'password'),$admin['password_hash']))throw new RuntimeException('Invalid login');
+                $protected=erpMigrated($db,'1007.6');
+                $email=strtolower(trim(setupText($_POST,'email')));
+                if ((int)$limit->fetchColumn()>10 || ($protected&&!salesLimit($db,$config,'login-account-'.$email,8))) {
+                    if ($protected) erpLoginEvent($db,$config,null,'limited');
+                    http_response_code(429);
+                    throw new RuntimeException('Rate limit');
+                }
+                $admin=salesOne($db,'SELECT id,password_hash FROM af_admins WHERE email=?',[$email]);
+                $actor=$admin?(int)$admin['id']:null;
+                $access=$actor?erpAccount($db,$actor):null;
+                $valid=password_verify(setupText($_POST,'password'),$admin['password_hash']??'$2y$10$KQ2MXYyqrvz5xOEtLouL9uXmxGsJH1F.fqQkfhq8S91JLtEY5kwG.');
+                if (!$actor||!$valid||$access['disabled']||$access['role']==='customer'
+                    || (!empty($access['secret'])&&!erpTotpCheck($db,$config,$actor,$access['secret'],setupText($_POST,'totp')))) {
+                    if ($protected) erpLoginEvent($db,$config,$actor,'denied');
+                    throw new RuntimeException('Invalid login');
+                }
+                if ($protected) erpLoginEvent($db,$config,$actor,'success');
                 session_regenerate_id(true);
                 $_SESSION['setup_token']=bin2hex(random_bytes(32));
                 $_SESSION['af_admin']=$admin['id'];
@@ -171,7 +185,10 @@ function adminPanel(array $config,string $method): array
             } elseif($action==='logout') {
                 unset($_SESSION['af_admin']);session_regenerate_id(true);
             } elseif($action==='migrate'&&!empty($_SESSION['af_admin'])) {
-                if (erpInstallerEmployee($db,(int)$_SESSION['af_admin'])) {
+                $account=erpAccount($db,(int)$_SESSION['af_admin']);
+                $currentHash=salesQuery($db,'SELECT password_hash FROM af_admins WHERE id=?',[$_SESSION['af_admin']])->fetchColumn();
+                if (erpInstallerEmployee($db,(int)$_SESSION['af_admin'])||!erpRight($account,'settings')
+                    || ($account['enforced']&&(!$currentHash||!hash_equals(hash('sha256',$currentHash),$_SESSION['af_admin_fingerprint']??'')))) {
                     http_response_code(403);
                     throw new RuntimeException('Restricted account');
                 }
@@ -183,21 +200,28 @@ function adminPanel(array $config,string $method): array
             $active->execute([$_SESSION['af_admin']]);
             $hash=$active->fetchColumn();
             $installer=erpInstallerEmployee($db,(int)$_SESSION['af_admin']);
-            if (!$hash || ($installer && (!$installer['active'] ||
-                !hash_equals(hash('sha256',$hash),$_SESSION['af_admin_fingerprint']??'')))) {
+            $access=erpAccount($db,(int)$_SESSION['af_admin']);
+            if (!$hash||$access['disabled']||$access['role']==='customer'||($installer&&!$installer['active'])
+                || (($installer||$access['enforced'])&&!hash_equals(hash('sha256',$hash),$_SESSION['af_admin_fingerprint']??''))) {
                 unset($_SESSION['af_admin']);
                 $state['message']='Konto jest niedostępne. Zaloguj się ponownie.';
             } else {
                 $state['installer']=$installer;
+                $state['access']=$access;
             }
         }
         $state['authorized']=!empty($_SESSION['af_admin']);
         if($state['authorized']){
             $_SESSION['af_admin_time']=time();
             $state['versions']=$db->query('SELECT version FROM af_migrations ORDER BY version')->fetchAll(PDO::FETCH_COLUMN);
+            if ($access['enforced']&&(time()-(int)($_SESSION['af_alert_check']??0)>300)) {
+                $_SESSION['af_alert_check']=time();
+                try { erpRefreshAlerts($db,(int)$_SESSION['af_admin'],$access); }
+                catch (Throwable $e) { error_log('AutoFence: aktualizacja powiadomień jest niedostępna.'); }
+            }
         }
     } catch(Throwable $e) {
-        $state['error']=true;$state['message']='Operacja nie powiodła się. Sprawdź dane logowania lub uprawnienia bazy.';
+        $state['error']=true;$state['message']='Operacja nie powiodła się. Sprawdź dane logowania, kod uwierzytelniający lub uprawnienia bazy.';
     }
     return $state;
 }

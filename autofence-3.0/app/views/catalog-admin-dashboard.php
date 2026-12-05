@@ -5,7 +5,7 @@ $self='/administracja?modul='.$module;$categories=$store->categories();$brands=$
 $filter=catalogKey($_GET['edytuj']??'');
 ?>
 <div class="wrap catalog-container admin-layout">
-    <?php if (!empty($salesEnabled)): require_once __DIR__.'/sales/components.php'; afSalesNav($module,$admin['versions']); else: ?><aside class="admin-sidebar">
+    <?php if (!empty($salesEnabled)): require_once __DIR__.'/sales/components.php'; afSalesNav($module,$admin['versions'],$admin['access']); else: ?><aside class="admin-sidebar">
         <nav aria-label="Zarządzanie AutoFence">
             <?php foreach (CATALOG_ADMIN_MODULES as $key=>$label): ?><a href="/administracja?modul=<?= e($key) ?>" <?= $module===$key?'aria-current="page"':'' ?>><?= e($label) ?></a><?php endforeach; ?>
         </nav>

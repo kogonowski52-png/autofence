@@ -358,6 +358,43 @@ async function aftercare(page,browser,fixture) {
     return fixture;
 }
 
+async function rolesAndNotifications(page,browser,fixture) {
+    await go(page,admin('uzytkownicy',{nowy:1}));
+    const email='magazyn-'+fixture.ref+'@example.test';
+    const password='haslo-demo-magazyn-'+fixture.ref;
+    await fill(page,{email,password});
+    await field(page,'role').selectOption('warehouse');
+    await submit(page,'Zapisz konto');
+    await go(page,admin('uzytkownicy'));
+    await page.getByRole('link',{name:email,exact:true}).waitFor();
+    await shot(page,'24-uzytkownicy');
+    const storage=await browser.newPage({viewport:{width:1280,height:900}});
+    try {
+        await go(storage,'/administracja');
+        await fill(storage,{email,password});
+        await submit(storage,'Zaloguj');
+        await go(storage,admin('magazyn'));
+        assert.equal((await storage.request.get(admin('finanse',{id:fixture.job}))).status(),403);
+        assert.equal((await storage.request.get(admin('uzytkownicy'))).status(),403);
+        const csrf=await field(storage,'csrf').first().inputValue();
+        const forbidden=await storage.request.post(admin('magazyn',{api:1}),{form:{csrf,action:'offer-save',data:'{}'}});
+        assert.equal(forbidden.status(),403);
+        assert.equal((await storage.request.get(admin('magazyn',{plik:1}))).status(),404);
+    } finally { await storage.close(); }
+    await go(page,admin('szukaj',{q:fixture.ref}));
+    assert.match(await page.locator('main').innerText(),/Oferty|Realizacje/);
+    await page.getByRole('button',{name:'Ciemny motyw',exact:true}).click();
+    assert.equal(await page.locator('.af-backoffice').getAttribute('data-theme'),'dark');
+    await page.reload();
+    assert.equal(await page.locator('.af-backoffice').getAttribute('data-theme'),'dark');
+    await shot(page,'25-wyszukiwarka-ciemna');
+    await page.getByRole('button',{name:'Jasny motyw',exact:true}).click();
+    await go(page,admin('powiadomienia'));
+    await submit(page,'Odśwież');
+    assert.match(await page.locator('main').innerText(),/Centrum powiadomień/);
+    await shot(page,'26-powiadomienia');
+}
+
 async function run() {
     await fs.mkdir(output,{recursive:true});
     assert.ok(loginFile, 'Set AF_ADMIN_JSON to the demo login.');
@@ -373,8 +410,9 @@ async function run() {
         const stageThree=await stockAndPurchasing(page,stageTwo);
         const stageFour=await financeAndPaperwork(page,stageThree);
         await aftercare(page,browser,stageFour);
+        await rolesAndNotifications(page,browser,stageFour);
         assert.deepEqual(errors,[]);
-        console.log('OK CRM, realizacje, rozliczenie, prywatny portal, serwis i konwersja przetargu');
+        console.log('OK CRM–ERP, portal klienta, serwis, przetargi, uprawnienia tras i API, wyszukiwanie i powiadomienia');
     } finally { await browser.close(); }
 }
 

@@ -64,7 +64,14 @@
 - Rejestr postępowań obsługuje dokumenty, checklistę, konkurencyjne oferty wprowadzone ręcznie i RMS. Konwersja wygranej utrwala dane w jednej realizacji. Termin postępowania jest widoczny w kalendarzu.
 - Przeszły testy PHP i Chromium. Sprawdzono izolację plików między realizacjami, wygaśnięcie przez unieważnienie, zapis zgłoszenia z telefonu, naprawę i konwersję przetargu. Podgląd na porcie 3000 odpowiada.
 
+## 1007.6 — role, bezpieczeństwo i powiadomienia
+
+- Migracja 1007.6 zachowuje konta administratorów i przypisuje właściciela. Panel pozwala zarządzać kontami, blokadą i uprawnieniami modułowymi. Monter i serwisant mają dodatkowe ograniczenia do przypisanych rekordów. Klient korzysta z osobnego czasowego dostępu do inwestycji.
+- Kontrole w PHP obejmują trasy, operacje formularzy, API i pobieranie plików. Ustawienia konta oferują zmianę hasła, opcjonalne TOTP i jednorazowy reset. Dziennik logowań rejestruje powodzenia, odmowy i ograniczenia prób.
+- Powiadomienia są obliczane po logowaniu i ręcznie. Zadanie `app/erp/cron.php` może je odświeżać. Wysyłka podsumowania przez SMTP jest dostępna ręcznie lub z flagą `--mail` w CRON.
+- Panel ma zwijane grupy nawigacji, wyszukiwanie uwzględniające uprawnienia, sortowanie tabel i jasny oraz ciemny motyw.
+- Testy PHP i Chromium przeszły. Sprawdzono role, odmowę dostępu do finansów, plików i API z konta magazyniera, reset jednokrotnego użytku, odrzucenie ponownego użycia TOTP, wyszukiwanie i powiadomienia. Skrypt CRON uruchomił się lokalnie bez błędów. Podgląd na porcie 3000 odpowiada.
+
 ## Otwarte podetapy
 
-6. **1007.6** — użytkownicy, uprawnienia, powiadomienia i bezpieczeństwo.
 7. **1007.7** — pełna regresja, weryfikacja migracji i nowej instalacji, optymalizacja, instrukcje home.pl, pakiety instalacyjne i aktualizacyjne, zrzuty, dokumenty, Git Bundle i wydanie GitHub.

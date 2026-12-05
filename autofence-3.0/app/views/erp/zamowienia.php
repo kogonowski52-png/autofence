@@ -87,7 +87,7 @@ $list=salesQuery($db,$sql,isset(ERP_PURCHASE_STATES[$status])?[$status]:[])->fet
     <form method="get" action="/administracja" class="af-toolbar"><input type="hidden" name="modul" value="zamowienia">
         <?php afSalesSelect('Status','status',[''=>'Wszystkie']+ERP_PURCHASE_STATES,$status); ?><button class="af-quiet" type="submit">Filtruj</button>
     </form>
-    <div class="table-scroll"><table class="af-table"><thead><tr><th>Zamówienie</th><th>Dostawca</th><th>Termin</th><th>Status</th><th>Płatność</th></tr></thead><tbody>
+    <div class="table-scroll"><table class="af-table" data-sortable><thead><tr><th>Zamówienie</th><th>Dostawca</th><th>Termin</th><th>Status</th><th>Płatność</th></tr></thead><tbody>
         <?php foreach (array_slice($list,0,40) as $row): ?><tr><td><a href="<?= e(salesUrl('zamowienia',['id'=>$row['id']])) ?>"><?= e($row['number']) ?></a></td>
             <td><?= e($row['vendor']) ?></td><td><?= e($row['delivery_due']??'—') ?></td><td><?= e(ERP_PURCHASE_STATES[$row['status']]) ?></td><td><?= e(ERP_PAYMENT_STATES[$row['payment']]) ?></td></tr><?php endforeach; ?>
         <?php if (!$list): ?><tr><td colspan="5">Brak zamówień w tym widoku.</td></tr><?php endif; ?>

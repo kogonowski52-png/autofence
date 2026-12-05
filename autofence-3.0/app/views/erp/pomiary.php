@@ -88,7 +88,7 @@ $measurements = salesQuery($db,$sql,$q!==''?array_fill(0,4,salesSearch($q)):[])-
     <form method="get" class="af-toolbar" action="/administracja"><input type="hidden" name="modul" value="pomiary">
         <?php afSalesText('Nazwa, adres lub klient','q',$q,180,'search'); ?><button class="af-quiet" type="submit">Szukaj</button>
     </form>
-    <div class="table-scroll"><table class="af-table"><thead><tr><th>Pomiar</th><th>Inwestycja</th><th>Wykonano</th></tr></thead><tbody>
+    <div class="table-scroll"><table class="af-table" data-sortable><thead><tr><th>Pomiar</th><th>Inwestycja</th><th>Wykonano</th></tr></thead><tbody>
         <?php foreach (array_slice($measurements,0,40) as $row): ?>
             <tr><td><a href="<?= e(salesUrl('pomiary',['id'=>$row['id']])) ?>"><?= e($row['title']) ?></a></td>
                 <td><?= e($row['address']) ?><small><?= e($row['company']?:$row['name']) ?></small></td><td><?= e(afSalesDate($row['measured_at'])) ?></td></tr>

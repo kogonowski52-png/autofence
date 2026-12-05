@@ -68,3 +68,42 @@ for (const repeater of document.querySelectorAll('[data-repeater]')) {
     });
     renumber();
 }
+
+const shell = document.querySelector('.af-backoffice');
+const theme = shell?.querySelector('[data-erp-theme]');
+if (theme) {
+    const setTheme = (dark) => {
+        shell.dataset.theme = dark ? 'dark' : 'light';
+        theme.setAttribute('aria-pressed', String(dark));
+        theme.textContent = dark ? 'Jasny motyw' : 'Ciemny motyw';
+    };
+    let dark = false;
+    try { dark = localStorage.getItem('autofence-panel-theme') === 'dark'; } catch {}
+    setTheme(dark);
+    theme.addEventListener('click', () => {
+        const next = shell.dataset.theme !== 'dark';
+        setTheme(next);
+        try { localStorage.setItem('autofence-panel-theme', next ? 'dark' : 'light'); } catch {}
+    });
+}
+
+for (const table of document.querySelectorAll('.af-backoffice table[data-sortable]')) {
+    const collator = new Intl.Collator('pl',{numeric:true});
+    const body = table.tBodies[0];
+    for (const [index, header] of Array.from(table.tHead.rows[0].cells).entries()) {
+        const control = document.createElement('button');
+        control.type = 'button';
+        control.className = 'erp-sort';
+        control.textContent = header.textContent;
+        header.replaceChildren(control);
+        control.addEventListener('click', () => {
+            const direction = header.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+            for (const cell of table.tHead.rows[0].cells) cell.removeAttribute('aria-sort');
+            header.setAttribute('aria-sort',direction);
+            const rows = Array.from(body.rows).filter(row => row.cells.length > index);
+            rows.sort((a,b) => (direction === 'ascending' ? 1 : -1) *
+                collator.compare(a.cells[index].textContent.trim(),b.cells[index].textContent.trim()));
+            body.append(...rows);
+        });
+    }
+}

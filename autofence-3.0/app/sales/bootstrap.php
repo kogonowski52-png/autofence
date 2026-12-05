@@ -24,3 +24,6 @@ require_once __DIR__.'/../erp/finance.php';
 require_once __DIR__.'/../erp/paperwork.php';
 require_once __DIR__.'/../erp/aftercare.php';
 require_once __DIR__.'/../erp/customer.php';
+require_once __DIR__.'/../erp/access.php';
+require_once __DIR__.'/../erp/totp.php';
+require_once __DIR__.'/../erp/alerts.php';

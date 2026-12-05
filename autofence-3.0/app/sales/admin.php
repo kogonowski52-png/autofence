@@ -100,6 +100,8 @@ function salesEventName(string $key): string
         'customer_share'=>'Zmieniono udostępnienie pliku','erp_customer_question'=>'Pytanie ze strefy klienta',
         'customer_answer'=>'Przekazano odpowiedź klientowi','erp_customer_service'=>'Zgłoszenie ze strefy klienta',
         'erp_service_saved'=>'Zapisano zgłoszenie serwisowe','erp_repair_saved'=>'Zapisano naprawę',
+        'erp_access_saved'=>'Zmieniono uprawnienia','erp_reset_issued'=>'Utworzono link resetowania',
+        'erp_password_reset'=>'Zmieniono hasło przez link','erp_account_security'=>'Zmieniono zabezpieczenia konta',
         'erp_tender_saved'=>'Zapisano postępowanie','erp_tender_job'=>'Utworzono realizację przetargu','client_saved'=>'Zapisano kartę klienta','mail_sent'=>'Wysłano wiadomość','mail_failed'=>'Błąd wysyłki',
         'worksheet_saved'=>'Zapisano kosztorys','rate_saved'=>'Zapisano cenę','template_saved'=>'Zapisano szablon',
         'settings_saved'=>'Zapisano ustawienia','smtp_saved'=>'Zapisano konfigurację SMTP','smtp_test'=>'Test SMTP','report_export'=>'Wyeksportowano dane',
@@ -423,11 +425,12 @@ function salesSaveGeneralSettings(PDO $db,array $post,int $actor): void
     });
 }
 
-function salesAdmin(PDO $db,array $config,array $pricing,string $module,string $method,array $versions=[]): array
+function salesAdmin(PDO $db,array $config,array $pricing,string $module,string $method,array $versions=[],array $access=[]): array
 {
     require_once __DIR__.'/documents.php';
     salesPrivacy();
     $actor=(int)$_SESSION['af_admin'];
+    $access=$access?:erpAccount($db,$actor);
     $flash=$_SESSION['sales_flash']??[];unset($_SESSION['sales_flash']);
     if (($flash['link']??null)&&!$config['quote_demo']) $flash['link']=rtrim($config['url'],'/').$flash['link'];
     $error='';
@@ -438,21 +441,35 @@ function salesAdmin(PDO $db,array $config,array $pricing,string $module,string $
             $action=setupText($_POST,'action');
             if (!in_array($action,['login','logout','migrate'],true)) {
                 setupProtection();
+                if (!erpActionRight($access,$module,$action)
+                    || ($module==='dokumenty'&&isset($_POST['template'])&&!erpDocumentAllowed($access,setupText($_POST,'template')))) {
+                    http_response_code(403);
+                    throw new DomainException('Brak uprawnienia do wykonania tej operacji.');
+                }
                 if (str_starts_with($action,'erp-')) {
                     if ($json || !(erpModuleReady($module,$versions) || ($module==='klienci'&&in_array('1007',$versions,true)))) {
                         throw new DomainException('Ta operacja jest niedostępna w tym module.');
                     }
-                    erpDispatch($db,$config,$module,$action,$actor);
+                    erpDispatch($db,$config,$module,$action,$actor,$access);
                 }
                 elseif ($json) salesApi(salesAdminJson($db,$config,$pricing,$actor,$action));
                 else salesAdminAction($db,$config,$actor,$module,$action);
                 return ['responded'=>true];
             }
         }
+        if ($module==='serwis'&&$access['role']==='technician'&&($ticketId=salesId($_GET['id']??null))
+            && !salesOne($db,'SELECT id FROM af_erp_service WHERE id=? AND owner_id=?',[$ticketId,$actor])) {
+            http_response_code(404); return ['responded'=>true];
+        }
+        if ($module==='dokumenty'&&$requestedFormat==='pdf'&&!erpDocumentAllowed($access,salesFilter('typ'))) {
+            http_response_code(403); return ['responded'=>true];
+        }
         if ($method!=='POST'&&erpModuleReady($module,$versions)&&erpAdminRead($db,$module,$_GET)) return ['responded'=>true];
         if ($method!=='POST'&&isset($_GET['plik'])) {
             $file=salesOne($db,'SELECT * FROM af_sales_files WHERE id=?',[salesId($_GET['plik'])]);
-            if (!$file||(!$file['quote_id']&&!$file['offer_id']&&(int)$file['owner_id']!==$actor)) http_response_code(404);
+            $permitted=$file&&(($file['quote_id']&&erpRight($access,'leads'))||($file['offer_id']&&erpRight($access,'offers'))
+                ||(!$file['quote_id']&&!$file['offer_id']&&erpRight($access,'offers')&&(int)$file['owner_id']===$actor));
+            if (!$permitted) http_response_code(404);
             else salesFileResponse($file,(bool)$file['quote_id']);
             return ['responded'=>true];
         }
@@ -479,5 +496,5 @@ function salesAdmin(PDO $db,array $config,array $pricing,string $module,string $
         $error=http_response_code()===403?'Sesja formularza wygasła. Odśwież panel.':'Operacja się nie powiodła. Sprawdź dostęp do bazy i konfigurację hostingu.';
     }
     if ($json) { salesApi(['error'=>$error?:'Nieznana czynność.'],http_response_code()>=400?http_response_code():400);return ['responded'=>true]; }
-    return ['responded'=>false,'db'=>$db,'module'=>$module,'flash'=>$flash,'error'=>$error,'id'=>salesId($_GET['id']??null),'settings'=>salesSettings($db),'versions'=>$versions,'actor'=>$actor];
+    return ['responded'=>false,'db'=>$db,'module'=>$module,'flash'=>$flash,'error'=>$error,'id'=>salesId($_GET['id']??null),'settings'=>salesSettings($db),'versions'=>$versions,'actor'=>$actor,'access'=>$access];
 }

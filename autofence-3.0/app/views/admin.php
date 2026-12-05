@@ -16,7 +16,8 @@
         <?php else: ?>
             <form method="post" action="/administracja">
                 <input type="hidden" name="csrf" value="<?= e($_SESSION['setup_token']) ?>"><input type="hidden" name="action" value="login">
-                <div class="field-grid"><label>E-mail<input type="email" name="email" autocomplete="username" required></label><label>Hasło<input type="password" name="password" autocomplete="current-password" required></label></div>
+                <div class="field-grid"><label>E-mail<input type="email" name="email" autocomplete="username" required></label><label>Hasło<input type="password" name="password" autocomplete="current-password" required></label>
+                <label>Kod 2FA (jeśli włączony)<input type="text" name="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label></div>
                 <button class="button" type="submit">Zaloguj</button>
             </form>
         <?php endif; ?>

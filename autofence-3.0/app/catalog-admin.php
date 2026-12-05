@@ -410,10 +410,18 @@ function catalogAdminAlt(PDO $db,array $post): string
     return 'Zapisano tekst alternatywny zdjęcia.';
 }
 
-function catalogAdmin(CatalogStore $catalog,array $pricing,array $projects,array $config,string $method): array
+function catalogAdmin(CatalogStore $catalog,array $pricing,array $projects,array $config,string $method,array $access=[]): array
 {
     $module=catalogKey($_GET['modul']??'');
     if (!isset(CATALOG_ADMIN_MODULES[$module])) $module='dashboard';
+    if ($access&&$access['enforced']) {
+        $action=setupText($_POST,'action');
+        $settings=in_array($module,['ustawienia','migracje'],true)||in_array($action,['site-save','settings-save','migrate'],true);
+        if (!erpRight($access,$settings?'settings':'catalog')) {
+            http_response_code(403);
+            return ['responded'=>true];
+        }
+    }
     if ($module==='import'&&($_GET['export']??'')==='1'&&$method==='GET') {
         catalogCsvExport($catalog->db);
         return ['responded'=>true];

@@ -18,6 +18,10 @@ function erpServiceSave(PDO $db,string $action,array $post,array $files,int $act
         if ($ownServiceEmployee!==null && (!$current || (int)$current['owner_id']!==$ownServiceEmployee)) {
             throw new DomainException('Zgłoszenie jest poza zakresem konta.');
         }
+        if ($ownServiceEmployee!==null) {
+            $post['job_id']=$current['job_id'];
+            $post['client_id']=$current['client_id'];
+        }
         if ($action==='erp-service-repair') {
             if (!$id) throw new DomainException('Otwórz zgłoszenie.');
             $date=salesDate($post['repaired_on']??null);

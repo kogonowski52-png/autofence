@@ -83,5 +83,5 @@ function erpInstallerPanel(PDO $db,array $employee,array $versions,string $metho
         return ['responded'=>true];
     }
     return ['responded'=>false,'db'=>$db,'module'=>'montaz','settings'=>[],'versions'=>$versions,'actor'=>$actor,
-        'flash'=>$flash,'error'=>$error??'','id'=>$id,'installer'=>$employee,'job'=>$job];
+        'flash'=>$flash,'error'=>$error??'','id'=>$id,'installer'=>$employee,'job'=>$job,'access'=>erpAccount($db,$actor)];
 }

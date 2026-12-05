@@ -64,7 +64,7 @@ $list=salesQuery($db,$sql,$params)->fetchAll(PDO::FETCH_ASSOC);
         <?php afSalesText('Nazwa, zamawiający lub numer','q',$q,180,'search'); afSalesSelect('Status','status',[''=>'Wszystkie']+ERP_TENDER_STATES,$state); ?>
         <button class="af-quiet" type="submit">Filtruj</button>
     </form>
-    <div class="table-scroll"><table class="af-table"><thead><tr><th>Postępowanie</th><th>Termin</th><th>Netto</th><th>Status</th></tr></thead><tbody>
+    <div class="table-scroll"><table class="af-table" data-sortable><thead><tr><th>Postępowanie</th><th>Termin</th><th>Netto</th><th>Status</th></tr></thead><tbody>
         <?php foreach (array_slice($list,0,40) as $row): ?><tr><td><a href="<?= e(salesUrl('przetargi',['id'=>$row['id']])) ?>"><?= e($row['title']) ?></a>
             <small><?= e($row['buyer'].' · '.$row['locality'].' · '.ERP_TENDER_INDUSTRIES[$row['industry']]) ?></small></td>
             <td><?= e(erpLocalDate($row['deadline'],'d.m.Y H:i')) ?></td><td><?= e(money((int)$row['quote_net'])) ?></td><td><?= e(ERP_TENDER_STATES[$row['status']]) ?></td></tr><?php endforeach; ?>

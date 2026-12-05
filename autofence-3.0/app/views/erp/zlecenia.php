@@ -20,7 +20,7 @@ if ($job):
     <div class="af-panel-top"><div><h2><?= e($job['title']) ?></h2>
         <p><?= e($job['number'].' · '.$job['address']) ?></p></div>
         <div class="af-actions">
-            <?php if (in_array('1007.4',$versions,true)): ?><a class="af-quiet" href="<?= e(salesUrl('finanse',['id'=>$id])) ?>">Rozliczenie</a><?php endif; ?>
+            <?php if (in_array('1007.4',$versions,true)&&erpAllowRoute($access,'finanse')): ?><a class="af-quiet" href="<?= e(salesUrl('finanse',['id'=>$id])) ?>">Rozliczenie</a><?php endif; ?>
             <?php if ($job['offer_id']): ?><a class="af-quiet" href="<?= e(salesUrl('oferty',['id'=>$job['offer_id'],'rewizja'=>$job['offer_revision']])) ?>">Oferta v<?= (int)$job['offer_revision'] ?></a><?php endif; ?>
             <?php if ($job['client_id']): ?><a class="af-quiet" href="<?= e(salesUrl('klienci',['id'=>$job['client_id']])) ?>">Klient</a><?php endif; ?>
             <?php if ($job['measurement_id']): ?><a class="af-quiet" href="<?= e(salesUrl('pomiary',['id'=>$job['measurement_id']])) ?>">Pomiar</a><?php endif; ?>
@@ -30,8 +30,10 @@ if ($job):
     <?php afSalesMetrics([
         ['Etap',ERP_JOB_STAGES[$job['status']],$job['crew']??'Bez ekipy'],
         ['Realizacja',$job['progress'].'%',''],
-        ['Wartość umowy',money((int)$job['contract_net']),'Netto · przyjęta wersja'],
-        ['Planowany koszt',money((int)$job['planned_cost']),'Z przyjętej wersji'],
+        ...(erpRight($access,'finance')?[
+            ['Wartość umowy',money((int)$job['contract_net']),'Netto · przyjęta wersja'],
+            ['Planowany koszt',money((int)$job['planned_cost']),'Z przyjętej wersji'],
+        ]:[]),
     ]); ?>
     <form method="post" class="af-form-grid erp-separate" action="<?= e($jobUrl) ?>">
         <?php adminToken('erp-job-save'); ?><input type="hidden" name="id" value="<?= $id ?>">
@@ -96,7 +98,7 @@ if ($job):
     <?php endforeach; ?>
 </div></section>
 <?php endif; ?>
-<?php if (in_array('1007.5',$versions,true)) require __DIR__.'/job-customer.php'; ?>
+<?php if (in_array('1007.5',$versions,true)&&erpRight($access,'customers')) require __DIR__.'/job-customer.php'; ?>
 <section class="af-panel"><h2>Historia realizacji</h2><?php afSalesActivity(salesEvents($db,'job',$id)); ?></section>
 <?php return; endif;
 $q=salesFilter();
@@ -115,7 +117,7 @@ $jobs=salesQuery($db,$sql,$params)->fetchAll(PDO::FETCH_ASSOC);
         <?php afSalesText('Numer, nazwa lub adres','q',$q,180,'search'); afSalesSelect('Status','status',[''=>'Wszystkie']+ERP_JOB_STAGES,$status); ?>
         <button type="submit" class="af-quiet">Filtruj</button>
     </form>
-    <div class="table-scroll"><table class="af-table"><thead><tr><th>Realizacja</th><th>Inwestycja</th><th>Ekipa</th><th>Etap</th><th>Postęp</th></tr></thead><tbody>
+    <div class="table-scroll"><table class="af-table" data-sortable><thead><tr><th>Realizacja</th><th>Inwestycja</th><th>Ekipa</th><th>Etap</th><th>Postęp</th></tr></thead><tbody>
         <?php foreach (array_slice($jobs,0,40) as $row): ?><tr>
             <td><a href="<?= e(salesUrl('zlecenia',['id'=>$row['id']])) ?>"><?= e($row['number']) ?></a><small><?= e($row['title']) ?></small></td>
             <td><?= e($row['address']) ?></td><td><?= e($row['crew']??'—') ?></td>

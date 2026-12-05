@@ -8,6 +8,8 @@ $error=$salesAdmin['error'];
 $id=$salesAdmin['id'];
 $versions=$salesAdmin['versions'];
 $erp=in_array('1007',$versions,true);
+$access=$salesAdmin['access'];
+$premium=in_array('1007.6',$versions,true);
 $titles=[
     'montaz'=>['Mój montaż',''],
     'dashboard'=>['Centrum sprzedaży','Zapytania, przygotowane wyceny i rentowność zleceń.'],
@@ -24,12 +26,21 @@ $titles=[
 ?>
 <div class="af-backoffice">
     <div class="af-shell">
-        <?php if (isset($salesAdmin['installer'])): ?>
-        <aside class="af-nav"><a class="af-nav-brand" href="<?= e(salesUrl('montaz')) ?>"><?= logo() ?><span><?= e($salesAdmin['installer']['name']) ?></span></a>
-            <form action="/administracja" method="post"><?php adminToken('logout'); ?><button class="af-quiet" type="submit">Wyloguj</button></form>
-        </aside>
-        <?php else: afSalesNav($module,$versions); endif; ?>
+        <?php afSalesNav($module,$versions,$access); ?>
         <div class="af-work">
+            <?php if ($premium): ?>
+            <div class="erp-topbar">
+                <?php if (erpAllowRoute($access,'szukaj')): ?><form class="erp-search" method="get" action="/administracja">
+                    <input type="hidden" name="modul" value="szukaj">
+                    <label class="sr-only" for="erp-global-search">Szukaj w panelu</label><input id="erp-global-search" type="search" name="q" maxlength="180" value="<?= e($module==='szukaj'?salesFilter():'') ?>" placeholder="Szukaj w panelu">
+                    <button class="af-quiet" type="submit">Szukaj</button>
+                </form><?php endif; ?>
+                <div class="af-actions erp-tools">
+                    <a class="af-quiet" href="<?= e(salesUrl('powiadomienia')) ?>">Powiadomienia</a>
+                    <a class="af-quiet" href="<?= e(salesUrl('konto')) ?>">Moje konto</a>
+                    <button type="button" class="af-quiet" data-erp-theme aria-pressed="false">Ciemny motyw</button>
+                </div>
+            </div><?php endif; ?>
             <section class="af-hero">
                 <div><p class="af-kicker">AutoFence 3.0 · Build <?= $erp?'1007':'1006' ?></p><h1><?= e($heading) ?></h1><?php if ($lead): ?><p><?= e($lead) ?></p><?php endif; ?></div>
                 <?php if ($module==='dashboard'): ?><div class="af-actions"><a class="button" href="<?= e(salesUrl('oferty',['nowa'=>1])) ?>">Nowa oferta <?= icon('arrow') ?></a></div><?php endif; ?>

@@ -25,7 +25,7 @@ if (in_array('1007.3',$versions,true)) {
     $operations[1]=['Produkcja w toku',(int)$db->query("SELECT COUNT(DISTINCT production_id) FROM af_erp_production_steps WHERE status='active'")->fetchColumn(),'Zlecenia z aktywnym etapem'];
     $operations[]=['Braki magazynowe',(int)$db->query('SELECT COUNT(*) FROM af_erp_stock WHERE active=1 AND on_hand-reserved<minimum_qty')->fetchColumn(),'Pozycje poniżej progu'];
 }
-$ledger=in_array('1007.4',$versions,true);
+$ledger=in_array('1007.4',$versions,true)&&erpRight($access,'finance');
 if ($ledger) {
     $periodTrend=array_map(static fn(array $point): array => ['label'=>$point['label']]+erpFinancePeriod($db,$point['from'],$point['until']),$overview['trend']);
     $cash=$periodTrend[array_key_last($periodTrend)];
@@ -56,15 +56,19 @@ $moneyMax = max(1,...array_map(static fn(array $bucket): int => (int)$bucket['wa
         ['Umówione pomiary',(int)$numbers['measurements'],'Z terminem w okresie'],
         ['Wysłane oferty',(int)$numbers['sent'],'Zarejestrowano wysłanie w okresie'],
         ['Zaakceptowane oferty',(int)$numbers['accepted'],'Zarejestrowano akceptację w okresie'],
-        ['Wartość ofert oczekujących',money((int)$numbers['waiting_value']),'Netto · oferty z okresu'],
-        ['Wartość przyjętych ofert',money((int)$numbers['accepted_value']),'Netto · oferty z okresu'],
-        ['Planowany zysk z przyjętych ofert',money((int)$numbers['forecast_profit']),'Netto minus planowany koszt'],
+        ...(erpRight($access,'offers')?[
+            ['Wartość ofert oczekujących',money((int)$numbers['waiting_value']),'Netto · oferty z okresu'],
+            ['Wartość przyjętych ofert',money((int)$numbers['accepted_value']),'Netto · oferty z okresu'],
+        ]:[]),
+        ...(erpRight($access,'finance')?[
+            ['Planowany zysk z przyjętych ofert',money((int)$numbers['forecast_profit']),'Netto minus planowany koszt'],
+        ]:[]),
         ['Zaległe zadania',(int)$numbers['late'],'Otwarte, po terminie'],
         ...$operations,
     ]); ?>
 </section>
 <div class="af-dashboard-grid">
-    <section class="af-panel"><h2>Wartość ofert według okresu</h2>
+    <?php if (erpRight($access,'offers')): ?><section class="af-panel"><h2>Wartość ofert według okresu</h2>
         <p class="af-muted">Netto według daty utworzenia i bieżącego statusu.</p>
         <ul class="erp-trend">
             <?php foreach ($overview['trend'] as $bucket): ?>
@@ -74,7 +78,7 @@ $moneyMax = max(1,...array_map(static fn(array $bucket): int => (int)$bucket['wa
                 </li>
             <?php endforeach; ?>
         </ul>
-    </section>
+    </section><?php endif; ?>
     <section class="af-panel"><div class="af-panel-top"><h2>Moje przypomnienia</h2><a class="af-quiet" href="<?= e(salesUrl('zadania',['moje'=>1,'status'=>'reminders'])) ?>">Zadania</a></div>
         <?php if (!$overview['reminders']): ?><p>Brak przypomnień i zaległych zadań przypisanych do tego konta.</p><?php endif; ?>
         <ul class="erp-list"><?php foreach ($overview['reminders'] as $item): ?>
@@ -96,5 +100,12 @@ $moneyMax = max(1,...array_map(static fn(array $bucket): int => (int)$bucket['wa
     </li><?php endforeach; ?></ul>
 </section><?php endif; ?>
 <section class="af-panel"><div class="af-panel-top"><h2>Ostatnia aktywność</h2><a class="af-quiet" href="<?= e(salesUrl('zapytania')) ?>">Zapytania</a></div>
-    <?php afSalesActivity(salesDashboard($db)['events']); ?>
+    <?php
+    $activityScopes=['inquiry'=>'leads','offer'=>'offers','client'=>'customers','task'=>'tasks','calendar'=>'calendar','crew'=>'teams',
+        'employee'=>'teams','measurement'=>'measurements','job'=>'jobs','stock'=>'stock','workshop'=>'workshop','supplier'=>'procurement',
+        'purchase'=>'procurement','service'=>'service','tender'=>'tenders','erp_doc'=>'documents','user'=>'settings'];
+    $events=array_filter(salesDashboard($db)['events'],static fn(array $event): bool=>erpRight($access,$activityScopes[$event['entity']]??'settings')
+        && (!str_starts_with($event['event_key'],'erp_finance_')||erpRight($access,'finance')));
+    afSalesActivity($events);
+    ?>
 </section>

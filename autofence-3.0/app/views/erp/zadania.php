@@ -96,7 +96,7 @@ $rows = salesQuery($db,$sql,$params)->fetchAll(PDO::FETCH_ASSOC);
         <label class="af-check"><input type="checkbox" name="moje" value="1" <?= $onlyMine?'checked':'' ?>> Tylko moje</label>
         <button type="submit" class="af-quiet">Filtruj</button>
     </form>
-    <div class="table-scroll"><table class="af-table">
+    <div class="table-scroll"><table class="af-table" data-sortable>
         <thead><tr><th>Zadanie</th><th>Termin</th><th>Priorytet</th><th>Odpowiedzialny</th><th>Stan</th></tr></thead>
         <tbody>
         <?php foreach (array_slice($rows,0,40) as $row): ?>

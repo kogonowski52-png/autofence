@@ -9,6 +9,7 @@ require 'tests/erp-operations.php';
 require 'tests/erp-stock.php';
 require 'tests/erp-finance.php';
 require 'tests/erp-aftercare.php';
+require 'tests/erp-access.php';
 
 function erpAssert(bool $condition, string $message): void
 {
@@ -111,6 +112,7 @@ try {
     [$purchase,$work,$item]=testErpStock($db,$connection,$actor,$job);
     testErpFinance($db,$actor,$job,$purchase,$work,$item,$measure);
     testErpAftercare($db,$actor,$alice,$job);
+    testErpAccess($db,$actor,$config);
     echo "OK migracja Build 1006, CRM, scalenie, historia lejka, zadania cykliczne i dashboard\n";
 } finally {
     $server->exec("DROP DATABASE `$testSchema`");

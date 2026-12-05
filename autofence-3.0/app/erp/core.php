@@ -16,6 +16,10 @@ const ERP_MODULES = [
     'dokumenty' => ['Dokumenty i protokoły', '1007.4'],
     'serwis' => ['Serwis i gwarancja', '1007.5'],
     'przetargi' => ['Przetargi', '1007.5'],
+    'uzytkownicy' => ['Użytkownicy i uprawnienia', '1007.6'],
+    'konto' => ['Moje konto', '1007.6'],
+    'powiadomienia' => ['Powiadomienia', '1007.6'],
+    'szukaj' => ['Szukaj w panelu', '1007.6'],
 ];
 
 const ERP_PRIORITIES = ['low'=>'Niski', 'normal'=>'Zwykły', 'high'=>'Wysoki', 'urgent'=>'Pilny'];
@@ -94,7 +98,7 @@ function erpPeriod(string $period): array
     };
 }
 
-function erpDispatch(PDO $db, array $config, string $module, string $action, int $actor): void
+function erpDispatch(PDO $db, array $config, string $module, string $action, int $actor,array $access): void
 {
     if ($module === 'lejek') {
         $id = crmSaveDeal($db, $_POST, $actor, $action);
@@ -211,13 +215,28 @@ function erpDispatch(PDO $db, array $config, string $module, string $action, int
         return;
     }
     if ($module==='serwis') {
-        $id=erpServiceSave($db,$action,$_POST,$_FILES['documents']??[],$actor);
+        $id=erpServiceSave($db,$action,$_POST,$_FILES['documents']??[],$actor,$access['role']==='technician'?$actor:null);
         salesFlash('Zapisano dane serwisu.',salesUrl($module,['id'=>$id]));
         return;
     }
     if ($module==='przetargi') {
         $id=erpTenderSave($db,$action,$_POST,$_FILES['documents']??[],$actor);
         salesFlash('Zapisano postępowanie.',salesUrl($action==='erp-tender-job'?'zlecenia':$module,['id'=>$id]));
+        return;
+    }
+    if ($module==='uzytkownicy') {
+        [$id,$extra]=erpAccessSave($db,$action,$_POST,$actor);
+        salesFlash('Zaktualizowano dostęp.',salesUrl($module,['id'=>$id]),$extra);
+        return;
+    }
+    if ($module==='konto') {
+        erpAccountAction($db,$config,$action,$_POST,$actor);
+        salesFlash('Zaznaczono zmianę ustawień konta.',salesUrl($module));
+        return;
+    }
+    if ($module==='powiadomienia') {
+        $count=erpAlertAction($db,$config,$action,$_POST,$actor,$access);
+        salesFlash($count?sprintf('Obsłużono powiadomienia (%d).',$count):'Zaktualizowano powiadomienia.',salesUrl($module));
         return;
     }
     throw new DomainException('Wybierz prawidłową operację.');

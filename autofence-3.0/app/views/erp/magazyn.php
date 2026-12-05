@@ -73,7 +73,7 @@ $value=(int)$db->query('SELECT COALESCE(ROUND(SUM(CAST(on_hand AS DECIMAL(30,0))
         <?php afSalesText('Indeks lub nazwa','q',$q,180,'search'); afSalesSelect('Kategoria','kategoria',[''=>'Wszystkie']+ERP_STOCK_CATEGORIES,$kind); ?>
         <label class="af-check"><input type="checkbox" name="braki" value="1" <?= $short?'checked':'' ?>> Tylko braki</label><button class="af-quiet" type="submit">Filtruj</button>
     </form>
-    <div class="table-scroll"><table class="af-table"><thead><tr><th>Materiał</th><th>Lokalizacja</th><th>Stan</th><th>Rezerwacje</th><th>Dostępne / minimum</th></tr></thead><tbody>
+    <div class="table-scroll"><table class="af-table" data-sortable><thead><tr><th>Materiał</th><th>Lokalizacja</th><th>Stan</th><th>Rezerwacje</th><th>Dostępne / minimum</th></tr></thead><tbody>
         <?php foreach (array_slice($list,0,40) as $row): $available=(int)$row['on_hand']-(int)$row['reserved']; ?>
             <tr><td><a href="<?= e(salesUrl('magazyn',['id'=>$row['id']])) ?>"><?= e($row['sku']) ?></a><small><?= e($row['name'].($row['active']?'':' · nieaktywny')) ?></small></td>
                 <td><?= e($row['bin_location']?:'—') ?></td><td><?= e(salesQuantity((int)$row['on_hand']).' '.$row['unit']) ?></td>
