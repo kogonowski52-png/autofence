@@ -82,7 +82,11 @@ function salesEventName(string $key): string
         'offer_created'=>'Utworzono ofertę','offer_revision'=>'Zapisano nową wersję','offer_status'=>'Zmieniono status oferty',
         'link_created'=>'Utworzono prywatny link','link_revoked'=>'Unieważniono prywatny link','client_reply'=>'Odpowiedź klienta',
         'inquiry_created'=>'Nowe zapytanie','inquiry_updated'=>'Zapisano zapytanie','inquiry_status'=>'Zmieniono status zapytania',
-        'client_saved'=>'Zapisano kartę klienta','mail_sent'=>'Wysłano wiadomość','mail_failed'=>'Błąd wysyłki',
+        'crm_stage'=>'Zmieniono etap lejka','crm_deal_saved'=>'Zaktualizowano kartę lejka',
+        'client_contact'=>'Zapisano kontakt','client_site'=>'Dodano adres inwestycji','client_site_delete'=>'Usunięto adres inwestycji',
+        'client_tags'=>'Zaktualizowano tagi','crm_client_archived'=>'Zarchiwizowano kartę','crm_client_restored'=>'Przywrócono kartę',
+        'crm_client_merged'=>'Scalono karty','crm_task_saved'=>'Zapisano zadanie','crm_task_completed'=>'Zakończono zadanie',
+        'crm_task_repeated'=>'Utworzono następną instancję zadania','client_saved'=>'Zapisano kartę klienta','mail_sent'=>'Wysłano wiadomość','mail_failed'=>'Błąd wysyłki',
         'worksheet_saved'=>'Zapisano kosztorys','rate_saved'=>'Zapisano cenę','template_saved'=>'Zapisano szablon',
         'settings_saved'=>'Zapisano ustawienia','smtp_saved'=>'Zapisano konfigurację SMTP','smtp_test'=>'Test SMTP','report_export'=>'Wyeksportowano dane',
     ][$key]??$key;
@@ -405,7 +409,7 @@ function salesSaveGeneralSettings(PDO $db,array $post,int $actor): void
     });
 }
 
-function salesAdmin(PDO $db,array $config,array $pricing,string $module,string $method): array
+function salesAdmin(PDO $db,array $config,array $pricing,string $module,string $method,array $versions=[]): array
 {
     require_once __DIR__.'/documents.php';
     salesPrivacy();
@@ -420,7 +424,13 @@ function salesAdmin(PDO $db,array $config,array $pricing,string $module,string $
             $action=setupText($_POST,'action');
             if (!in_array($action,['login','logout','migrate'],true)) {
                 setupProtection();
-                if ($json) salesApi(salesAdminJson($db,$config,$pricing,$actor,$action));
+                if (str_starts_with($action,'erp-')) {
+                    if ($json || !(erpModuleReady($module,$versions) || ($module==='klienci'&&in_array('1007',$versions,true)))) {
+                        throw new DomainException('Ta operacja jest niedostępna w tym module.');
+                    }
+                    erpDispatch($db,$module,$action,$actor);
+                }
+                elseif ($json) salesApi(salesAdminJson($db,$config,$pricing,$actor,$action));
                 else salesAdminAction($db,$config,$actor,$module,$action);
                 return ['responded'=>true];
             }
@@ -454,5 +464,5 @@ function salesAdmin(PDO $db,array $config,array $pricing,string $module,string $
         $error=http_response_code()===403?'Sesja formularza wygasła. Odśwież panel.':'Operacja się nie powiodła. Sprawdź dostęp do bazy i konfigurację hostingu.';
     }
     if ($json) { salesApi(['error'=>$error?:'Nieznana czynność.'],http_response_code()>=400?http_response_code():400);return ['responded'=>true]; }
-    return ['responded'=>false,'db'=>$db,'module'=>$module,'flash'=>$flash,'error'=>$error,'id'=>salesId($_GET['id']??null),'settings'=>salesSettings($db)];
+    return ['responded'=>false,'db'=>$db,'module'=>$module,'flash'=>$flash,'error'=>$error,'id'=>salesId($_GET['id']??null),'settings'=>salesSettings($db),'versions'=>$versions,'actor'=>$actor];
 }

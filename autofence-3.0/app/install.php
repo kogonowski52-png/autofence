@@ -3,10 +3,11 @@ declare(strict_types=1);
 
 function migrationFiles(): array
 {
-    return ['1002'=>__DIR__.'/../database/schema.sql','1003'=>__DIR__.'/../database/migrations/1003.sql','1004'=>__DIR__.'/../database/migrations/1004.sql','1005'=>__DIR__.'/../database/migrations/1005.sql','1006'=>__DIR__.'/../database/migrations/1006.sql'];
+    return ['1002'=>__DIR__.'/../database/schema.sql','1003'=>__DIR__.'/../database/migrations/1003.sql','1004'=>__DIR__.'/../database/migrations/1004.sql','1005'=>__DIR__.'/../database/migrations/1005.sql','1006'=>__DIR__.'/../database/migrations/1006.sql',
+        '1007'=>__DIR__.'/../database/migrations/1007.sql'];
 }
 
-function migrateDatabase(PDO $db): array
+function migrateDatabase(PDO $db, ?array $files=null): array
 {
     $lockName='af_schema_'.substr(hash('sha256',(string)$db->query('SELECT DATABASE()')->fetchColumn()),0,28);
     $lock=$db->prepare('SELECT GET_LOCK(?, 3)');
@@ -17,7 +18,7 @@ function migrateDatabase(PDO $db): array
         $done=array_fill_keys($db->query('SELECT version FROM af_migrations')->fetchAll(PDO::FETCH_COLUMN),true);
         $record=$db->prepare('INSERT INTO af_migrations (version) VALUES (?)');
         $applied=[];
-        foreach (migrationFiles() as $version=>$file) {
+        foreach (($files??migrationFiles()) as $version=>$file) {
             if (isset($done[$version])) continue;
             $sql=file_get_contents($file);
             if ($sql===false) throw new RuntimeException('Missing migration');

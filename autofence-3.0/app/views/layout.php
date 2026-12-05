@@ -52,6 +52,10 @@ if (isset($page['product_schema'])) $schema[]=$page['product_schema'];
 <?php if ($page['view']==='catalog-cart'): ?><script type="module" src="/assets/catalog-cart.js?v=1005"></script><?php endif; ?>
 <?php if ($page['view']==='admin'): ?>
 <link rel="stylesheet" href="/assets/build-1006.css?v=1006">
+<?php if (in_array('1007',$admin['versions']??[],true)): ?>
+<link rel="stylesheet" href="/assets/erp.css?v=1007.1">
+<script type="module" src="/assets/erp.js?v=1007.1"></script>
+<?php endif; ?>
 <script type="module" src="/assets/catalog-admin.js?v=1005"></script>
 <?php if (isset($salesAdmin)): ?><script type="module" src="/assets/sales-editor.js?v=1006"></script><?php endif; ?>
 <?php endif; ?>

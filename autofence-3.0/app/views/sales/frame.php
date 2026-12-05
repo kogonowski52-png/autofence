@@ -6,6 +6,8 @@ $settings=$salesAdmin['settings'];
 $flash=$salesAdmin['flash'];
 $error=$salesAdmin['error'];
 $id=$salesAdmin['id'];
+$versions=$salesAdmin['versions'];
+$erp=in_array('1007',$versions,true);
 $titles=[
     'dashboard'=>['Centrum sprzedaży','Zapytania, przygotowane wyceny i rentowność zleceń.'],
     'zapytania'=>['Zapytania klientów','Zgłoszenia z formularzy, konfiguratora, planera i koszyka.'],
@@ -17,14 +19,14 @@ $titles=[
     'szablony'=>['Szablony dokumentów','Szablony ofert i zakresów, które można wczytać w kreatorze.'],
     'sprzedaz-ustawienia'=>['Ustawienia sprzedaży','Numeracja, zasady rentowności, dane firmy i wysyłka SMTP.'],
 ];
-[$heading,$lead]=$titles[$module];
+[$heading,$lead]=$titles[$module]??[ERP_MODULES[$module][0],''];
 ?>
 <div class="af-backoffice">
     <div class="af-shell">
-        <?php afSalesNav($module); ?>
+        <?php afSalesNav($module,$versions); ?>
         <div class="af-work">
             <section class="af-hero">
-                <div><p class="af-kicker">AutoFence 3.0 · Build 1006</p><h1><?= e($heading) ?></h1><p><?= e($lead) ?></p></div>
+                <div><p class="af-kicker">AutoFence 3.0 · Build <?= $erp?'1007':'1006' ?></p><h1><?= e($heading) ?></h1><?php if ($lead): ?><p><?= e($lead) ?></p><?php endif; ?></div>
                 <?php if ($module==='dashboard'): ?><div class="af-actions"><a class="button" href="<?= e(salesUrl('oferty',['nowa'=>1])) ?>">Nowa oferta <?= icon('arrow') ?></a></div><?php endif; ?>
             </section>
             <?php if ($error): ?><p class="af-warning" role="alert"><?= e($error) ?></p><?php endif; ?>
@@ -34,10 +36,12 @@ $titles=[
                         <a class="af-quiet" href="<?= e($flash['link']) ?>" target="_blank" rel="noopener noreferrer">Otwórz ofertę</a></div>
                 <?php endif; ?>
             </div><?php endif; ?>
-            <?php require __DIR__.'/'.match($module) {
+            <?php if (erpModuleReady($module,$versions)): require __DIR__.'/../erp/'.$module.'.php';
+            elseif ($erp&&$module==='dashboard'): require __DIR__.'/../erp/dashboard.php';
+            else: require __DIR__.'/'.match($module) {
                 'dashboard'=>'dashboard','zapytania'=>'inquiries','klienci'=>'clients','oferty'=>'offers','rms','produkcja'=>'workshop',
                 'cenniki'=>'rates','szablony'=>'templates','sprzedaz-ustawienia'=>'settings',
-            }.'.php'; ?>
+            }.'.php'; endif; ?>
         </div>
     </div>
 </div>

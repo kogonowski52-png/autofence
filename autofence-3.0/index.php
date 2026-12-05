@@ -247,8 +247,8 @@ if ($redirectedGone) {
             $store=$catalog??new CatalogStore(quoteConnection($config['database']),true);
             $salesEnabled=in_array('1006',$admin['versions'],true);
             $module=catalogKey($_GET['modul']??'')?:'dashboard';
-            if ($salesEnabled&&isset(SALES_MODULES[$module])) {
-                $salesAdmin=salesAdmin($store->db,$config,$pricing,$module,$method);
+            if ($salesEnabled&&(isset(SALES_MODULES[$module])||erpModuleReady($module,$admin['versions']))) {
+                $salesAdmin=salesAdmin($store->db,$config,$pricing,$module,$method,$admin['versions']);
                 if ($salesAdmin['responded']) return;
             } else {
                 $catalogAdmin=catalogAdmin($store,$pricing,$projects,$config,$method);

@@ -9,7 +9,7 @@ if ($id&&!$row) { http_response_code(404); echo '<p class="af-warning">Nie znale
     $related=salesQuery($db,'SELECT id,number,title,status FROM af_sales_offers WHERE quote_id=? ORDER BY id DESC',[$id])->fetchAll(PDO::FETCH_ASSOC);
 ?>
     <section class="af-panel">
-        <div class="af-panel-top"><div><a class="af-back" href="<?= e(salesUrl('zapytania')) ?>">← Zapytania</a><h2><?= e($row['full_name']) ?></h2><p><?= e($row['reference'].' · '.afSalesDate($row['created_at'])) ?></p></div>
+        <div class="af-panel-top"><div><a class="af-back" href="<?= e(salesUrl('zapytania')) ?>">← Zapytania</a><?php if ($erp&&!empty($id)): ?> <a class="af-back" href="<?= e(salesUrl('lejek',['id'=>$id])) ?>">Karta lejka</a><?php endif; ?><h2><?= e($row['full_name']) ?></h2><p><?= e($row['reference'].' · '.afSalesDate($row['created_at'])) ?></p></div>
             <a class="button" href="<?= e(salesUrl('oferty',['nowa'=>1,'zapytanie'=>$id])) ?>">Utwórz ofertę na podstawie zapytania</a></div>
         <dl class="af-data af-data-grid">
             <?php foreach (['Miejscowość'=>$row['locality'],'E-mail'=>$row['email'],'Telefon'=>$row['phone'],'Rodzaj inwestycji'=>PROJECT_TYPES[$row['project_type']]??$row['project_type'],

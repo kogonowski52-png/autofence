@@ -165,7 +165,8 @@ function salesFindDuplicates(PDO $db,array $client,int $except=0): array
         $params[]=$client[$name];
     }
     if (!$conditions) return [];
-    return salesQuery($db,'SELECT id,name,company,email,phone,nip FROM af_sales_clients WHERE id<>? AND ('.implode(' OR ',$conditions).') LIMIT 20',$params)->fetchAll(PDO::FETCH_ASSOC);
+    $active=erpMigrated($db)?' AND NOT EXISTS (SELECT 1 FROM af_crm_client_profiles p WHERE p.client_id=af_sales_clients.id AND p.archived_at IS NOT NULL)':'';
+    return salesQuery($db,'SELECT id,name,company,email,phone,nip FROM af_sales_clients WHERE id<>? AND ('.implode(' OR ',$conditions).')'.$active.' ORDER BY id LIMIT 20',$params)->fetchAll(PDO::FETCH_ASSOC);
 }
 
 function salesSaveClient(PDO $db,array $post,int $actor): int
@@ -174,6 +175,9 @@ function salesSaveClient(PDO $db,array $post,int $actor): int
     $client=salesClientInput($post);
     return salesAtomic($db,static function()use($db,$actor,$id,$client,$post): int {
         if ($id&&!salesOne($db,'SELECT id FROM af_sales_clients WHERE id=? FOR UPDATE',[$id])) throw new DomainException('Nie znaleziono klienta.');
+        if ($id&&erpMigrated($db)&&salesOne($db,'SELECT client_id FROM af_crm_client_profiles WHERE client_id=? AND archived_at IS NOT NULL',[$id])) {
+            throw new DomainException('Zarchiwizowana karta klienta jest dostępna do odczytu.');
+        }
         if (!$id&&($post['duplicate_confirm']??'')!=='1'&&salesFindDuplicates($db,$client)) {
             throw new DomainException('Podobny klient już istnieje. Otwórz listę klientów i wyszukaj po e-mailu, telefonie lub NIP albo potwierdź utworzenie osobnej karty.');
         }
@@ -214,7 +218,15 @@ function salesSetInquiry(PDO $db,int $id,string $status,?int $client,string $not
     salesAtomic($db,static function()use($db,$id,$status,$client,$notes,$actor): void {
         if (!salesOne($db,'SELECT id FROM quote_requests WHERE id=? FOR UPDATE',[$id])) throw new DomainException('Nie znaleziono zapytania.');
         $row=salesInquiry($db,$id);
-        if ($client&&!salesOne($db,'SELECT id FROM af_sales_clients WHERE id=?',[$client])) throw new DomainException('Sprawdź numer karty klienta.');
+        if ($client) {
+            if (erpMigrated($db)) {
+                $active=crmCanonicalClient($db,$client,true);
+                $client=(int)$active['id'];
+                if ($active['archived_at'] && $client!==(int)$row['client_id']) throw new DomainException('Wybierz aktywną kartę klienta.');
+            } elseif (!salesOne($db,'SELECT id FROM af_sales_clients WHERE id=?',[$client])) {
+                throw new DomainException('Sprawdź numer karty klienta.');
+            }
+        }
         salesQuery($db,'INSERT INTO af_sales_requests(quote_id,client_id,source,status,notes) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE client_id=VALUES(client_id),status=VALUES(status),notes=VALUES(notes)',
             [$id,$client,$row['source'],$status,$notes]);
         salesEvent($db,'inquiry',$id,'inquiry_updated',$actor,['status'=>SALES_INQUIRY_STATES[$status]]);
@@ -373,6 +385,13 @@ function salesSaveOffer(PDO $db,array $input,array $settings,int $actor): array
         if (!$variant['lines']) throw new DomainException('Dodaj pozycje w każdym wariancie, aby zapisać gotową wersję.');
     }
     return salesAtomic($db,static function()use($db,$id,$snapshot,$input,$settings,$actor,$action): array {
+        if ($snapshot['client_id']&&erpMigrated($db)) {
+            $client=crmCanonicalClient($db,(int)$snapshot['client_id'],true);
+            if ($client['archived_at']&&(!$id||!salesOne($db,'SELECT id FROM af_sales_offers WHERE id=? AND client_id=?',[$id,$client['id']]))) {
+                throw new DomainException('Wybierz aktywną kartę klienta.');
+            }
+            $snapshot['client_id']=(int)$client['id'];
+        }
         if ($id) {
             $offer=salesOne($db,'SELECT * FROM af_sales_offers WHERE id=? FOR UPDATE',[$id]);
             if (!$offer||(int)$offer['revision']!==(int)($input['base']??0)) {

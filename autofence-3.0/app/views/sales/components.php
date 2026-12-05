@@ -3,13 +3,16 @@ declare(strict_types=1);
 
 require_once __DIR__.'/../catalog-admin-forms.php';
 
-function afSalesNav(string $module): void
+function afSalesNav(string $module,array $versions=[]): void
 {
     ?>
     <aside class="af-nav">
         <a class="af-nav-brand" href="<?= e(salesUrl('dashboard')) ?>"><?= logo() ?><span>Panel sprzedaży</span></a>
         <nav aria-label="Panel sprzedaży">
             <?php foreach (SALES_NAV as $key=>$name): ?>
+                <a href="<?= e(salesUrl($key)) ?>" <?= $key===$module?'aria-current="page"':'' ?>><?= e($name) ?></a>
+            <?php endforeach; ?>
+            <?php foreach (ERP_MODULES as $key=>[$name,$migration]): if (!in_array($migration,$versions,true)) continue; ?>
                 <a href="<?= e(salesUrl($key)) ?>" <?= $key===$module?'aria-current="page"':'' ?>><?= e($name) ?></a>
             <?php endforeach; ?>
         </nav>

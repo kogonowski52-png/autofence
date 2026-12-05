@@ -4,7 +4,7 @@
 
 - Punktem wyjścia jest commit `6d0cfb9bd8282414069de5dccf66f5f6aca739aa`. Wskazują na niego zdalna gałąź `main` i tag `build-1006`.
 - Utworzono i zweryfikowano na GitHubie gałąź `development/build-1007`.
-- Aplikacja działa wewnątrz instancji na porcie 3000 z PHP 8.4 i osobną bazą demonstracyjną MariaDB 11.8. Instancja udostępnia portal SSH. Podgląd HTTP na porcie 3000 wymaga skonfigurowania portalu przez właściciela środowiska.
+- Aplikacja działa wewnątrz instancji na porcie 3000 z PHP 8.4 i osobną bazą demonstracyjną MariaDB 11.8. Właściciel skonfigurował portal HTTP 3000. Proces PHP nasłuchuje na tym porcie, a ponowne żądanie do strony planera zwróciło oczekiwaną treść.
 - Konfiguracja instalacji i uruchamiania została zapisana jako szkic środowiska Codex Cloud.
 
 ### Istniejące punkty integracji
@@ -22,9 +22,18 @@
 - Przeszedł test przeglądarkowy katalogu, koszyka, konfiguratora i panelu katalogu. Na czas kontroli sitemap włączono indeksowanie wyłącznie na lokalnej instancji testowej.
 - Przeszedł test przeglądarkowy sprzedaży w trybie demonstracyjnym obejmującym konfigurator, MariaDB, ofertę z wariantami, PDF i odpowiedź klienta. Pełny tryb SMTP pozostaje do sprawdzenia.
 
+## 1007.1 — CRM, dashboard, lejek i zadania
+
+- Migracja 1007 dodaje tabele pomocnicze do istniejących klientów i zapytań. Panel Build 1006 działa podczas oczekiwania na migrację.
+- Karta CRM obsługuje adresy inwestycji, historię kontaktów, tagi, filtrowanie, archiwum i scalenie duplikatów. Scalenie zachowuje kartę źródłową i nie modyfikuje zapisanych wersji ofert.
+- Lejek ma 16 etapów, historię, przypisanie osoby, priorytet, termin, zmianę etapu przez przeciąganie i zwykły formularz.
+- Zadania obsługują listy kontrolne, terminy, przypomnienia w panelu, powiązania i cykle dzienne, tygodniowe oraz miesięczne.
+- Dashboard liczy zapytania, kontakt, pomiary, zdarzenia ofertowe i zaległe zadania. Pokazuje wartości netto ofert oddzielnie od planowanego zysku. Wpłaty, koszty, realizacje i magazyn dochodzą z własnymi modułami.
+- Weryfikacja obejmuje pięć pakietów PHP z Build 1006, próbę aktualizacji bazy i powtórzenie migracji, współbieżną numerację oraz Playwright. Sprawdzono scalenie z zachowaniem historii, konflikt edycji lejka, cykle z końcem miesiąca, obsługę mobilną i wymaganie CSRF.
+- Podgląd na porcie 3000 odpowiada po migracji.
+
 ## Otwarte podetapy
 
-1. **1007.1** — dashboard, CRM, Kanban i zadania.
 2. **1007.2** — kalendarz, pomiary, realizacje i ekipy montażowe.
 3. **1007.3** — produkcja, magazyn, dostawcy i zamówienia.
 4. **1007.4** — finanse, rentowność i dokumenty PDF.
