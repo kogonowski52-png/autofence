@@ -66,4 +66,24 @@ $active = !$client['archived_at'];
         <?php endif; ?>
     </section>
 </div>
+<?php if (in_array('1007.2',$versions,true)):
+    $measurements=salesQuery($db,'SELECT id,title,address,measured_at FROM af_erp_measurements WHERE client_id=? ORDER BY id DESC LIMIT 40',[$id])->fetchAll(PDO::FETCH_ASSOC);
+    $jobs=salesQuery($db,'SELECT id,number,title,status FROM af_erp_jobs WHERE client_id=? ORDER BY id DESC LIMIT 40',[$id])->fetchAll(PDO::FETCH_ASSOC);
+?>
+<div class="af-dashboard-grid">
+    <section class="af-panel"><div class="af-panel-top"><h2>Pomiary i dokumenty</h2>
+        <?php if ($active): ?><a class="af-quiet" href="<?= e(salesUrl('pomiary',['nowy'=>1,'klient'=>$id])) ?>">Dodaj pomiar</a><?php endif; ?></div>
+        <?php if (!$measurements): ?><p>Brak pomiarów.</p><?php endif; ?>
+        <ul class="erp-list"><?php foreach ($measurements as $item): ?><li>
+            <a href="<?= e(salesUrl('pomiary',['id'=>$item['id']])) ?>"><?= e($item['title']) ?></a><span><?= e(afSalesDate($item['measured_at'])) ?></span>
+        </li><?php endforeach; ?></ul>
+    </section>
+    <section class="af-panel"><h2>Realizacje</h2>
+        <?php if (!$jobs): ?><p>Brak realizacji.</p><?php endif; ?>
+        <ul class="erp-list"><?php foreach ($jobs as $item): ?><li>
+            <a href="<?= e(salesUrl('zlecenia',['id'=>$item['id']])) ?>"><?= e($item['number'].' · '.$item['title']) ?></a><span><?= e(ERP_JOB_STAGES[$item['status']]) ?></span>
+        </li><?php endforeach; ?></ul>
+    </section>
+</div>
+<?php endif; ?>
 <section class="af-panel"><h2>Aktywność klienta</h2><?php afSalesActivity(salesEvents($db,'client',$id)); ?></section>

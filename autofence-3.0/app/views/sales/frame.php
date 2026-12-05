@@ -9,6 +9,7 @@ $id=$salesAdmin['id'];
 $versions=$salesAdmin['versions'];
 $erp=in_array('1007',$versions,true);
 $titles=[
+    'montaz'=>['Mój montaż',''],
     'dashboard'=>['Centrum sprzedaży','Zapytania, przygotowane wyceny i rentowność zleceń.'],
     'zapytania'=>['Zapytania klientów','Zgłoszenia z formularzy, konfiguratora, planera i koszyka.'],
     'oferty'=>['Oferty handlowe','Wersje ofert, warianty, dokumenty i odpowiedzi klientów.'],
@@ -23,7 +24,11 @@ $titles=[
 ?>
 <div class="af-backoffice">
     <div class="af-shell">
-        <?php afSalesNav($module,$versions); ?>
+        <?php if (isset($salesAdmin['installer'])): ?>
+        <aside class="af-nav"><a class="af-nav-brand" href="<?= e(salesUrl('montaz')) ?>"><?= logo() ?><span><?= e($salesAdmin['installer']['name']) ?></span></a>
+            <form action="/administracja" method="post"><?php adminToken('logout'); ?><button class="af-quiet" type="submit">Wyloguj</button></form>
+        </aside>
+        <?php else: afSalesNav($module,$versions); endif; ?>
         <div class="af-work">
             <section class="af-hero">
                 <div><p class="af-kicker">AutoFence 3.0 · Build <?= $erp?'1007':'1006' ?></p><h1><?= e($heading) ?></h1><?php if ($lead): ?><p><?= e($lead) ?></p><?php endif; ?></div>
@@ -36,7 +41,7 @@ $titles=[
                         <a class="af-quiet" href="<?= e($flash['link']) ?>" target="_blank" rel="noopener noreferrer">Otwórz ofertę</a></div>
                 <?php endif; ?>
             </div><?php endif; ?>
-            <?php if (erpModuleReady($module,$versions)): require __DIR__.'/../erp/'.$module.'.php';
+            <?php if ($module==='montaz'||erpModuleReady($module,$versions)): require __DIR__.'/../erp/'.$module.'.php';
             elseif ($erp&&$module==='dashboard'): require __DIR__.'/../erp/dashboard.php';
             else: require __DIR__.'/'.match($module) {
                 'dashboard'=>'dashboard','zapytania'=>'inquiries','klienci'=>'clients','oferty'=>'offers','rms','produkcja'=>'workshop',

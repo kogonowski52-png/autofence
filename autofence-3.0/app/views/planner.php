@@ -26,6 +26,7 @@ $plannerConfig=[
     <?php if ($sharedError): ?>
         <div class="wrap workspace-section"><p class="notice notice-error">Link jest nieprawidłowy lub wygasł.</p><a class="button" href="/planer-ogrodzenia">Otwórz nowy projekt</a></div>
     <?php else: ?>
+    <?php if (!empty($measurementPlan)): ?><p class="notice wrap">Projekt roboczy z pomiaru. Sprawdź przebieg odcinków, wysokości i otwory niestandardowe przed wyceną.</p><?php endif; ?>
     <div class="planner-wrap" id="property-planner">
         <p class="notice notice-error" id="planner-error" role="status" hidden></p>
         <div class="planner-toolbar" aria-label="Narzędzia planera">

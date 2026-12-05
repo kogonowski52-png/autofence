@@ -1,6 +1,9 @@
 <?php
 $actor = $salesAdmin['actor'];
 $staff = erpStaffOptions($db);
+$jobTasks = in_array('1007.2',$versions,true);
+$jobId = $jobTasks && $id ? (int)salesQuery($db,'SELECT job_id FROM af_erp_job_tasks WHERE task_id=?',[$id])->fetchColumn()
+    : ($jobTasks ? salesId($_GET['realizacja']??null) : 0);
 $task = $id ? salesOne($db, 'SELECT t.*,a.email AS owner FROM af_crm_tasks t LEFT JOIN af_admins a ON a.id=t.owner_id WHERE t.id=?', [$id]) : null;
 if ($id && !$task) { echo '<p class="af-warning">Nie znaleziono zadania.</p>'; return; }
 if ($task || isset($_GET['nowe'])):
@@ -15,6 +18,7 @@ if ($task || isset($_GET['nowe'])):
     <div class="af-panel-top"><div><h2><?= e($task['title']??'Nowe zadanie') ?></h2>
         <?php if ($done): ?><p class="af-state">Wykonano <?= e(afSalesDate($done)) ?></p><?php endif; ?></div>
         <div class="af-actions">
+            <?php if ($jobId): ?><a class="af-quiet" href="<?= e(salesUrl('zlecenia',['id'=>$jobId])) ?>">Realizacja</a><?php endif; ?>
             <?php if ($task['client_id']??$fromClient): ?><a class="af-quiet" href="<?= e(salesUrl('klienci',['id'=>$task['client_id']??$fromClient])) ?>">Karta klienta</a><?php endif; ?>
             <?php if ($task['quote_id']??$fromQuote): ?><a class="af-quiet" href="<?= e(salesUrl('lejek',['id'=>$task['quote_id']??$fromQuote])) ?>">Karta lejka</a><?php endif; ?>
         </div>
@@ -46,6 +50,7 @@ if ($task || isset($_GET['nowe'])):
             afSalesSelect('Cykliczność','frequency',CRM_FREQUENCY,$values['frequency']??'');
             afSalesText('Numer karty klienta','client_id',(is_scalar($values['client_id']??null)?$values['client_id']:null)??($fromClient?:''),20,'number');
             afSalesText('Numer zapytania','quote_id',(is_scalar($values['quote_id']??null)?$values['quote_id']:null)??($fromQuote?:''),20,'number');
+            if ($jobTasks) afSalesText('Numer realizacji','job_id',(is_scalar($values['job_id']??null)?$values['job_id']:null)??($jobId?:''),20,'number');
             afSalesArea('Opis','notes',setupText($values,'notes'));
             afSalesArea('Lista kontrolna · po jednej pozycji w wierszu','checklist',$submitted?setupText($values,'checklist'):implode("\n",array_column($checklist,'label')),3000);
             ?>

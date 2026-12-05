@@ -21,9 +21,11 @@ async function ready(page) {
     assert.doesNotMatch(main, /(?:Uncaught|Fatal error|SQLSTATE|Warning:)/);
 }
 async function submit(page, name) {
-    const navigation = page.waitForNavigation();
-    await page.getByRole('button', {name, exact: true}).click();
-    assert.equal((await navigation).status(), 200);
+    const [navigation] = await Promise.all([
+        page.waitForNavigation(),
+        page.getByRole('button', {name, exact: true}).click(),
+    ]);
+    assert.equal(navigation.status(), 200);
     await ready(page);
 }
 async function post(page, module, action, values, params = {}) {
@@ -115,6 +117,93 @@ async function crm(page, browser, credentials) {
         assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1), 'Mobile page overflows horizontally.');
         await shot(mobile,'06-lejek-mobilny');
     } finally { await mobile.close(); }
+    return {quote,client,ref};
+}
+
+async function operations(page,browser,fixture) {
+    const {quote,client,ref}=fixture;
+    await go(page,admin('pomiary',{nowy:1,zapytanie:quote}));
+    await fill(page,{title:'Pomiar posesji '+ref,address:'Testowa 2, Łomża',measured_at:'2027-01-21T11:30',
+        'segments[0][length]':'20000','segments[0][height]':'1500',ground:'Glina',power:'Skrzynka przed bramą'});
+    await page.getByRole('button',{name:'Dodaj odcinek',exact:true}).click();
+    await fill(page,{'segments[1][label]':'Bok','segments[1][length]':'15000','segments[1][height]':'1600','segments[1][bearing]':'90'});
+    await page.getByRole('button',{name:'Dodaj bramę lub furtkę',exact:true}).click();
+    await fill(page,{'holes[0][segment]':'1','holes[0][offset]':'8000','holes[0][width]':'4000','holes[0][height]':'1600'});
+    await field(page,'photos[]').setInputFiles(path.resolve('public/assets/product-slat-320.webp'));
+    await submit(page,'Zapisz pomiar');
+    const measure=idFrom(page.url());
+    assert.ok(measure);
+    const attachment=await page.getByRole('link',{name:'product-slat-320.webp'}).getAttribute('href');
+    // Use the attachment URL only against the private demo origin.
+    assert.equal((await page.request.get(new URL(attachment,base).href)).headers()['content-type'],'image/webp');
+    const pdf=await page.request.get(admin('pomiary',{id:measure,format:'pdf'}));
+    assert.equal(pdf.status(),200);
+    assert.ok((await pdf.body()).subarray(0,5).equals(Buffer.from('%PDF-')));
+    await fs.writeFile(path.join(output,'protokol-pomiarowy.pdf'),await pdf.body());
+    await shot(page,'07-protokol-pomiarowy');
+    await submit(page,'Otwórz odcinki w planerze');
+    assert.equal(await page.locator('#planner-name').inputValue(),'Pomiar #'+measure);
+    await shot(page,'08-pomiar-w-planerze');
+
+    await go(page,admin('ekipy',{typ:'pracownik',nowy:1}));
+    const installer={email:`monter-${ref}@example.test`,password:'test-montaz-'+ref+'-1007'};
+    const employeeUrl=await post(page,'ekipy','erp-employee-save',{name:'Monter testowy '+ref,email:installer.email,kind:'employee',active:1,rate:'88'});
+    const employee=idFrom(employeeUrl);
+    await go(page,employeeUrl);
+    await field(page,'password').fill(installer.password);
+    await submit(page,'Utwórz konto montera');
+    await go(page,admin('ekipy',{typ:'ekipa',nowy:1}));
+    const crewUrl=await post(page,'ekipy','erp-crew-save',{name:'Ekipa testowa '+ref,active:1,'members[]':employee});
+    const crew=idFrom(crewUrl);
+    assert.ok(crew);
+    await go(page,crewUrl);
+    await shot(page,'09-ekipa');
+
+    await go(page,admin('oferty',{nowa:1,klient:client,zapytanie:quote}));
+    const csrf=await field(page,'csrf').first().inputValue();
+    const saved=await page.request.post(admin('oferty',{api:1}),{form:{csrf,action:'offer-save',data:JSON.stringify({
+        quote_id:quote,client_id:client,title:'Ogrodzenie z montażem '+ref,publish:true,
+        customer:{name:'Klient demonstracyjny',site_address:'Testowa 2, Łomża'},
+        variants:[{name:'Standard',scope:'Front i brama',lines:[{name:'Przęsło stalowe',quantity:'4',unit:'szt.',vat:'23',sale:'500',material:'300'}]}],
+    })}});
+    const offer=await saved.json();
+    assert.equal(saved.status(),200,offer.error);
+    await go(page,admin('oferty',{id:offer.id}));
+    await go(page,await post(page,'oferty','offer-state',{id:offer.id,version:offer.revision,status:'accepted',variant:0}));
+    await submit(page,'Utwórz realizację');
+    const job=idFrom(page.url());
+    assert.ok(job);
+    await field(page,'crew_id').selectOption(crew);
+    await field(page,'status').selectOption('installation');
+    await fill(page,{progress:'30',measurement_id:measure});
+    await submit(page,'Zapisz realizację');
+    await shot(page,'10-realizacja');
+    await page.getByRole('link',{name:'Dodaj termin',exact:true}).click();
+    await fill(page,{title:'Montaż frontu '+ref,starts_at:'2027-01-21T08:30',ends_at:'2027-01-21T12:15'});
+    await submit(page,'Zapisz termin');
+    assert.ok(idFrom(page.url()));
+    await go(page,admin('kalendarz',{widok:'tydzien',dzien:'2027-01-21',ekipa:crew}));
+    await page.getByRole('link',{name:new RegExp('Montaż frontu '+ref)}).waitFor();
+    assert.match(await (await page.request.get(admin('kalendarz',{widok:'dzien',dzien:'2027-01-21',ekipa:crew,format:'ics'}))).text(),/DTSTART:20270121T073000Z/);
+    await shot(page,'11-harmonogram');
+
+    const worker=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    try {
+        await go(worker,'/administracja');
+        await fill(worker,installer);
+        await submit(worker,'Zaloguj');
+        await worker.getByRole('heading',{name:'Mój montaż',exact:true}).waitFor();
+        assert.equal((await worker.request.get(admin('klienci',{id:client}))).status(),403);
+        assert.equal((await worker.request.get(admin('montaz',{id:999999}))).status(),404);
+        await go(worker,admin('montaz',{id:job}));
+        assert.doesNotMatch(await worker.locator('main').innerText(),/Koszt|Marża|Rentowność|Planowany zysk/);
+        await field(worker,'kind').selectOption('work');
+        await fill(worker,{entry_date:'2027-01-21',minutes:'70',body:'Zamontowano słupki frontu.'});
+        await submit(worker,'Dodaj wpis');
+        assert.match(await worker.locator('main').innerText(),/Zamontowano słupki frontu/);
+        await shot(worker,'12-panel-montera');
+    } finally { await worker.close(); }
+    return {...fixture,measure,crew,employee,job};
 }
 
 async function run() {
@@ -127,9 +216,10 @@ async function run() {
         const errors = [];
         page.on('pageerror',error=>errors.push(error.message));
         await auth(page,credentials);
-        await crm(page,browser,credentials);
+        const stageOne=await crm(page,browser,credentials);
+        await operations(page,browser,stageOne);
         assert.deepEqual(errors,[]);
-        console.log('OK dashboard, CRM, Kanban myszą i na telefonie, zadanie i kontrola CSRF');
+        console.log('OK CRM i Kanban, pomiar z PDF i planerem, realizacja, harmonogram ICS i izolacja panelu montera');
     } finally { await browser.close(); }
 }
 

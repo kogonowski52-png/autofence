@@ -4,7 +4,8 @@ declare(strict_types=1);
 function migrationFiles(): array
 {
     return ['1002'=>__DIR__.'/../database/schema.sql','1003'=>__DIR__.'/../database/migrations/1003.sql','1004'=>__DIR__.'/../database/migrations/1004.sql','1005'=>__DIR__.'/../database/migrations/1005.sql','1006'=>__DIR__.'/../database/migrations/1006.sql',
-        '1007'=>__DIR__.'/../database/migrations/1007.sql'];
+        '1007'=>__DIR__.'/../database/migrations/1007.sql',
+        '1007.2'=>__DIR__.'/../database/migrations/1007.2.sql'];
 }
 
 function migrateDatabase(PDO $db, ?array $files=null): array
@@ -162,17 +163,30 @@ function adminPanel(array $config,string $method): array
                 session_regenerate_id(true);
                 $_SESSION['setup_token']=bin2hex(random_bytes(32));
                 $_SESSION['af_admin']=$admin['id'];
+                $_SESSION['af_admin_fingerprint']=hash('sha256',$admin['password_hash']);
                 $_SESSION['af_admin_time']=time();
             } elseif($action==='logout') {
                 unset($_SESSION['af_admin']);session_regenerate_id(true);
             } elseif($action==='migrate'&&!empty($_SESSION['af_admin'])) {
+                if (erpInstallerEmployee($db,(int)$_SESSION['af_admin'])) {
+                    http_response_code(403);
+                    throw new RuntimeException('Restricted account');
+                }
                 $state['message']=migrateDatabase($db)?'Zastosowano nowe migracje.':'Schemat jest aktualny.';
             }
         }
         if (!empty($_SESSION['af_admin'])) {
-            $active=$db->prepare('SELECT id FROM af_admins WHERE id=?');
+            $active=$db->prepare('SELECT password_hash FROM af_admins WHERE id=?');
             $active->execute([$_SESSION['af_admin']]);
-            if (!$active->fetchColumn()) unset($_SESSION['af_admin']);
+            $hash=$active->fetchColumn();
+            $installer=erpInstallerEmployee($db,(int)$_SESSION['af_admin']);
+            if (!$hash || ($installer && (!$installer['active'] ||
+                !hash_equals(hash('sha256',$hash),$_SESSION['af_admin_fingerprint']??'')))) {
+                unset($_SESSION['af_admin']);
+                $state['message']='Konto jest niedostępne. Zaloguj się ponownie.';
+            } else {
+                $state['installer']=$installer;
+            }
         }
         $state['authorized']=!empty($_SESSION['af_admin']);
         if($state['authorized']){

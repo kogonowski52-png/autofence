@@ -184,6 +184,21 @@ if ($redirectedGone) {
             $sharedProject=is_string($_GET['projekt'])?readSharedPlanner($_GET['projekt'],$config,$pricing):null;
         } catch (Throwable $e) { error_log('AutoFence shared plan could not be loaded'); }
         if (!$sharedProject) { http_response_code(404); $sharedError=true; }
+    } elseif (isset($_GET['pomiar'])) {
+        setupSession($config);
+        salesPrivacy();
+        $access=adminPanel($config,'GET');
+        $transfer=$_SESSION['af_measurement_plan']??[];
+        if ($access['authorized']&&empty($access['installer'])&&in_array('1007.2',$access['versions'],true)
+            && ($transfer['actor']??null)===(int)$_SESSION['af_admin']&&($transfer['expires']??0)>=time()) {
+            try {
+                $store=$catalog?->db??quoteConnection($config['database']);
+                $measurement=salesOne($store,'SELECT id,payload FROM af_erp_measurements WHERE id=?',[$transfer['id']]);
+                if ($measurement) $sharedProject=erpMeasurementProject($measurement,$pricing);
+            } catch (DomainException) { $sharedProject=null; }
+        }
+        if (!$sharedProject) { http_response_code(404); $sharedError=true; }
+        $measurementPlan=$sharedProject!==null;
     }
 } elseif ($path==='/ogrodzenia-grzebieniowe') {
     $page=array_replace($page,['view'=>'comb-landing','title'=>'Ogrodzenia grzebieniowe bez górnej poprzeczki','heading'=>'Ogrodzenia grzebieniowe',
@@ -247,7 +262,15 @@ if ($redirectedGone) {
             $store=$catalog??new CatalogStore(quoteConnection($config['database']),true);
             $salesEnabled=in_array('1006',$admin['versions'],true);
             $module=catalogKey($_GET['modul']??'')?:'dashboard';
-            if ($salesEnabled&&(isset(SALES_MODULES[$module])||erpModuleReady($module,$admin['versions']))) {
+            if (!empty($admin['installer'])) {
+                if (isset($_GET['modul'])&&$module!=='montaz') {
+                    http_response_code(403);
+                    $page['view']='error';
+                } else {
+                    $salesAdmin=erpInstallerPanel($store->db,$admin['installer'],$admin['versions'],$method);
+                    if ($salesAdmin['responded']) return;
+                }
+            } elseif ($salesEnabled&&(isset(SALES_MODULES[$module])||erpModuleReady($module,$admin['versions']))) {
                 $salesAdmin=salesAdmin($store->db,$config,$pricing,$module,$method,$admin['versions']);
                 if ($salesAdmin['responded']) return;
             } else {

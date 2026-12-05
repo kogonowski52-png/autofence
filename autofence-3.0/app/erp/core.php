@@ -4,6 +4,10 @@ declare(strict_types=1);
 const ERP_MODULES = [
     'lejek' => ['Lejek sprzedażowy', '1007'],
     'zadania' => ['Zadania i przypomnienia', '1007'],
+    'kalendarz' => ['Kalendarz', '1007.2'],
+    'pomiary' => ['Pomiary', '1007.2'],
+    'zlecenia' => ['Realizacje', '1007.2'],
+    'ekipy' => ['Ekipy i pracownicy', '1007.2'],
 ];
 
 const ERP_PRIORITIES = ['low'=>'Niski', 'normal'=>'Zwykły', 'high'=>'Wysoki', 'urgent'=>'Pilny'];
@@ -104,5 +108,76 @@ function erpDispatch(PDO $db, string $module, string $action, int $actor): void
         salesFlash('Zaktualizowano kartę klienta.', salesUrl('klienci', ['id'=>$id]));
         return;
     }
+    if ($module === 'kalendarz') {
+        $id = match ($action) {
+            'erp-calendar-save' => erpSaveCalendar($db,$_POST,$actor),
+            'erp-calendar-cancel' => erpSaveCalendar($db,$_POST,$actor,true),
+            default => throw new DomainException('Wybierz operację kalendarza.'),
+        };
+        salesFlash('Zaktualizowano harmonogram.',salesUrl($module,['id'=>$id]));
+        return;
+    }
+    if ($module === 'pomiary') {
+        $id = salesId($_POST['id']??null);
+        if ($action === 'erp-measurement-project' && salesOne($db,'SELECT id FROM af_erp_measurements WHERE id=?',[$id])) {
+            $_SESSION['af_measurement_plan'] = ['id'=>$id,'actor'=>$actor,'expires'=>time()+300];
+            header('Location: /planer-ogrodzenia?pomiar=1',true,303);
+            return;
+        }
+        if ($action !== 'erp-measurement-save') throw new DomainException('Wybierz zapisany pomiar.');
+        $id = erpSaveMeasurement($db,$_POST,$_FILES['documents']??[],$actor,$_FILES['photos']??[]);
+        salesFlash('Zapisano pomiar.',salesUrl($module,['id'=>$id]));
+        return;
+    }
+    if ($module === 'zlecenia') {
+        $id = match ($action) {
+            'erp-job-create'=>erpCreateJob($db,$_POST,$actor),
+            'erp-job-save'=>erpUpdateJob($db,$_POST,$actor),
+            'erp-job-log'=>erpJobLog($db,$_POST,$_FILES['documents']??[],$actor),
+            default=>throw new DomainException('Wybierz operację realizacji.'),
+        };
+        salesFlash('Zapisano realizację.',salesUrl($module,['id'=>$id]));
+        return;
+    }
+    if ($module === 'ekipy') {
+        $id = $action==='erp-employee-account'?erpInstallerAccount($db,$_POST,$actor):erpSaveRoster($db,$action,$_POST,$actor);
+        salesFlash('Zapisano zespół.',salesUrl($module,['id'=>$id,'typ'=>$action==='erp-crew-save'?'ekipa':'pracownik']));
+        return;
+    }
     throw new DomainException('Wybierz prawidłową operację.');
+}
+
+function erpAdminRead(PDO $db,string $module,array $query): bool
+{
+    $id = salesId($query['id']??null);
+    $format = $query['format']??'';
+    $scope = ['pomiary'=>'measurement','zlecenia'=>'job'][$module]??null;
+    if ($scope && isset($query['zalacznik'])) {
+        $record = salesOne($db,'SELECT content,mime,label FROM af_erp_files WHERE scope=? AND record_id=? AND id=?',
+            [$scope,$id,salesId($query['zalacznik'])]);
+        if (!$record) http_response_code(404);
+        else salesFileResponse($record,true);
+        return true;
+    }
+    if ($module==='kalendarz' && $format==='ics') {
+        [,$start,$end] = erpSchedulePeriod($query);
+        $crew = erpOptionalId($query['ekipa']??null);
+        header('Content-Type: text/calendar; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="autofence-harmonogram.ics"');
+        echo erpCalendarIcs(erpCalendarEntries($db,$start,$end,$crew));
+        return true;
+    }
+    if ($module==='pomiary' && $format==='pdf') {
+        $record = salesOne($db,'SELECT * FROM af_erp_measurements WHERE id=?',[$id]);
+        if (!$record) http_response_code(404);
+        else salesPdfDownload(erpMeasurementPdf($db,$record),'autofence-pomiar-'.$id);
+        return true;
+    }
+    if ($module==='zlecenia' && $format==='json') {
+        $record = erpJob($db,$id);
+        if (!$record) http_response_code(404);
+        else salesJsonDownload('autofence-projekt-realizacji-'.$id,salesReadJson($record['project_json']));
+        return true;
+    }
+    return false;
 }

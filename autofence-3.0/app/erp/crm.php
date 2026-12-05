@@ -178,7 +178,9 @@ function crmMergeClients(PDO $db, int $source, int $target, bool $confirmed, int
                 salesQuery($db, 'UPDATE af_sales_clients SET '.$field.'=? WHERE id=?', [$clients[$source][$field],$target]);
             }
         }
-        foreach (['af_sales_requests','af_sales_offers','af_crm_client_sites','af_crm_contacts','af_crm_tasks'] as $table) {
+        $references = ['af_sales_requests','af_sales_offers','af_crm_client_sites','af_crm_contacts','af_crm_tasks'];
+        if (erpMigrated($db,'1007.2')) array_push($references,'af_erp_measurements','af_erp_jobs');
+        foreach ($references as $table) {
             salesQuery($db, 'UPDATE '.$table.' SET client_id=? WHERE client_id=?', [$target,$source]);
         }
         salesQuery($db, 'INSERT INTO af_crm_client_tags(client_id,tag) SELECT ?,tag FROM af_crm_client_tags WHERE client_id=?

@@ -2,7 +2,10 @@
 declare(strict_types=1);
 
 chdir(dirname(__DIR__));
-foreach (['content','estimates','quotes','catalog','install','sales/bootstrap'] as $module) require 'app/'.$module.'.php';
+foreach (['content','estimates','design','fence-geometry','planner','quotes','catalog','install','sales/bootstrap','sales/documents'] as $module) require 'app/'.$module.'.php';
+
+$pricing = require 'config/pricing.php';
+require 'tests/erp-operations.php';
 
 function erpAssert(bool $condition, string $message): void
 {
@@ -91,6 +94,7 @@ try {
     erpAssert(erpUtc(crmNextTaskDate($next))==='2027-03-31 10:30:00', 'Monthly recurrence lost its anchor across DST.');
     erpAssert(!salesReadJson($next['checklist'])[0]['done'], 'New checklist should start unchecked.');
     erpAssert(count(erpDashboard($db,'kwartal',$actor)['trend'])===4, 'Dashboard chart did not return quarterly data.');
+    testErpOperations($db,$actor,$alice,$quote,$offer['id']);
     echo "OK migracja Build 1006, CRM, scalenie, historia lejka, zadania cykliczne i dashboard\n";
 } finally {
     $server->exec("DROP DATABASE `$testSchema`");

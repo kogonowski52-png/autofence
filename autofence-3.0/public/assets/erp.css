@@ -45,3 +45,32 @@
     .erp-summary .af-panel-top { flex-wrap: wrap; }
     .erp-kanban { grid-auto-columns: min(81vw, 280px); }
 }
+
+.erp-calendar-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; margin-bottom: 15px; }
+.erp-calendar-toolbar .af-toolbar { margin: 0; }
+.erp-calendar { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 8px; }
+.erp-calendar-dzien { grid-template-columns: minmax(0,1fr); }
+.erp-day { min-height: 120px; background: var(--af-wash); border: 1px solid var(--af-line); border-radius: 9px; padding: 8px; }
+.erp-day-outside { background: transparent; opacity: .8; }
+.erp-day h3 { margin: 0 0 6px; font-size: .86rem; }
+.erp-day h3 a { text-decoration: underline; text-underline-offset: .15em; }
+.erp-event { display: grid; gap: 1px; border-left: 3px solid #4f6b8d; border-radius: 5px; background: #e8f0fa; color: #233447; padding: 6px; margin-bottom: 5px; font-size: .83rem; }
+.erp-event[data-kind="measurement"] { border-color:#397260; background:#e4f2e9; }
+.erp-event[data-kind="installation"] { border-color:#b76522; background:#f9ebdc; }
+.erp-event[data-kind="service"] { border-color:#a04b64; background:#f7e5ec; }
+.erp-event[data-kind="production"] { border-color:#695694; background:#f0e9fa; }
+.erp-event[data-kind="payment"] { border-color:#7f662a; background:#f7f0db; }
+.erp-event:focus-visible, .erp-event:hover { outline: 2px solid currentColor; }
+.erp-repeater { border: 1px solid var(--af-line); border-radius: 10px; padding: 10px; min-width: 0; }
+.erp-repeater legend, .erp-checklist legend { font-weight: 750; padding: 0 4px; }
+.erp-repeat-row { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,108px),1fr)); gap: 8px; align-items: end;
+    padding: 10px; border: 1px solid var(--af-line); border-radius: 10px; margin: 8px 0; }
+.erp-row-number { display: block; grid-column: 1/-1; font-weight: 750; }
+@media (max-width: 850px) {
+    .erp-calendar { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .erp-calendar-dzien { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 480px) {
+    .erp-calendar { grid-template-columns: minmax(0,1fr); }
+    .erp-day { min-height: 72px; }
+}

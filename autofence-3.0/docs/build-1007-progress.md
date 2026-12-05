@@ -32,9 +32,17 @@
 - Weryfikacja obejmuje pięć pakietów PHP z Build 1006, próbę aktualizacji bazy i powtórzenie migracji, współbieżną numerację oraz Playwright. Sprawdzono scalenie z zachowaniem historii, konflikt edycji lejka, cykle z końcem miesiąca, obsługę mobilną i wymaganie CSRF.
 - Podgląd na porcie 3000 odpowiada po migracji.
 
+## 1007.2 — kalendarz, pomiary, realizacje i ekipy
+
+- Migracja 1007.2 dodaje ekipę, pracowników, harmonogram, pomiary, realizacje, dziennik robót i załączniki. Kalendarz ma widok dzienny, tygodniowy i miesięczny oraz eksport ICS.
+- Terminy wykrywają nakładanie się rezerwacji ekipy i wspólnych pracowników. Czas operacyjny jest w strefie Europe/Warsaw, rejestr zapisuje UTC.
+- Formularz pomiarowy zapisuje odcinki, spadki, poziomy, otwory, warunki techniczne, zdjęcia i szkice. Protokół PDF i przejście do planera używają tego zapisu.
+- Zatwierdzona oferta tworzy jedno zlecenie z utrwaloną wersją i przyjętym wariantem. Karta realizacji obejmuje ekipę, terminy, zadania, odbiór i dziennik z rozliczeniem czasu pracy.
+- Monter loguje się na własne konto i widzi wyłącznie powierzone, otwarte realizacje. Sprawdzono odmowę dostępu do CRM, nieprzydzielonego rekordu i danych finansowych.
+- Testy PHP i Chromium przeszły. Test bazy obejmuje kolizje między ekipami, ponowienie konwersji oferty, trwałość migawki, koszt pracy i zakres dostępu montera. W Chromium zweryfikowano zdjęcie, PDF, wczytanie pomiaru, realizację, ICS i wpis mobilny. Podgląd na porcie 3000 odpowiada.
+
 ## Otwarte podetapy
 
-2. **1007.2** — kalendarz, pomiary, realizacje i ekipy montażowe.
 3. **1007.3** — produkcja, magazyn, dostawcy i zamówienia.
 4. **1007.4** — finanse, rentowność i dokumenty PDF.
 5. **1007.5** — strefa klienta, serwis i przetargi.

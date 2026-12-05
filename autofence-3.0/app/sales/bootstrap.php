@@ -13,3 +13,7 @@ require_once __DIR__.'/../erp/core.php';
 require_once __DIR__.'/../erp/crm.php';
 require_once __DIR__.'/../erp/tasks.php';
 require_once __DIR__.'/../erp/dashboard.php';
+require_once __DIR__.'/../erp/schedule.php';
+require_once __DIR__.'/../erp/measurements.php';
+require_once __DIR__.'/../erp/jobs.php';
+require_once __DIR__.'/../erp/installer.php';

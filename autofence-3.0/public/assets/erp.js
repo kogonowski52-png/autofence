@@ -32,3 +32,39 @@ if (board) {
         clearTarget();
     });
 }
+
+for (const repeater of document.querySelectorAll('[data-repeater]')) {
+    const rows = repeater.querySelector('[data-rows]');
+    const add = repeater.querySelector('[data-add-row]');
+    const template = repeater.querySelector('[data-row-template]');
+
+    const renumber = () => {
+        const entries = Array.from(rows.children);
+        entries.forEach((row, index) => {
+            const number = row.querySelector('[data-row-number]');
+            if (number) number.textContent = String(index + 1);
+            for (const input of row.querySelectorAll('[name]')) {
+                input.name = input.name.replace(/\[(?:ROW|\d+)\]/, `[${index}]`);
+            }
+            row.querySelector('[data-remove-row]').disabled = repeater.dataset.repeater === 'segments' && index !== entries.length - 1;
+        });
+        if (repeater.dataset.repeater === 'segments' && entries.length === 1) {
+            entries[0].querySelector('[data-remove-row]').disabled = true;
+        }
+        add.disabled = entries.length >= 16;
+    };
+    add.addEventListener('click', () => {
+        if (rows.children.length >= 16) return;
+        rows.append(template.content.cloneNode(true));
+        renumber();
+        rows.lastElementChild.querySelector('[name]').focus();
+    });
+    rows.addEventListener('click', (event) => {
+        const remove = event.target.closest('[data-remove-row]');
+        if (!remove || remove.disabled) return;
+        remove.closest('[data-row]').remove();
+        renumber();
+        add.focus();
+    });
+    renumber();
+}

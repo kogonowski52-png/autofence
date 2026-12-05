@@ -27,6 +27,20 @@ function crmSaveTask(PDO $db, array $post, int $actor): int
     if ($reminder !== null && $reminder > $due) throw new DomainException('Przypomnienie nie może przypadać po terminie zadania.');
     $checklist = crmChecklist($post);
     return salesAtomic($db, static function () use ($db,$post,$actor,$id,$links,$title,$notes,$kind,$priority,$frequency,$due,$reminder,$checklist): int {
+        $job = null;
+        if (erpMigrated($db,'1007.2')) {
+            $jobId = erpOptionalId($post['job_id']??null);
+            $job = $jobId ? erpJob($db,$jobId) : null;
+            if ($jobId && !$job) throw new DomainException('Nie znaleziono realizacji.');
+            if ($job) {
+                foreach (array_keys($links) as $key) {
+                    if ($links[$key] && $job[$key] && $links[$key] !== (int)$job[$key]) {
+                        throw new DomainException('Sprawdź powiązania z realizacją.');
+                    }
+                    $links[$key] ??= $job[$key]===null?null:(int)$job[$key];
+                }
+            }
+        }
         $inquiry = $links['quote_id'] ? salesInquiry($db, $links['quote_id']) : null;
         if ($links['quote_id'] && !$inquiry) throw new DomainException('Nie znaleziono powiązanego zapytania.');
         $client = $links['client_id'] ?? $inquiry['client_id'] ?? null;
@@ -54,6 +68,8 @@ function crmSaveTask(PDO $db, array $post, int $actor): int
                 frequency,recurrence_day,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP())', [...$fields,$anchor]);
             $id = (int)$db->lastInsertId();
         }
+        if ($job) salesQuery($db,'INSERT INTO af_erp_job_tasks(task_id,job_id) VALUES(?,?) ON DUPLICATE KEY UPDATE job_id=VALUES(job_id)',[$id,$job['id']]);
+        elseif (erpMigrated($db,'1007.2') && array_key_exists('job_id',$post)) salesQuery($db,'DELETE FROM af_erp_job_tasks WHERE task_id=?',[$id]);
         salesEvent($db, 'task', $id, 'crm_task_saved', $actor, ['status'=>CRM_TASK_KINDS[$kind]]);
         return $id;
     });
@@ -93,7 +109,9 @@ function crmCompleteTask(PDO $db, array $post, int $actor): int
                 frequency,recurrence_day,previous_id,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP())',
                 [$task['client_id'],$task['quote_id'],$task['owner_id'],$task['title'],$task['kind'],$task['notes'],salesJson($checklist),
                     $task['priority'],erpUtc($next),$reminder,$task['frequency'],$task['recurrence_day'],$id]);
-            salesEvent($db, 'task', (int)$db->lastInsertId(), 'crm_task_repeated', $actor, ['status'=>'Po zadaniu #'.$id]);
+            $nextId=(int)$db->lastInsertId();
+            if (erpMigrated($db,'1007.2')) salesQuery($db,'INSERT INTO af_erp_job_tasks(task_id,job_id) SELECT ?,job_id FROM af_erp_job_tasks WHERE task_id=?',[$nextId,$id]);
+            salesEvent($db, 'task', $nextId, 'crm_task_repeated', $actor, ['status'=>'Po zadaniu #'.$id]);
         }
         return $id;
     });

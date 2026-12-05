@@ -86,7 +86,10 @@ function salesEventName(string $key): string
         'client_contact'=>'Zapisano kontakt','client_site'=>'Dodano adres inwestycji','client_site_delete'=>'Usunięto adres inwestycji',
         'client_tags'=>'Zaktualizowano tagi','crm_client_archived'=>'Zarchiwizowano kartę','crm_client_restored'=>'Przywrócono kartę',
         'crm_client_merged'=>'Scalono karty','crm_task_saved'=>'Zapisano zadanie','crm_task_completed'=>'Zakończono zadanie',
-        'crm_task_repeated'=>'Utworzono następną instancję zadania','client_saved'=>'Zapisano kartę klienta','mail_sent'=>'Wysłano wiadomość','mail_failed'=>'Błąd wysyłki',
+        'crm_task_repeated'=>'Utworzono następną instancję zadania',
+        'erp_calendar_saved'=>'Zapisano termin','erp_calendar_cancelled'=>'Odwołano termin',
+        'erp_employee_saved'=>'Zapisano pracownika','erp_crew_saved'=>'Zapisano ekipę','erp_measurement_saved'=>'Zapisano pomiar',
+        'erp_job_created'=>'Utworzono realizację','erp_job_saved'=>'Zaktualizowano realizację','erp_job_log'=>'Dodano wpis wykonawczy','client_saved'=>'Zapisano kartę klienta','mail_sent'=>'Wysłano wiadomość','mail_failed'=>'Błąd wysyłki',
         'worksheet_saved'=>'Zapisano kosztorys','rate_saved'=>'Zapisano cenę','template_saved'=>'Zapisano szablon',
         'settings_saved'=>'Zapisano ustawienia','smtp_saved'=>'Zapisano konfigurację SMTP','smtp_test'=>'Test SMTP','report_export'=>'Wyeksportowano dane',
     ][$key]??$key;
@@ -435,6 +438,7 @@ function salesAdmin(PDO $db,array $config,array $pricing,string $module,string $
                 return ['responded'=>true];
             }
         }
+        if ($method!=='POST'&&erpModuleReady($module,$versions)&&erpAdminRead($db,$module,$_GET)) return ['responded'=>true];
         if ($method!=='POST'&&isset($_GET['plik'])) {
             $file=salesOne($db,'SELECT * FROM af_sales_files WHERE id=?',[salesId($_GET['plik'])]);
             if (!$file||(!$file['quote_id']&&!$file['offer_id']&&(int)$file['owner_id']!==$actor)) http_response_code(404);

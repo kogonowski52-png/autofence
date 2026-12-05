@@ -2,6 +2,25 @@
 $period = salesFilter('okres') ?: 'miesiac';
 $overview = erpDashboard($db,$period,$salesAdmin['actor']);
 $numbers = $overview['metrics'];
+$operations = [];
+if (in_array('1007.2',$versions,true)) {
+    $from = erpUtc($overview['start']);
+    $until = erpUtc($overview['end']);
+    $scheduled = (int)salesQuery($db,"SELECT COUNT(*) FROM af_erp_calendar
+        WHERE kind='measurement' AND cancelled_at IS NULL AND starts_at>=? AND starts_at<?",[$from,$until])->fetchColumn();
+    $deals = (int)salesQuery($db,"SELECT COUNT(*) FROM af_crm_deals d JOIN af_sales_requests s ON s.quote_id=d.quote_id
+        WHERE s.status='measurement' AND d.due_at>=? AND d.due_at<? AND NOT EXISTS (
+            SELECT 1 FROM af_erp_measurements m JOIN af_erp_calendar c ON c.measurement_id=m.id
+            WHERE m.quote_id=d.quote_id AND c.kind='measurement' AND c.cancelled_at IS NULL AND c.starts_at>=? AND c.starts_at<?
+        )",[$from,$until,$from,$until])->fetchColumn();
+    $numbers['measurements'] = $scheduled + $deals;
+    $operations = [
+        ['Aktywne realizacje',(int)$db->query("SELECT COUNT(*) FROM af_erp_jobs WHERE status NOT IN ('closed','cancelled')")->fetchColumn(),'Otwarte zlecenia'],
+        ['Produkcja w toku',(int)$db->query("SELECT COUNT(*) FROM af_erp_jobs WHERE status='production'")->fetchColumn(),'Zlecenia na tym etapie'],
+        ['Najbliższe montaże',(int)$db->query("SELECT COUNT(*) FROM af_erp_calendar WHERE kind='installation' AND cancelled_at IS NULL
+            AND starts_at>=UTC_TIMESTAMP() AND starts_at<DATE_ADD(UTC_TIMESTAMP(),INTERVAL 14 DAY)")->fetchColumn(),'Kolejne 14 dni'],
+    ];
+}
 $moneyMax = max(1,...array_map(static fn(array $bucket): int => (int)$bucket['waiting_value']+(int)$bucket['accepted_value'],$overview['trend']));
 ?>
 <section class="af-panel erp-summary">
@@ -23,6 +42,7 @@ $moneyMax = max(1,...array_map(static fn(array $bucket): int => (int)$bucket['wa
         ['Wartość przyjętych ofert',money((int)$numbers['accepted_value']),'Netto · oferty z okresu'],
         ['Planowany zysk z przyjętych ofert',money((int)$numbers['forecast_profit']),'Netto minus planowany koszt'],
         ['Zaległe zadania',(int)$numbers['late'],'Otwarte, po terminie'],
+        ...$operations,
     ]); ?>
 </section>
 <div class="af-dashboard-grid">

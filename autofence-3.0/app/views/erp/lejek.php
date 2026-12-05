@@ -13,6 +13,7 @@ if ($id):
         <div class="af-actions">
             <a class="af-quiet" href="<?= e(salesUrl('zapytania',['id'=>$id])) ?>">Zapytanie</a>
             <?php if ($card['client_id']): ?><a class="af-quiet" href="<?= e(salesUrl('klienci',['id'=>$card['client_id']])) ?>">Klient</a><?php endif; ?>
+            <?php if (in_array('1007.2',$versions,true)): ?><a class="af-quiet" href="<?= e(salesUrl('pomiary',['nowy'=>1,'zapytanie'=>$id])) ?>">Dodaj pomiar</a><?php endif; ?>
             <a class="button" href="<?= e(salesUrl('zadania',['nowe'=>1,'zapytanie'=>$id])) ?>">Dodaj zadanie</a>
         </div>
     </div>

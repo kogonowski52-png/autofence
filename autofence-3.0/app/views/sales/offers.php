@@ -34,7 +34,7 @@ if (!$current):
     $record=['id'=>$id,'rewizja'=>$shown];
     $actionUrl=salesUrl('oferty',$record);
     $links=salesQuery($db,'SELECT id,revision,expires_at,revoked_at,expires_at>UTC_TIMESTAMP() AS active FROM af_sales_links WHERE offer_id=? ORDER BY id DESC LIMIT 100',[$id])->fetchAll(PDO::FETCH_ASSOC);
-    $versions=salesQuery($db,'SELECT revision,created_at,actor FROM af_sales_versions WHERE offer_id=? ORDER BY revision DESC',[$id])->fetchAll(PDO::FETCH_ASSOC);
+    $revisions=salesQuery($db,'SELECT revision,created_at,actor FROM af_sales_versions WHERE offer_id=? ORDER BY revision DESC',[$id])->fetchAll(PDO::FETCH_ASSOC);
     $tasks=array_column($snapshot['variants'],'name');
     $expiry=(new DateTimeImmutable('+14 days',new DateTimeZone('Europe/Warsaw')))->format('Y-m-d\TH:i');
     $customer=$snapshot['customer'];
@@ -60,6 +60,18 @@ if (!$current):
             <?php afSalesSelect('Status','status',SALES_OFFER_STATES,$current['status']);afSalesSelect('Wariant do sprzedaży','variant',$tasks,(int)$current['selected_variant']); ?>
             <button type="submit" class="af-quiet">Zapisz status</button>
         </form>
+    <?php endif; ?>
+    <?php if (in_array('1007.2',$versions,true)):
+        $job=salesOne($db,'SELECT id,number FROM af_erp_jobs WHERE offer_id=?',[$id]); ?>
+        <?php if ($job): ?><a class="af-quiet" href="<?= e(salesUrl('zlecenia',['id'=>$job['id']])) ?>">Otwórz realizację <?= e($job['number']) ?></a>
+        <?php elseif ($shown===$head&&$current['status']==='accepted'): ?>
+            <form method="post" class="af-toolbar erp-separate" action="<?= e(salesUrl('zlecenia')) ?>">
+                <?php adminToken('erp-job-create'); ?><input type="hidden" name="offer_id" value="<?= $id ?>">
+                <input type="hidden" name="revision" value="<?= $head ?>">
+                <?php afSalesText('Adres realizacji','address',$customer['site_address']??'',300,'text',true); ?>
+                <button class="button" type="submit">Utwórz realizację</button>
+            </form>
+        <?php endif; ?>
     <?php endif; ?>
     </section>
     <section class="af-panel"><h2>Porównanie rentowności</h2>
@@ -99,7 +111,7 @@ if (!$current):
             </div>
         </section>
         <section class="af-panel"><h2>Wersje oferty</h2><ol class="af-activity">
-            <?php foreach ($versions as $v): ?><li><div><a href="<?= e(salesUrl('oferty',['id'=>$id,'rewizja'=>$v['revision']])) ?>">Wersja <?= (int)$v['revision'] ?></a><?= (int)$v['revision']===$shown?' · przeglądana':'' ?></div><time><?= e(afSalesDate($v['created_at'])) ?></time></li><?php endforeach; ?>
+            <?php foreach ($revisions as $v): ?><li><div><a href="<?= e(salesUrl('oferty',['id'=>$id,'rewizja'=>$v['revision']])) ?>">Wersja <?= (int)$v['revision'] ?></a><?= (int)$v['revision']===$shown?' · przeglądana':'' ?></div><time><?= e(afSalesDate($v['created_at'])) ?></time></li><?php endforeach; ?>
         </ol></section>
     </div>
     <div class="af-dashboard-grid">
