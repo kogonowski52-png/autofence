@@ -8,6 +8,7 @@ const groups={materials:'Przęsła, słupki i mocowania',foundation:'Podmurówki
 
 export function download(url,name) {
     Object.assign(document.createElement('a'),{href:url,download:name}).click();
+    if (name.endsWith('.pdf')) document.dispatchEvent(new Event('af-pdf-download'));
 }
 export function saveFile(content,type,name) {
     const url=URL.createObjectURL(new Blob([content],{type}));
@@ -177,4 +178,5 @@ export async function exportPdf(estimate, options, {technical=false, plan=null, 
         doc.text(i+' / '+pages,pageWidth-left,pageHeight-10,{align:'right'});
     }
     doc.save(technical?'autofence-projekt-dzialki.pdf':'autofence-kosztorys-dzialki.pdf');
+    document.dispatchEvent(new Event('af-pdf-download'));
 }

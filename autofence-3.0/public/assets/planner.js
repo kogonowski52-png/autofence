@@ -1,6 +1,6 @@
-import {addCart,editingCart,element} from './sales-state.js?v=1005';
+import {addCart,editingCart,element} from './sales-state.js?v=1008.5';
 import {endpoints, extent, fittedBox, localError, meters, plannerSide, renderPlannerCanvas, templateProject} from './planner-canvas.js?v=joniec';
-import {download, exportPdf, materialCsv, planImage, saveFile} from './planner-documents.js?v=1005';
+import {download, exportPdf, materialCsv, planImage, saveFile} from './planner-documents.js?v=1008.5';
 import {combEditor} from './comb-controls.js?v=1005';
 import {initJoniecEditor} from './joniec-controls.js?v=joniec';
 

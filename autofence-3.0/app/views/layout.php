@@ -1,5 +1,13 @@
 <?php
-$phone = preg_replace('/[^+0-9]/', '', $config['phone']);
+$digits = preg_replace('/[^0-9]/','',$config['phone']);
+$phone = strlen($digits)>=7 && strlen($digits)<=16 ? (str_starts_with(trim($config['phone']),'+')?'+':'').$digits : '';
+$withConsent = seoAnalyticsPageAllowed($page['path'],$_GET) && !in_array($page['view'],['admin','install','error'],true);
+$analyticsPayload = $withConsent ? [
+    'tags'=>$page['path'] === '/wycena' && empty($quote['conversion']) ? [] : $tags,'origin'=>SEO_ORIGIN,'path'=>$page['canonical_path'] ?? $page['path'],
+    'scope'=>$page['canonical'] !== '' ? 'public' : 'form',
+    'product'=>($page['product']['status'] ?? '')==='published' && !empty($page['product']['approved']) ? $page['product']['sku'] : '',
+    'conversion'=>$quote['conversion'] ?? '',
+] : [];
 $canonical = $page['canonical'];
 $title = $page['title'] . ' | AutoFence';
 $description = $page['description'];
@@ -41,10 +49,10 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <?php endif; ?>
 <link rel="stylesheet" href="/assets/build-1003.css?v=1003">
 <link rel="stylesheet" href="/assets/build-1004.css?v=1004">
-<link rel="stylesheet" href="/assets/build-1008.css?v=1008.4">
+<link rel="stylesheet" href="/assets/build-1008.css?v=1008.5">
 <?php if (str_starts_with($page['view'],'catalog')||in_array($page['view'],['planner','configurator','admin','project','projects','comb-landing'],true)): ?>
 <link rel="stylesheet" href="/assets/build-1005.css?v=1005">
-<script type="module" src="/assets/catalog.js?v=1005"></script>
+<script type="module" src="/assets/catalog.js?v=1008.5"></script>
 <?php endif; ?>
 <?php if ($page['view']==='catalog-cart'): ?><script type="module" src="/assets/catalog-cart.js?v=1005"></script><?php endif; ?>
 <?php if ($page['view']==='admin'): ?>
@@ -60,10 +68,11 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <?php if (in_array($page['view'],['configurator','planner'],true)): ?><link rel="stylesheet" href="/assets/joniec.css?v=1005"><?php endif; ?>
 <?php if ($page['view'] === 'configurator'): ?>
 <link rel="stylesheet" href="/assets/fence-drawing.css?v=1004-drawing">
-<script type="module" src="/assets/studio.js?v=1008.2"></script>
+<script type="module" src="/assets/studio.js?v=1008.5"></script>
 <?php endif; ?>
-<?php if ($page['view'] === 'planner' && !$sharedError): ?><script type="module" src="/assets/planner.js?v=1008.2"></script><?php endif; ?>
+<?php if ($page['view'] === 'planner' && !$sharedError): ?><script type="module" src="/assets/planner.js?v=1008.5"></script><?php endif; ?>
 <?php if ($page['view'] === 'service-area'): ?><script src="/assets/location-map.js?v=1008.3" defer></script><?php endif; ?>
+<?php if ($withConsent): ?><script src="/assets/consent.js?v=1008.5" defer></script><?php endif; ?>
 </head>
 <body class="page-<?= e($page['view']) ?>">
 <a class="skip" href="#tresc">Przejdź do treści</a>
@@ -136,15 +145,21 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
             <a href="/obszar-dzialania">Obszar działania</a>
             <a href="/wycena">Zamów wycenę</a>
             <a href="/wycena?typ=contact">Formularz kontaktowy</a>
-            <a href="/prywatnosc">Informacja o danych</a>
+            <a href="/prywatnosc">Informacja o danych i zgodach</a>
+            <?php if ($withConsent): ?><button class="cookie-link" type="button" data-cookie-settings>Ustawienia plików cookie</button><?php endif; ?>
         </div>
     </div>
     <div class="wrap footer-bottom"><span>AutoFence 3.0</span><span>Build 1008</span></div>
 </footer>
 <nav class="mobile-bar" aria-label="Szybkie działania">
     <a href="/wycena"><?= icon('pin') ?> Wycena</a>
-    <a href="/kalkulatory"><?= icon('calc') ?> Kalkulatory</a>
+    <?php if ($phone): ?><a href="tel:<?= e($phone) ?>" aria-label="<?= e('Zadzwoń · '.$config['phone']) ?>"><?= icon('phone') ?> Zadzwoń</a>
+    <?php else: ?><a href="/wycena?typ=contact"><?= icon('phone') ?> Kontakt</a><?php endif; ?>
     <button type="button" data-mobile-menu><?= icon('menu') ?> Menu</button>
 </nav>
+<?php if ($withConsent): ?>
+    <script type="application/json" id="af-analytics"><?= json_encode($analyticsPayload, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) ?></script>
+    <?php require __DIR__.'/consent.php'; ?>
+<?php endif; ?>
 </body>
 </html>

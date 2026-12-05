@@ -1,5 +1,5 @@
-import {addCart,announce,cart,element,price,write} from './sales-state.js?v=1005';
-import {pdfLibrary} from './planner-documents.js?v=1005';
+import {addCart,announce,cart,element,price,write} from './sales-state.js?v=1008.5';
+import {pdfLibrary} from './planner-documents.js?v=1008.5';
 
 const root=document.querySelector('#sales-cart');
 const by=id=>document.getElementById(id);

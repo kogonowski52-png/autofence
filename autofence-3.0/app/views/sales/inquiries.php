@@ -8,6 +8,25 @@ if ($id&&!$row) { http_response_code(404); echo '<p class="af-warning">Nie znale
     $suggestions=salesFindDuplicates($db,['email'=>$row['email'],'nip'=>'','phone_key'=>preg_replace('/\D/','',$row['phone'])]);
     $related=salesQuery($db,'SELECT id,number,title,status FROM af_sales_offers WHERE quote_id=? ORDER BY id DESC',[$id])->fetchAll(PDO::FETCH_ASSOC);
 ?>
+        <?php if (in_array('1008.5',$versions,true) && ($attribution = salesOne($db,'SELECT * FROM af_seo_leads WHERE quote_id=?',[$id]))):
+            $campaign = catalogData($attribution['campaign_json']);
+            $details = catalogData($attribution['context_json']);
+        ?>
+        <section class="af-panel">
+            <h2>Formularz i źródło zapytania</h2>
+            <dl class="af-summary">
+                <dt>Formularz</dt><dd><?= e(SEO_LEAD_FORMS[$attribution['form_key']] ?? $attribution['form_key']) ?></dd>
+                <dt>Strona wejścia</dt><dd><?= e($attribution['entry_path'] ?: 'Nieznana') ?></dd>
+                <dt>Źródło kampanii</dt><dd><?= e($attribution['campaign_source'] ?: 'Nieznane') ?></dd>
+                <?php foreach (['utm_medium','utm_campaign','utm_content','utm_term','utm_id'] as $name): if (!isset($campaign[$name])) continue; ?>
+                    <dt><?= e(strtoupper($name)) ?></dt><dd><?= e($campaign[$name]) ?></dd>
+                <?php endforeach; ?>
+                <?php foreach (['service'=>'Usługa','product'=>'Produkt','realization'=>'Realizacja','length'=>'Orientacyjna długość w metrach','date'=>'Proponowany dzień'] as $key=>$label): if (empty($details[$key])) continue; ?>
+                    <dt><?= e($label) ?></dt><dd><?= e($key==='service'?(seoServices()[$details[$key]][0]??$details[$key]):$details[$key]) ?></dd>
+                <?php endforeach; ?>
+            </dl>
+        </section>
+        <?php endif; ?>
     <section class="af-panel">
         <div class="af-panel-top"><div><a class="af-back" href="<?= e(salesUrl('zapytania')) ?>">← Zapytania</a><?php if ($erp&&!empty($id)): ?> <a class="af-back" href="<?= e(salesUrl('lejek',['id'=>$id])) ?>">Karta lejka</a><?php endif; ?><h2><?= e($row['full_name']) ?></h2><p><?= e($row['reference'].' · '.afSalesDate($row['created_at'])) ?></p></div>
             <a class="button" href="<?= e(salesUrl('oferty',['nowa'=>1,'zapytanie'=>$id])) ?>">Utwórz ofertę na podstawie zapytania</a></div>

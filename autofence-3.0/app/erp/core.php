@@ -118,6 +118,8 @@ function erpDispatch(PDO $db, array $config, string $module, string $action, int
                 'erp-seo-redirect' => seoAdminRedirect($db,$config,$actor,$_POST),
                 'erp-seo-verification' => seoAdminVerification($db,$actor,$_POST),
                 'erp-seo-search-import' => seoAdminSearchImport($db,$actor,$_FILES['search_csv']??[]),
+                'erp-seo-analytics' => erpMigrated($db,'1008.5') ? seoSaveAnalytics($db,$actor,$_POST)
+                    : throw new DomainException('Zastosuj migrację analityki.'),
                 default => throw new DomainException('Wybierz dostępną operację SEO.'),
             };
             salesFlash('Zapisano zmiany w centrum SEO.',salesUrl($module,$args));

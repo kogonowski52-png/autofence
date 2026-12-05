@@ -31,6 +31,8 @@ require __DIR__ . '/app/seo/prices.php';
 require __DIR__ . '/app/seo/locations.php';
 require __DIR__ . '/app/seo/management.php';
 require __DIR__ . '/app/seo/search-console.php';
+require __DIR__ . '/app/seo/leads.php';
+require __DIR__ . '/app/seo/tracking.php';
 
 $requestPath = explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0];
 $path = rtrim($requestPath, '/') ?: '/';
@@ -53,8 +55,14 @@ $adminPricing = $pricing;
 $pricing['demo'] = !empty($config['quote_demo']) || !empty($config['catalog_demo']);
 if (!$pricing['demo']) $pricing['public_rates'] = $approvedRates;
 header('X-Content-Type-Options: nosniff');
-header('Referrer-Policy: strict-origin-when-cross-origin');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+header('Referrer-Policy: strict-origin');
+$config['seo_settings'] = seoSettings($catalog);
+$config['seo_legacy_redirects'] = $config['redirects'];
+$config['redirects'] = array_replace($config['redirects'], $config['seo_settings']['redirects'] ?? []);
+$config['seo_state'] = seoIndexState($config, $config['seo_settings'], $_SERVER['HTTP_HOST'] ?? '', PHP_SAPI,
+    (bool)getenv('CODEX_CLOUD_ENVIRONMENT_ID'));
+$tags = seoAnalyticsRequestTags($config,$path,$_GET);
+header('Content-Security-Policy: '.seoContentSecurity($tags));
 if ($path==='/oferta'||str_starts_with($path,'/oferta/')) {
     salesPublicController($path,$method,$config);
     return;
@@ -67,11 +75,6 @@ if ($path==='/klient'||str_starts_with($path,'/klient/')) {
     erpCustomerController($path,$method,$config);
     return;
 }
-$config['seo_settings'] = seoSettings($catalog);
-$config['seo_legacy_redirects'] = $config['redirects'];
-$config['redirects'] = array_replace($config['redirects'], $config['seo_settings']['redirects'] ?? []);
-$config['seo_state'] = seoIndexState($config, $config['seo_settings'], $_SERVER['HTTP_HOST'] ?? '', PHP_SAPI,
-    (bool)getenv('CODEX_CLOUD_ENVIRONMENT_ID'));
 if (!$config['seo_state']['index'] || seoProtected($path)) header('X-Robots-Tag: noindex, nofollow');
 
 if (in_array($path,['/api/planer','/api/planer/warianty','/api/planer/udostepnij'],true)) {
@@ -361,10 +364,15 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
         $page['title']='Formularz kontaktowy';
         $page['crumbs']=[['Kontakt',$path]];
     }
+    $config['seo_quote_towns'] = $towns;
     $quoteTown = catalogKey($_GET['miasto'] ?? '');
     if (isset($towns[$quoteTown])) $config['quote_town_name'] = $towns[$quoteTown]['name'];
     $salesEnabled=$catalog&&salesAvailable($catalog->db);
     $quote = handleQuote($config, $pricing, $method);
+    if ($quote['form'] !== 'inwestycja') {
+        $page['title'] = SEO_LEAD_FORMS[$quote['form']];
+        $page['crumbs'] = [[$page['title'],$path]];
+    }
     header('X-Robots-Tag: noindex, nofollow');
 } elseif ($path === '/prywatnosc') {
     $page = array_replace($page, ['view' => 'privacy', 'title' => 'Dane w formularzu wyceny', 'description' => 'Informacja o danych zbieranych w celu przygotowania wyceny ogrodzenia.', 'crumbs' => [['Informacja o danych', $path]]]);

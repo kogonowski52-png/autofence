@@ -3,6 +3,7 @@ $seoTabs = ['pulpit'=>'Pulpit SEO','strony'=>'Podstrony i meta tagi','uslugi'=>'
     'miejscowosci'=>'Miejscowości','realizacje'=>'Realizacje','przekierowania'=>'Przekierowania',
     'mapy'=>'Canonical, sitemap i schema','frazy'=>'Słowa kluczowe','audyt'=>'Linkowanie i błędy 404',
     'search-console'=>'Search Console','cennik'=>'Stawki publiczne','indeksowanie'=>'Indeksowanie'];
+if (in_array('1008.5',$versions,true)) $seoTabs['analityka'] = 'Analityka i źródła';
 if (!in_array('1008.4',$versions,true)) $seoTabs = array_intersect_key($seoTabs,array_flip(['pulpit','miejscowosci','cennik','indeksowanie']));
 $seoTab = catalogKey($_GET['sekcja'] ?? '');
 if (!isset($seoTabs[$seoTab])) $seoTab = 'pulpit';
@@ -16,6 +17,7 @@ if (in_array($seoTab,['strony','uslugi','produkty','realizacje'],true)) { requir
 if (in_array($seoTab,['mapy','przekierowania','audyt'],true)) { require __DIR__.'/seo-audit.php'; return; }
 if ($seoTab === 'search-console') { require __DIR__.'/seo-search.php'; return; }
 if ($seoTab === 'frazy') { require __DIR__.'/seo-keywords.php'; return; }
+if ($seoTab === 'analityka') { require __DIR__.'/seo-analytics.php'; return; }
 ?>
 <?php if ($seoTab === 'pulpit'): ?>
 <section class="af-panel">

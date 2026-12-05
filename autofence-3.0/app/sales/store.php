@@ -13,6 +13,7 @@ const SALES_OFFER_STATES = [
 const SALES_SOURCES = [
     'quote'=>'Formularz wyceny','contact'=>'Formularz kontaktowy','basket'=>'Koszyk wyceny','studio'=>'Konfigurator',
     'planner'=>'Planer działki','product'=>'Zapytanie o produkt','project'=>'Zapytanie o realizację','manual'=>'Dodane ręcznie',
+    'business'=>'Zapytanie dla firmy','contractor'=>'Zapytanie generalnego wykonawcy','measurement'=>'Zamówienie pomiaru',
 ];
 const SALES_REPLIES = ['interest'=>'Akceptuję wariant','change'=>'Proszę o zmianę','reject'=>'Odrzucam ofertę','question'=>'Mam pytanie'];
 const SALES_VISUALS = ['photo'=>'Zdjęcie','elevation'=>'Wizualizacja 2D','render'=>'Wizualizacja 3D','plan'=>'Rzut działki'];

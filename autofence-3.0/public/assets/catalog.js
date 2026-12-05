@@ -1,4 +1,4 @@
-import {addCart,announce,cart,element,fetchProducts,list,price,write} from './sales-state.js?v=1005';
+import {addCart,announce,cart,element,fetchProducts,list,price,write} from './sales-state.js?v=1008.5';
 
 let modal=document.querySelector('#sales-dialog');
 const content=()=>modal.querySelector('[data-dialog-content]');

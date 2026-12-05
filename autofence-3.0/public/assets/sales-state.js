@@ -40,6 +40,7 @@ export function addCart(item,{editing='',silent=false}={}){
         state.items.push({id,qty:'1',labor:false,...item});
     }
     if(!write('cart',state))return false;
+    if (!editing) document.dispatchEvent(new Event('af-cart-added'));
     if(!silent)announce(editing?'Zapisano edycję pozycji koszyka.':'Dodano do koszyka wyceny.');
     return true;
 }

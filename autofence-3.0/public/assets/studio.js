@@ -1,5 +1,5 @@
-import {addCart,editingCart} from './sales-state.js?v=1005';
-import {download, pdfLibrary, saveFile} from './planner-documents.js?v=1005';
+import {addCart,editingCart} from './sales-state.js?v=1008.5';
+import {download, pdfLibrary, saveFile} from './planner-documents.js?v=1008.5';
 import {combEditor} from './comb-controls.js?v=1005';
 import {initJoniecEditor} from './joniec-controls.js?v=joniec';
 
@@ -271,7 +271,7 @@ byId('download-pdf').onclick=guard(async()=>{
             doc.setTextColor(29,35,41);
         };
         header();doc.setFontSize(15);doc.text('Projekt i kosztorys ogrodzenia',13,34);
-        doc.setFontSize(9);doc.text('Wycena orientacyjna · stawki demonstracyjne · PLN',13,41);
+        doc.setFontSize(9);doc.text(costs().pending ? 'Stawki dostępne dla wycenionych pozycji · PLN' : 'Wycena orientacyjna · PLN',13,41);
         let y=47;
         for(const image of images){
             const imageSize=doc.getImageProperties(image);
@@ -304,6 +304,7 @@ byId('download-pdf').onclick=guard(async()=>{
         if(y>257){doc.addPage();header();y=35;}
         for(const line of summarize()){doc.setFontSize(10);doc.text(line,195,y+4,{align:'right'});y+=6;}
         doc.save('autofence-kosztorys.pdf');
+        document.dispatchEvent(new Event('af-pdf-download'));
         report('Dokument PDF jest gotowy.');
     }finally{button.disabled=false;}
 });

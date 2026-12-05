@@ -41,7 +41,7 @@ function quoteToken(): string
     return $_SESSION['quote_token'];
 }
 
-function validateQuote(array $input, ?array $fence, bool $hasConfiguration): array
+function validateQuote(array $input, ?array $fence, bool $hasConfiguration, bool $contact = false): array
 {
     $fields = [];
     $errors = [];
@@ -58,7 +58,7 @@ function validateQuote(array $input, ?array $fence, bool $hasConfiguration): arr
     if ($fields['phone'] !== '' && (!preg_match('/\A[+()0-9 .-]{7,32}\z/', $fields['phone']) || strlen($phone) < 7 || strlen($phone) > 16)) {
         $errors['phone'] = 'Podaj poprawny numer telefonu lub pozostaw to pole puste.';
     }
-    if (!preg_match('/\A[^\p{C}]{2,100}\z/u', $fields['locality'])) {
+    if ((!$contact || $fields['locality'] !== '') && !preg_match('/\A[^\p{C}]{2,100}\z/u', $fields['locality'])) {
         $errors['locality'] = 'Podaj miejscowość lub kod pocztowy.';
     }
     if (!isset(PROJECT_TYPES[$fields['project_type']])) {
@@ -67,7 +67,7 @@ function validateQuote(array $input, ?array $fence, bool $hasConfiguration): arr
     if (!preg_match('/\A.{0,2000}\z/su', $fields['message']) || str_contains($fields['message'], "\0")) {
         $errors['message'] = 'Opis może zawierać do 2000 znaków.';
     } elseif (!$fence && !preg_match('/\A.{10,}\z/su', $fields['message'])) {
-        $errors['message'] = 'Opisz projekt w co najmniej 10 znakach lub dołącz konfigurację.';
+        $errors['message'] = $contact ? 'Wpisz wiadomość w co najmniej 10 znakach.' : 'Opisz projekt w co najmniej 10 znakach lub dołącz konfigurację.';
     }
     if ($hasConfiguration && !$fence) {
         $errors['configuration'] = 'Konfiguracja jest nieprawidłowa. Wróć do konfiguratora lub wyślij zapytanie bez konfiguracji.';
@@ -87,7 +87,7 @@ function quoteConnection(array $database): PDO
     ]);
 }
 
-function saveQuote(PDO $db, string $key, array $fields, ?array $fence, ?array $estimate, array $sales = []): ?string
+function saveQuote(PDO $db, string $key, array $fields, ?array $fence, ?array $estimate, array $sales = [], array $lead = []): ?string
 {
     $now = time();
     $windowStart = intdiv($now, 3600) * 3600;
@@ -116,7 +116,9 @@ function saveQuote(PDO $db, string $key, array $fields, ?array $fence, ?array $e
             $fence === null ? null : json_encode($fence, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
             $estimate['materials'] ?? null, $estimate['labor'] ?? null, $estimate['total'] ?? null,
         ]);
-        if ($sales) salesRecordInquiry($db,(int)$db->lastInsertId(),$sales['source'],$sales['detail'],$sales['files']);
+        $quoteId = (int)$db->lastInsertId();
+        if ($sales) salesRecordInquiry($db,$quoteId,$sales['source'],$sales['detail'],$sales['files']);
+        if ($lead && erpMigrated($db,'1008.5')) seoRecordLead($db,$quoteId,$lead);
         $db->commit();
         return $reference;
     } catch (Throwable $exception) {
@@ -148,7 +150,7 @@ function handleQuote(array $config, array $pricing, string $method): array
             if (!$planner['items']) throw new DomainException('Dodaj odcinek z ogrodzeniem przed wysłaniem projektu.');
             $groups=$planner['groups'];
             $estimate=[
-                'items'=>$planner['items'],'net'=>$planner['net'],'vat'=>$planner['vat'],'total'=>$planner['total'],'vat_rate'=>$planner['vat_rate'],
+                'items'=>$planner['items'],'net'=>$planner['net'],'vat'=>$planner['vat'],'total'=>$planner['total'],'vat_rate'=>$planner['vat_rate'],'pending'=>$planner['pending'],
                 'materials'=>$groups['materials']+$groups['foundation']+$groups['access']+$groups['motor']+$groups['equipment'],
                 'labor'=>$groups['labor']+$groups['prep']+$groups['transport'],'sides'=>$planner['sides'],
             ];
@@ -174,10 +176,14 @@ function handleQuote(array $config, array $pricing, string $method): array
         (bool)$directProduct=>'product',(bool)$basket=>'basket',(bool)$planner=>'planner',(bool)$fence=>'studio',
         $realization!==''=>'project',($source['typ']??$source['quote_source']??'')==='contact'=>'contact',default=>'quote',
     };
+    $form = seoLeadForm($source,$channel);
+    $lead = seoLeadDetails($source,$config,$form,$basket,$realization,(bool)$pricing['demo']);
+    if ($channel === 'quote') $channel = ['firma'=>'business','wykonawca'=>'contractor','pomiar'=>'measurement'][$form] ?? $channel;
     $attachment=$basket?['catalog_cart'=>$basket['snapshot']]:($planner?['planner_project'=>$planner['project']]:$fence);
     // Receiving a technical plan only populates the form. Submission still requires CSRF verification.
     $submit=$post&&($source['planner_transfer']??'')!=='1'&&($source['basket_transfer']??'')!=='1';
-    $fields = ['project_type' => allowedKey($source['project_type'] ?? '', PROJECT_TYPES) ? $source['project_type'] : 'dom'];
+    $defaultProject = match($form) { 'firma'=>'firma','wykonawca'=>'deweloper','contact'=>'inna',default=>'dom' };
+    $fields = ['project_type' => allowedKey($source['project_type'] ?? '', PROJECT_TYPES) ? $source['project_type'] : $defaultProject];
     if (!$post && isset($config['quote_town_name'])) $fields['locality'] = $config['quote_town_name'];
     if (!$post && isset($config['quote_project_title'])) $fields['message']='Proszę o wycenę ogrodzenia podobnego do realizacji: ' . $config['quote_project_title'] . '.';
     $topics = [
@@ -189,14 +195,14 @@ function handleQuote(array $config, array $pricing, string $method): array
     }
     $errors = $hasConfiguration && !$fence ? ['configuration' => 'Nie udało się odczytać parametrów. Możesz dołączyć nową konfigurację lub uzupełnić sam opis.'] : [];
     $reference = $enabled && !$post && ($_GET['wyslano'] ?? '') === '1' ? ($_SESSION['quote_reference'] ?? '') : '';
-    if ($reference) {
-        unset($_SESSION['quote_reference']);
-    }
+    $conversion = $reference ? ($_SESSION['quote_conversion'] ?? '') : '';
+    if ($reference) unset($_SESSION['quote_reference'],$_SESSION['quote_conversion']);
     if ($planError!==''||$basketError!=='') $errors['configuration']=$planError?:$basketError;
     $privacy = false;
     $notice = '';
     if ($submit) {
-        [$fields, $errors] = validateQuote($source, $attachment, $hasConfiguration);
+        [$fields, $errors] = validateQuote($source + ['project_type'=>$defaultProject], $attachment, $hasConfiguration, $form==='contact');
+        $errors += seoValidateLeadDetails($lead['context']);
         if ($planError!==''||$basketError!=='') $errors['configuration']=$planError?:$basketError;
         $privacy = ($source['privacy'] ?? '') === '1';
         $token = $source['csrf'] ?? '';
@@ -229,7 +235,11 @@ function handleQuote(array $config, array $pricing, string $method): array
                     throw new DomainException('Dołączanie plików będzie dostępne po aktualizacji bazy.');
                 }
                 if ($estimate!==null) $estimate['sales_demo']=(bool)$pricing['demo'];
-                $reference = saveQuote($db,$clientKey,$fields,$attachment,$estimate,$sales);
+                $storedEstimate = $estimate;
+                if (!$pricing['demo'] && !empty($estimate['pending'])) {
+                    $storedEstimate['total'] = null;
+                }
+                $reference = saveQuote($db,$clientKey,$fields,$attachment,$storedEstimate,$sales,$lead);
                 if ($reference !== null) {
                     if ($sales) {
                         try {
@@ -239,6 +249,7 @@ function handleQuote(array $config, array $pricing, string $method): array
                         } catch (Throwable $e) { error_log('AutoFence: nie udało się dodać powiadomienia o zapytaniu.'); }
                     }
                     $_SESSION['quote_reference'] = $reference;
+                    if (!$pricing['demo']) $_SESSION['quote_conversion'] = bin2hex(random_bytes(16));
                     $_SESSION['quote_last_sent'] = time();
                     unset($_SESSION['quote_token']);
                     session_write_close();
@@ -259,5 +270,5 @@ function handleQuote(array $config, array $pricing, string $method): array
         }
     }
     $token = $enabled ? quoteToken() : '';
-    return compact('enabled', 'fence', 'planner', 'basket', 'estimate', 'fields', 'errors', 'reference', 'privacy', 'notice', 'token', 'channel', 'realization');
+    return compact('enabled', 'fence', 'planner', 'basket', 'estimate', 'fields', 'errors', 'reference', 'privacy', 'notice', 'token', 'channel', 'realization', 'form', 'lead', 'conversion');
 }
