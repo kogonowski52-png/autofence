@@ -1,0 +1,4 @@
+1606cd2b3c15f1f87f7918b7595f34e8d6f614eae0128caa76de51517006d7e9  AutoFence-Build-1007-instalacja.zip
+666eb1e355f558c34ef8328321fe13aeca2c371b72cbc5bb306515f9b3610666  AutoFence-Build-1007-aktualizacja.zip
+c5659528b4ddd353c0c4946e33f45dabc1f713252ade3ffc4cea0438db6c8945  AutoFence-Build-1007-zrzuty-i-PDF.zip
+2cecbb0371eea91fe0b1d96ec46e7d3ba987ed30898a7697835862a4ac8bc322  AutoFence-Build-1007.bundle
