@@ -51,7 +51,7 @@
             <?php foreach ($page['faqs'] as $question=>$answer): ?><details><summary><?= e($question) ?></summary><p><?= e($answer) ?></p></details><?php endforeach; ?>
         </section>
         <section class="offer-cta" aria-labelledby="offer-contact"><div><h2 id="offer-contact">Wycena pod Twoje wymiary</h2><p>Podaj miejscowość i zakres. Wymiary, szkic i zdjęcia pomagają ocenić montaż.</p></div>
-            <a class="button" href="<?= e('/wycena?'.http_build_query(['typ'=>'inwestycja','usluga'=>$service['slug']])) ?>">Otwórz formularz wyceny <?= icon('arrow') ?></a>
+            <a class="button" href="<?= e('/wycena?'.http_build_query(['typ'=>'inwestycja','usluga'=>$service['slug'],'z'=>$page['path']])) ?>">Otwórz formularz wyceny <?= icon('arrow') ?></a>
             <?php require __DIR__.'/company-links.php'; ?>
         </section>
     </div>

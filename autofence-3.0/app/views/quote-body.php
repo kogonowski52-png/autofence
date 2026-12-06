@@ -6,6 +6,7 @@ $quoteErrors = $quote['errors'];
 $shortForm = $quote['form'] === 'contact';
 $leadDetails = $quote['lead']['context'];
 $extended = in_array($quote['form'],['inwestycja','firma','wykonawca','pomiar'],true) && !$quote['fence'] && !$quote['planner'] && !$quote['basket'];
+$chooseService = ($fromContact || $extended) && empty($leadDetails['service']);
 $priceText = static fn(array $estimate): string => !empty($estimate['pending']) && !$estimate['total'] ? 'Indywidualna wycena' : money($estimate['total']);
 ?>
     <div class="wrap workspace-section">
@@ -32,7 +33,8 @@ $priceText = static fn(array $estimate): string => !empty($estimate['pending']) 
                         <input type="hidden" name="csrf" value="<?= e($quote['token']) ?>">
                         <input type="hidden" name="quote_source" value="<?= e($quote['channel']) ?>">
                         <input type="hidden" name="lead_kind" value="<?= e($quote['form']) ?>">
-                        <?php if (!$fromContact): ?><input type="hidden" name="lead_service" value="<?= e($leadDetails['service'] ?? '') ?>"><?php endif; ?>
+                        <?php if (!$chooseService): ?><input type="hidden" name="lead_service" value="<?= e($leadDetails['service'] ?? '') ?>"><?php endif; ?>
+                        <?php if (!empty($leadDetails['page'])): ?><input type="hidden" name="lead_page" value="<?= e($leadDetails['page']) ?>"><?php endif; ?>
                         <input type="hidden" name="lead_town" value="<?= e($leadDetails['town'] ?? '') ?>">
                         <input type="hidden" name="af_attribution" value="">
                         <?php if ($quote['realization']): ?><input type="hidden" name="realization" value="<?= e($quote['realization']) ?>"><?php endif; ?>
@@ -55,13 +57,15 @@ $priceText = static fn(array $estimate): string => !empty($estimate['pending']) 
                                 ] as $field => [$label, $type, $autocomplete, $max, $required]): if ($shortForm && !$fromContact && $field === 'locality') continue; if ($shortForm && $field === 'locality') $required = false; ?>
                                     <div class="form-field">
                                         <label for="quote-<?= e($field) ?>"><?= e($label) ?></label>
-                                        <input id="quote-<?= e($field) ?>" <?= $field === 'locality' && $fromContact ? 'list="quote-towns"' : '' ?> type="<?= e($type) ?>" name="<?= e($field) ?>" value="<?= e($quoteFields[$field] ?? '') ?>" maxlength="<?= e($max) ?>" autocomplete="<?= e($autocomplete) ?>"
+                                        <input id="quote-<?= e($field) ?>" <?= $field === 'locality' && ($fromContact || $extended) ? 'list="quote-towns"' : '' ?> type="<?= e($type) ?>" name="<?= e($field) ?>" value="<?= e($quoteFields[$field] ?? '') ?>" maxlength="<?= e($max) ?>" autocomplete="<?= e($autocomplete) ?>"
                                             <?= $required ? 'required' : '' ?> <?= isset($quoteErrors[$field]) ? 'aria-invalid="true" aria-describedby="error-' . e($field) . '"' : '' ?>>
                                         <?php if (isset($quoteErrors[$field])): ?><p class="field-error" id="error-<?= e($field) ?>"><?= e($quoteErrors[$field]) ?></p><?php endif; ?>
                                     </div>
                                 <?php endforeach; ?>
-                                <?php if ($fromContact): ?>
+                                <?php if ($fromContact || $extended): ?>
                                     <datalist id="quote-towns"><?php foreach ($towns as $entry): ?><option value="<?= e($entry['name']) ?>"><?php endforeach; ?></datalist>
+                                <?php endif; ?>
+                                <?php if ($chooseService): ?>
                                     <div class="form-field"><label for="contact-service">Rodzaj usługi</label>
                                         <select id="contact-service" name="lead_service"><?php optionList([''=>'Wybierz usługę']+array_map(static fn(array $item): string => $item[0],seoServices()),$leadDetails['service'] ?? ''); ?></select>
                                     </div>

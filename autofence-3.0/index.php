@@ -380,6 +380,7 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
     }
 } elseif ($path === '/wycena' || $path === '/kontakt') {
     $contactPage = $path === '/kontakt';
+    $config['quote_endpoint'] = $path;
     $page = array_replace($page, ['view' => 'quote', 'title' => 'Zamów wycenę ogrodzenia', 'description' => 'Przekaż wymiary, opisz inwestycję lub dołącz konfigurację ogrodzenia do indywidualnej wyceny.', 'crumbs' => [['Zamów wycenę', $path]]]);
     $realization=$method==='POST'?($_POST['realization']??''):($_GET['realizacja']??'');
     if (allowedKey($realization,$projects)) {

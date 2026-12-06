@@ -32,7 +32,7 @@ $mainSources = catalogResponsiveSet($images[0],true);
                     <?php if ($studio): ?><a class="button outline" href="<?= e($studio) ?>"><?= $item['kind']==='kit'?'Edytuj zestaw':'Otwórz konfigurację 3D' ?> <?= icon('arrow') ?></a><?php endif; ?>
                     <?php if ($planner): ?><a class="studio-button" href="<?= e($planner) ?>">Dodaj do boku działki</a><?php endif; ?>
                     <?php if ($serviceUrl): ?><a class="text-link" href="<?= e($serviceUrl) ?>">Oferta i montaż</a><?php endif; ?>
-                    <a class="text-link" href="/wycena?produkt=<?= e(rawurlencode($item['sku'])) ?>&amp;wariant=<?= e(rawurlencode($item['variant'])) ?>">Zamów wycenę tego produktu</a>
+                    <a class="text-link" href="<?= e('/wycena?'.http_build_query(['produkt'=>$item['sku'],'wariant'=>$item['variant'],'usluga'=>ltrim($serviceUrl ?? '','/'),'z'=>$page['path']])) ?>">Zamów wycenę tego produktu</a>
                 </div>
                 <label class="catalog-compare"><input type="checkbox" data-compare="<?= e($item['sku']) ?>"> Porównaj produkt</label>
             </section>

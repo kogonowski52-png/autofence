@@ -5,13 +5,13 @@
             <img class="hero-photo" src="/assets/hero-1920.webp" srcset="/assets/hero-480.webp 480w, /assets/hero-768.webp 768w, /assets/hero-1280.webp 1280w, /assets/hero-1920.webp 1920w" sizes="100vw" width="1920" height="586" alt="Front posesji z ciemną bramą i słupkami z jasnych bloczków" fetchpriority="high">
         </picture>
         <div class="hero-inner">
-            <h1 id="hero-title"><?php if (isset($page['heading'])): ?><?= e($page['heading']) ?><?php else: ?>Ogrodzenia i bramy<br> na wymiar w Łomży<?php endif; ?></h1>
-            <p><?= e($page['lead'] ?? 'Produkujemy, dobieramy i montujemy ogrodzenia, bramy oraz automatykę. Zacznij od wymiarów swojej posesji lub zamów pomiar.') ?></p>
+            <h1 id="hero-title"><?php if (isset($page['heading'])): ?><?= e($page['heading']) ?><?php else: ?>Ogrodzenia na wymiar<br> w Łomży<?php endif; ?></h1>
+            <p><?= e($page['lead'] ?? 'Produkujemy i montujemy ogrodzenia oraz bramy. Dobierz technologię, rozplanuj wjazd i przygotuj wycenę dla swojej działki.') ?></p>
             <div class="hero-actions">
                 <a class="button" href="/wycena"><?= icon('calc') ?> Darmowa wycena <?= icon('arrow') ?></a>
                 <a class="button outline light" href="/konfigurator"><?= icon('panel') ?> Konfigurator 3D</a>
             </div>
-            <p class="hero-tools"><a href="/planer-ogrodzenia">Planer działki</a><a href="#kalkulator">Kalkulator kosztów</a><a href="#realizacje">Realizacje</a></p>
+            <p class="hero-tools"><a href="/planer-ogrodzenia"><?= icon('pin') ?> Planer działki</a><a href="#kalkulator"><?= icon('calc') ?> Kalkulator kosztów</a><a href="#realizacje"><?= icon('image') ?> Realizacje</a></p>
         </div>
         <span class="hero-caption">Zdjęcie z galerii Bramtex</span>
     </section>
@@ -79,7 +79,7 @@
                 <a href="/assets/gallery-wall-640.webp" class="button outline small" data-gallery>Otwórz galerię <?= icon('arrow') ?></a>
             </div>
             <?php foreach ($gallery as $i => [$image, $name]): ?>
-                <a class="project" href="/assets/<?= e($image) ?>-640.webp" data-photo="<?= $i ?>" aria-label="<?= e($name) ?> – otwórz wizualizację">
+                <a class="project" href="/assets/<?= e($image) ?>-640.webp" data-photo="<?= $i ?>" aria-label="<?= e($name) ?> – powiększ zdjęcie">
                     <?= photo($image, 'Przykład – ' . $name) ?>
                 </a>
             <?php endforeach; ?>
@@ -95,7 +95,7 @@
         </section>
         <section class="local" id="obszar" aria-labelledby="area-title">
             <?= icon('pin', 'accent') ?>
-            <div><h2 id="area-title">Obszar działania</h2><p>Działamy w Łomży i okolicznych miejscowościach. Zapewniamy dojazd, pomiar i wycenę.</p></div>
+            <div><h2 id="area-title">Obszar działania</h2><p>Działamy w Łomży i w promieniu około <?= (int)$config['service_radius'] ?> km. Dojazd i pomiar ustalamy według miejsca inwestycji.</p></div>
             <div class="area-places"><div class="area-tag"><?= icon('pin') ?> Łomża</div><p>Zapytaj o dojazd i pomiar w swojej miejscowości.</p><a class="text-link" href="/obszar-dzialania">Sprawdź obszar działania <?= icon('arrow') ?></a></div>
         </section>
         <section class="faq" id="faq" aria-labelledby="faq-title">
@@ -130,16 +130,18 @@
         <?= photo($image, 'Przykład – ' . $name, '(max-width: 650px) 90vw, 620px') ?>
         <div class="dialog-body">
             <h2 id="category-title-<?= $i ?>"><?= e($name) ?></h2>
-            <p class="demo-label">Wizualizacja demonstracyjna</p>
+            <p class="demo-label"><?= str_starts_with($image,'real-') ? 'Zdjęcie z galerii Bramtex' : 'Wizualizacja poglądowa' ?></p>
             <ul class="category-items">
                 <?php foreach ($slugs as $slug): ?>
                     <li><strong><?= e($categories[$slug][0]) ?></strong><p><?= e($categories[$slug][1]) ?></p></li>
                 <?php endforeach; ?>
             </ul>
+            <a class="text-link" href="<?= e($categoryLinks[$i]) ?>">Otwórz ofertę <?= icon('arrow') ?></a>
             <?php if (isset($pricing['types'][$slugs[0]])): ?>
                 <a class="button" href="#kalkulator" data-use-type="<?= e($slugs[0]) ?>">Sprawdź koszt ogrodzenia <?= icon('arrow') ?></a>
             <?php else: ?>
-                <a class="button" href="<?= e($categoryLinks[$i]) ?>" data-close-dialog><?= $i === 3 ? 'Sprawdź koszt bramy' : 'Kontakt w sprawie wyceny' ?> <?= icon('arrow') ?></a>
+                <?php $detail = [3=>'/kalkulatory/brama',4=>'/wycena?usluga=wideodomofony',5=>'/wycena?usluga=monitoring'][$i] ?? '/wycena'; ?>
+                <a class="button" href="<?= e($detail) ?>" data-close-dialog><?= $i === 3 ? 'Sprawdź koszt bramy' : 'Kontakt w sprawie wyceny' ?> <?= icon('arrow') ?></a>
             <?php endif; ?>
         </div>
     </dialog>
@@ -147,7 +149,7 @@
 <dialog id="galeria" aria-labelledby="gallery-dialog-title">
     <button class="dialog-close" type="button" aria-label="Zamknij"><?= icon('close') ?></button>
     <div class="dialog-body">
-        <h2 id="gallery-dialog-title">Galeria wizualizacji</h2>
+        <h2 id="gallery-dialog-title">Galeria realizacji</h2>
         <label class="filter-label">Kategoria <select id="gallery-filter"><option value="">Wszystkie</option><?php foreach ($gallery as [, , $group]): ?><option><?= e($group) ?></option><?php endforeach; ?></select></label>
         <div class="gallery-grid">
             <?php foreach ($gallery as $i => [$image, $name, $group]): ?>

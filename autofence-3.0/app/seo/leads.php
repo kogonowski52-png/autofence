@@ -39,8 +39,13 @@ function seoLeadDetails(array $source,array $config,string $form,?array $basket,
     $context['date'] = is_string($date) && strlen($date) <= 10 ? $date : '';
     $input = $source['af_attribution'] ?? '';
     $tags = ($_COOKIE['AFMeasure'] ?? '') === '1' && is_string($input) && strlen($input) <= 1300 ? catalogData($input) : [];
+    $formPage = seoPath($source['z'] ?? $source['lead_page'] ?? null);
+    if ($formPage === null || seoProtected($formPage) || !($config['seo_path_exists'])($formPage)) {
+        $formPage = ($config['quote_endpoint'] ?? '') === '/kontakt' ? '/kontakt' : '';
+    }
     $entry = seoPath($tags['entry'] ?? null);
-    if ($entry === null || seoProtected($entry) || !($config['seo_path_exists'])($entry)) $entry = '';
+    if ($entry === null || seoProtected($entry) || !($config['seo_path_exists'])($entry)) $entry = $formPage;
+    if ($formPage !== '') $context['page'] = $formPage;
     $campaign = [];
     foreach (['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id'] as $name) {
         $value = $tags[$name] ?? '';

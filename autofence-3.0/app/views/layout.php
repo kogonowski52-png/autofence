@@ -47,7 +47,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <?php if ($page['view'] === 'home'): ?><link rel="preload" as="image" href="/assets/hero-480.webp" media="(max-width: 520px)" fetchpriority="high"><?php endif; ?>
 <link rel="stylesheet" href="/assets/site.css?v=1008.6">
 <link rel="stylesheet" href="/assets/build-1002.css?v=1004">
-<?php if ($page['view'] !== 'admin'): ?><script src="/assets/site.js?v=1008.6" defer></script><?php endif; ?>
+<?php if ($page['view'] !== 'admin'): ?><script src="/assets/site.js?v=1010.3" defer></script><?php endif; ?>
 <?php if (in_array($page['view'], ['home', 'configurator', 'calculator'], true)): ?>
 <script src="/assets/tools.js?v=1008.2" defer></script>
 <?php endif; ?>
@@ -79,7 +79,8 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <?php endif; ?>
 <?php if ($page['view'] === 'planner' && !$sharedError): ?><script type="module" src="/assets/planner.js?v=1008.5"></script><?php endif; ?>
 <?php if ($page['view'] === 'service-area'): ?><script src="/assets/location-map.js?v=1008.3" defer></script><?php endif; ?>
-<?php if ($withConsent): ?><script src="/assets/consent.js?v=1010.1" defer></script><?php endif; ?>
+<?php if ($page['view'] !== 'admin'): ?><link rel="stylesheet" href="/assets/public.css?v=1010.3"><?php endif; ?>
+<?php if ($withConsent): ?><script src="/assets/consent.js?v=1010.3" defer></script><?php endif; ?>
 </head>
 <body class="page-<?= e($page['view']) ?>">
 <a class="skip" href="#tresc">Przejdź do treści</a>
@@ -89,24 +90,21 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
         <a href="/" aria-label="AutoFence – strona główna"><?= logo() ?></a>
         <button class="mobile-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><?= icon('menu') ?></button>
         <nav class="navigation" id="navigation" aria-label="Nawigacja główna">
-            <?php foreach ($menus as $label => $indices): ?>
+            <?php foreach ($menus as $label=>$items): ?>
                 <details class="nav-group">
                     <summary><?= e($label) ?> <?= icon('chevron') ?></summary>
                     <div class="mega">
-                        <?php foreach ($indices as $i): $item = $cards[$i]; ?>
-                            <a class="mega-item" href="<?= e($categoryLinks[$i]) ?>" <?= $page['view'] === 'home' ? 'data-category="' . $i . '"' : '' ?>>
-                                <?= photo($item[2], '', '170px') ?>
-                                <span><?= icon($item[3]) ?><strong><?= e($item[1]) ?></strong><small><?= e($categories[$item[4][0]][1]) ?></small></span>
+                        <?php foreach ($items as [$label,$href,$thumb,$symbol]): ?>
+                            <a class="mega-item" href="<?= e($href) ?>" <?= $page['path'] === $href ? 'aria-current="page"' : '' ?>>
+                                <?php if ($thumb): ?><?= photo($thumb, '', '190px') ?><?php endif; ?>
+                                <span><?= icon($symbol) ?><strong><?= e($label) ?></strong></span>
                             </a>
                         <?php endforeach; ?>
                     </div>
                 </details>
             <?php endforeach; ?>
-            <a href="/katalog" <?= strpos($page['view'],'catalog')===0?'aria-current="page"':'' ?>>Katalog</a>
-            <a href="/realizacje">Realizacje</a>
-            <a href="/konfigurator" <?= $page['view'] === 'configurator' ? 'aria-current="page"' : '' ?>>Konfigurator</a>
-            <a href="/planer-ogrodzenia" <?= $page['view'] === 'planner' ? 'aria-current="page"' : '' ?>>Planer działki</a>
-            <a href="/kalkulatory" <?= in_array($page['view'], ['calculator', 'calculators'], true) ? 'aria-current="page"' : '' ?>>Kalkulatory</a>
+            <a href="/katalog" <?= str_starts_with($page['view'],'catalog')?'aria-current="page"':'' ?>>Katalog</a>
+            <a href="/realizacje" <?= in_array($page['view'],['projects','project'],true) ? 'aria-current="page"' : '' ?>>Realizacje</a>
             <a href="/kontakt" <?= $page['view'] === 'contact' ? 'aria-current="page"' : '' ?>>Kontakt</a>
         </nav>
         <?php if ($page['view'] !== 'admin'): ?><div class="header-cta header-contact">
@@ -164,7 +162,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
             <?php if ($withConsent): ?><button class="cookie-link" type="button" data-cookie-settings>Ustawienia plików cookie</button><?php endif; ?>
         </div>
     </div>
-    <div class="wrap footer-bottom"><span>AutoFence 3.0</span><span>Build 1009</span></div>
+    <div class="wrap footer-bottom"><span><?= e($config['company_name']) ?></span><a href="/kontakt">Kontakt i pomiar</a></div>
 </footer>
 <nav class="mobile-bar" aria-label="Szybkie działania">
     <a href="/wycena"><?= icon('pin') ?> Wycena</a>

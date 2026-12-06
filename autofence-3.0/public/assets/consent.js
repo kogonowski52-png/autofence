@@ -206,7 +206,9 @@
         if (event.target.closest('[data-contact-widget]')) tagEvent('click_contact_widget')
         if (href.startsWith('tel:')) tagEvent('click_phone')
         if (href.startsWith('mailto:')) tagEvent('click_email')
-        if (/^\/wycena(?:[?#]|$)/.test(href)) tagEvent('click_contact')
+        if (/^\/(?:wycena|kontakt)(?:[?#]|$)/.test(href)) tagEvent('click_contact')
+        if (document.body.classList.contains('page-article') && link?.closest('.article-content') &&
+            /^\/[a-z0-9-]+$/.test(href) && link.dataset.guideService !== undefined) tagEvent('guide_to_service')
         if (event.target.closest('#configuration-transfer, #planner-transfer')) tagEvent('configuration_complete')
     })
     document.addEventListener('af-cart-added', () => tagEvent('add_to_quote_cart'))

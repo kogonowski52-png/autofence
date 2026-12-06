@@ -88,9 +88,32 @@ $gallery = [
     ['real-mur-kamienny-i-brama', 'Zabudowa z bloczków z bramą', 'Beton'],
     ['real-brama-z-przeciwwaga', 'Brama przesuwna z przeciwwagą', 'Bramy'],
 ];
-$menus = ['Ogrodzenia' => [0, 1, 2], 'Bramy i furtki' => [3], 'Automatyka' => [3, 4, 5]];
+$menus = [
+    'Ogrodzenia'=>[
+        ['Panele 2D i 3D','/ogrodzenia-panelowe','mesh','panel'],
+        ['Palisada','/ogrodzenia-palisadowe','real-palisada-murek-jasny','slat'],
+        ['Systemy JONIEC','/ogrodzenia-joniec','real-mur-kamienny-i-brama','wall'],
+        ['Żaluzja','/ogrodzenia-zaluzjowe','real-zaluzja-slupki-szare','slat'],
+        ['Grzebieniowe','/ogrodzenia-grzebieniowe','real-pionowe-profile-wjazdu','panel'],
+        ['Wszystkie usługi','/uslugi','','arrow'],
+    ],
+    'Bramy i automatyka'=>[
+        ['Bramy przesuwne','/bramy-przesuwne','real-brama-z-przeciwwaga','gate'],
+        ['Bramy dwuskrzydłowe','/bramy-dwuskrzydlowe','real-brama-jasne-bloczki','gate'],
+        ['Napędy do bram','/automatyka-bramowa','real-brama-z-poziomych-profili','bolt'],
+        ['Wideodomofony','/wideodomofony','real-wideodomofon-w-slupku','intercom'],
+        ['Monitoring','/monitoring','camera','camera'],
+        ['Szlabany','/szlabany','','gate'],
+    ],
+    'Projektowanie'=>[
+        ['Konfigurator 3D','/konfigurator','','panel'],
+        ['Planer działki','/planer-ogrodzenia','','pin'],
+        ['Kalkulatory','/kalkulatory','','calc'],
+        ['Poradniki','/poradniki','','help'],
+    ],
+];
 
 $categoryLinks = [
-    '/kalkulatory/ogrodzenia-panelowe', '/kalkulatory/ogrodzenia-palisadowe', '/kalkulatory/ogrodzenia-betonowe',
-    '/kalkulatory/brama', '/wycena?temat=wideodomofon', '/wycena?temat=monitoring',
+    '/ogrodzenia-panelowe', '/ogrodzenia-palisadowe', '/ogrodzenia-joniec',
+    '/bramy-przesuwne', '/wideodomofony', '/monitoring',
 ];

@@ -10,7 +10,7 @@
             <?php if (!empty($article['related'])): ?><ul class="offer-link-list">
                 <?php foreach ($article['related'] as $url=>$label): ?><li><a href="<?= e($url) ?>"><?= e($label) ?></a></li><?php endforeach; ?>
             </ul><?php endif; ?>
-            <a class="button" href="<?= e($article['link']) ?>"><?= e($article['action']) ?> <?= icon('arrow') ?></a>
+            <a class="button" <?= isset(seoServices()[ltrim($article['link'],'/')]) ? 'data-guide-service' : '' ?> href="<?= e($article['link']) ?>"><?= e($article['action']) ?> <?= icon('arrow') ?></a>
         </div>
     </article>
     <?php require __DIR__.'/seo-copy.php'; ?>
