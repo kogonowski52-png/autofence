@@ -1,2 +1,0 @@
-6b845ca1777afa85e68e470adab901f88e3b176f279c4cb822a5551ac6ccc755  AutoFence-Build-1009-aktualizacja.zip
-ef0345e42a730b5c5e713c25e227b8f355f993bfc2eb62da3dcfa26f56aa0f6b  AutoFence-Build-1009-instalacja.zip
