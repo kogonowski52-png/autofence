@@ -38,9 +38,12 @@ seoCheck(seoProductEligible($sample), 'A complete quote-only product should be e
 foreach (['status'=>'demo','approved'=>0,'description'=>'','gallery'=>[],'spec'=>[]] as $key=>$value) {
     seoCheck(!seoProductEligible(array_replace($sample, [$key=>$value])), 'An ineligible product passed.');
 }
-$groups = seoSitemapGroups(['/', '/konfigurator', '/api/konfigurator', '/zamknieta'], ['zdjecie'=>['slug'=>'zdjecie','title'=>'Zdjęcie testowe','description'=>str_repeat('Treść ',15),'photos'=>$sample['gallery'],'updated_at'=>'2026-07-14 08:14:00']], null, ['/konfigurator'=>'/'], ['/zamknieta']);
+$groups = seoSitemapGroups(['/', '/konfigurator', '/api/konfigurator', '/zamknieta', '/poradniki/tekst', '/poradniki/roboczy'], ['zdjecie'=>['slug'=>'zdjecie','title'=>'Zdjęcie testowe','description'=>str_repeat('Treść ',15),'photos'=>$sample['gallery'],'updated_at'=>'2026-07-14 08:14:00']], null, ['/konfigurator'=>'/'], ['/zamknieta'], [], ['/poradniki/roboczy'=>['noindex'=>true]]);
 $index = seoXml($groups, '/sitemap.xml');
 seoCheck(str_contains($index, SEO_ORIGIN.'/sitemap-uslugi.xml') && !str_contains($index, '/sitemap-produkty.xml'), 'Sitemap index contains an incorrect group.');
+$guides = seoXml($groups, '/sitemap-poradniki.xml');
+seoCheck(str_contains($index, '/sitemap-poradniki.xml') && str_contains($guides, '/poradniki/tekst')
+    && !str_contains($guides, '/poradniki/roboczy'), 'Guide sitemap has incorrect publication filtering.');
 $xml = seoXml($groups, '/sitemap-realizacje.xml');
 seoCheck(str_contains($xml, '<lastmod>2026-07-14</lastmod>') && substr_count($xml, '<lastmod>') === 1, 'Measured update date missing.');
 seoCheck(count($groups['uslugi']) === 1 && array_key_exists('/', $groups['uslugi']), 'Ineligible address found in sitemap.');

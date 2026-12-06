@@ -5,6 +5,7 @@ const SEO_ORIGIN = 'https://autofence.pl';
 const SEO_MODES = ['test'=>'Środowisko testowe', 'production'=>'Produkcja', 'maintenance'=>'Przerwa techniczna'];
 const SEO_SITEMAPS = [
     'uslugi'=>'/sitemap-uslugi.xml',
+    'poradniki'=>'/sitemap-poradniki.xml',
     'produkty'=>'/sitemap-produkty.xml',
     'realizacje'=>'/sitemap-realizacje.xml',
     'miejscowosci'=>'/sitemap-miejscowosci.xml',
@@ -104,7 +105,9 @@ function seoSitemapGroups(array $public, array $projects, ?CatalogStore $catalog
         && empty($pages[$path]['noindex']) && empty($pages[$path]['canonical']);
     $groups = array_fill_keys(array_keys(SEO_SITEMAPS), []);
     foreach ($public as $path) {
-        if ($allowed($path)) $groups['uslugi'][$path] = null;
+        if (!$allowed($path)) continue;
+        $group = $path === '/poradniki' || str_starts_with($path,'/poradniki/') ? 'poradniki' : 'uslugi';
+        $groups[$group][$path] = null;
     }
     foreach ($catalog?->seoProducts() ?? [] as $path=>$product) {
         if (!$allowed($path)) continue;

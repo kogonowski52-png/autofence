@@ -9,6 +9,7 @@ $editing = array_replace($legacyMeta,$rule);
 $revisionRows = salesQuery($db, 'SELECT id,changed_by,created_at,payload FROM af_seo_revisions WHERE path=? ORDER BY id DESC LIMIT 20',[$chosen])->fetchAll(PDO::FETCH_ASSOC);
 $resources = match($seoTab) {
     'uslugi'=>array_intersect_key($inventory,array_fill_keys(seoServicePaths(),true)),
+    'poradniki'=>array_filter($inventory,static fn(array $item): bool => $item['group']==='poradniki'),
     'produkty'=>array_filter($inventory,static fn(array $item): bool => $item['group']==='produkty'),
     'realizacje'=>array_filter($inventory,static fn(array $item): bool => $item['group']==='realizacje'),
     default=>$inventory,

@@ -1,5 +1,5 @@
 <?php
-$seoTabs = ['pulpit'=>'Pulpit SEO','strony'=>'Podstrony i meta tagi','uslugi'=>'Usługi','produkty'=>'Produkty',
+$seoTabs = ['pulpit'=>'Pulpit SEO','strony'=>'Podstrony i meta tagi','uslugi'=>'Usługi','poradniki'=>'Poradniki','produkty'=>'Produkty',
     'miejscowosci'=>'Miejscowości','realizacje'=>'Realizacje','przekierowania'=>'Przekierowania',
     'mapy'=>'Canonical, sitemap i schema','frazy'=>'Słowa kluczowe','audyt'=>'Linkowanie i błędy 404',
     'search-console'=>'Search Console','cennik'=>'Stawki publiczne','indeksowanie'=>'Indeksowanie'];
@@ -13,7 +13,7 @@ if (!isset($seoTabs[$seoTab])) $seoTab = 'pulpit';
 </nav>
 <?php
 if ($seoTab === 'miejscowosci' && in_array('1008.3',$versions,true)) { require __DIR__.'/seo-locations.php'; return; }
-if (in_array($seoTab,['strony','uslugi','produkty','realizacje'],true)) { require __DIR__.'/seo-pages.php'; return; }
+if (in_array($seoTab,['strony','uslugi','poradniki','produkty','realizacje'],true)) { require __DIR__.'/seo-pages.php'; return; }
 if (in_array($seoTab,['mapy','przekierowania','audyt'],true)) { require __DIR__.'/seo-audit.php'; return; }
 if ($seoTab === 'search-console') { require __DIR__.'/seo-search.php'; return; }
 if ($seoTab === 'frazy') { require __DIR__.'/seo-keywords.php'; return; }

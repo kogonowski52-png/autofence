@@ -7,6 +7,9 @@
                 <h2><?= e($title) ?></h2>
                 <p><?= e($paragraph) ?></p>
             <?php endforeach; ?>
+            <?php if (!empty($article['related'])): ?><ul class="offer-link-list">
+                <?php foreach ($article['related'] as $url=>$label): ?><li><a href="<?= e($url) ?>"><?= e($label) ?></a></li><?php endforeach; ?>
+            </ul><?php endif; ?>
             <a class="button" href="<?= e($article['link']) ?>"><?= e($article['action']) ?> <?= icon('arrow') ?></a>
         </div>
     </article>
