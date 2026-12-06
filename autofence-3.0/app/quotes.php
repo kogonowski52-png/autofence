@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__.'/sessions.php';
+
 const PROJECT_TYPES = [
     'dom' => 'Dom i posesja prywatna',
     'firma' => 'Firma lub obiekt przemysłowy',
@@ -18,17 +20,14 @@ function quoteEnabled(array $config): bool
 function quoteSession(array $config): void
 {
     $secure = $config['secure_cookies'] ?? (parse_url($config['url'], PHP_URL_SCHEME) === 'https');
-    session_name('AFQuote');
-    if (!session_start([
+    startPrivateSession('AFQuote', [
         'use_strict_mode' => 1,
         'use_only_cookies' => 1,
         'cookie_secure' => $secure,
         'cookie_httponly' => true,
         'cookie_samesite' => 'Lax',
         'cookie_path' => '/wycena',
-    ])) {
-        throw new RuntimeException('Quote session could not be opened.');
-    }
+    ]);
     header('Cache-Control: no-store');
 }
 

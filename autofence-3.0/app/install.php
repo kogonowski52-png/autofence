@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__.'/sessions.php';
+
 function migrationFiles(): array
 {
     return ['1002'=>__DIR__.'/../database/schema.sql','1003'=>__DIR__.'/../database/migrations/1003.sql','1004'=>__DIR__.'/../database/migrations/1004.sql','1005'=>__DIR__.'/../database/migrations/1005.sql','1006'=>__DIR__.'/../database/migrations/1006.sql',
@@ -50,11 +52,10 @@ function migrateDatabase(PDO $db, ?array $files=null): array
 
 function setupSession(array $config): void
 {
-    session_name('AFAdministration');
-    if (!session_start([
+    startPrivateSession('AFAdministration', [
         'use_strict_mode'=>1,'use_only_cookies'=>1,'cookie_secure'=>$config['secure_cookies'] ?? (parse_url($config['url'], PHP_URL_SCHEME)==='https'),
         'cookie_httponly'=>1,'cookie_samesite'=>'Strict','cookie_path'=>'/',
-    ])) throw new RuntimeException('Session unavailable');
+    ]);
     $_SESSION['setup_token'] ??= bin2hex(random_bytes(32));
     header('Cache-Control: no-store');
     header('X-Robots-Tag: noindex, nofollow');
@@ -80,6 +81,7 @@ function installChecks(): array
         'PDO MySQL'=>extension_loaded('pdo_mysql'),
         'Zapisywalny katalog config'=>is_writable(__DIR__.'/../config'),
         'Zapisywalny katalog storage'=>is_writable(__DIR__.'/../storage'),
+        'Prywatny katalog sesji storage/sessions'=>sessionStorageDirectory() !== null,
         'Plik reguł .htaccess'=>is_file(__DIR__.'/../.htaccess'),
     ];
 }

@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__.'/../sessions.php';
+
 function salesPrivacy(): void
 {
     header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet');
@@ -51,12 +53,11 @@ function salesLimit(PDO $db,array $config,string $key,int $max): bool
 
 function salesPublicSession(array $config): void
 {
-    session_name('AFPrivateOffer');
     $secure=$config['secure_cookies']??parse_url($config['url'],PHP_URL_SCHEME)==='https';
-    if (!session_start([
+    startPrivateSession('AFPrivateOffer', [
         'use_strict_mode'=>1,'use_only_cookies'=>1,'cookie_secure'=>$secure,
         'cookie_httponly'=>1,'cookie_samesite'=>'Lax','cookie_path'=>'/oferta',
-    ])) throw new RuntimeException('Sesja oferty jest niedostępna.');
+    ]);
     $_SESSION['csrf']??=bin2hex(random_bytes(32));
     salesPrivacy();
 }

@@ -271,7 +271,12 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
         if (!$sharedProject) { http_response_code(404); $sharedError=true; }
     } elseif (isset($_GET['pomiar'])) {
         $page['private'] = true;
-        setupSession($config);
+        try {
+            setupSession($config);
+        } catch (SessionUnavailable) {
+            sessionUnavailableResponse();
+            return;
+        }
         salesPrivacy();
         $access=adminPanel($config,'GET');
         $transfer=$_SESSION['af_measurement_plan']??[];
@@ -336,7 +341,12 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
     $projectService=allowedKey($_GET['usluga'] ?? '',$projectServices)?$_GET['usluga']:'';
     $visibleProjects=array_filter($projects,static fn($r)=>(!$projectType||$r['category']===$projectType)&&(!$projectService||$r['service']===$projectService));
 } elseif ($path === '/instalator' || $path === '/administracja') {
-    setupSession($config);
+    try {
+        setupSession($config);
+    } catch (SessionUnavailable) {
+        sessionUnavailableResponse();
+        return;
+    }
     if ($path==='/instalator') {
         $page=array_replace($page,['view'=>'install','title'=>'Instalator AutoFence','lead'=>'Sprawdź PHP, połącz bazę danych i utwórz konto administratora.','crumbs'=>[['Instalator',$path]]]);
         $install=installer($config,$method);
@@ -383,7 +393,12 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
     $quoteTown = catalogKey($_GET['miasto'] ?? '');
     if (isset($towns[$quoteTown])) $config['quote_town_name'] = $towns[$quoteTown]['name'];
     $salesEnabled=$catalog&&salesAvailable($catalog->db);
-    $quote = handleQuote($config, $pricing, $method);
+    try {
+        $quote = handleQuote($config, $pricing, $method);
+    } catch (SessionUnavailable) {
+        sessionUnavailableResponse();
+        return;
+    }
     if ($quote['form'] !== 'inwestycja') {
         $page['title'] = SEO_LEAD_FORMS[$quote['form']];
         $page['crumbs'] = [[$page['title'],$path]];

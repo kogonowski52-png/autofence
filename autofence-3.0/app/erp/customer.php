@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__.'/../sessions.php';
+
 function erpCustomerLink(PDO $db,int $job,string $expires,int $actor): string
 {
     if (!erpJob($db,$job)) throw new DomainException('Nie znaleziono inwestycji.');
@@ -133,11 +135,8 @@ function erpCustomerController(string $path,string $method,array $config): void
                 }
                 return;
             } else {
-                session_name('AFInwestycja');
-                if (!session_start(['use_strict_mode'=>1,'use_only_cookies'=>1,'cookie_httponly'=>1,'cookie_samesite'=>'Strict','cookie_path'=>'/klient',
-                    'cookie_secure'=>$config['secure_cookies']??parse_url($config['url'],PHP_URL_SCHEME)==='https'])) {
-                    throw new RuntimeException('Session unavailable');
-                }
+                startPrivateSession('AFInwestycja', ['use_strict_mode'=>1,'use_only_cookies'=>1,'cookie_httponly'=>1,'cookie_samesite'=>'Strict','cookie_path'=>'/klient',
+                    'cookie_secure'=>$config['secure_cookies']??parse_url($config['url'],PHP_URL_SCHEME)==='https']);
                 salesPrivacy();
                 $_SESSION['portal_csrf']??=bin2hex(random_bytes(32));
                 $csrf=hash_hmac('sha256',(string)$link['id'],$_SESSION['portal_csrf']);
