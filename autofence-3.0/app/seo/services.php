@@ -4,7 +4,7 @@ declare(strict_types=1);
 function seoServices(): array
 {
     static $services;
-    return $services ??= require __DIR__.'/services-content.php';
+    return $services ??= (require __DIR__.'/services-content.php') + (require __DIR__.'/services-1009.php');
 }
 
 function seoServicePaths(): array
@@ -16,7 +16,8 @@ function seoServiceForCategory(string $category): ?string
 {
     $related = null;
     foreach (seoServices() as $slug=>$service) {
-        if ($service[10][0] === $category) return '/'.$slug;
+        if (str_starts_with($slug,'automatyka-bramowa-') || str_starts_with($slug,'joniec-')) continue;
+        if (($service[10][0] ?? null) === $category) return '/'.$slug;
         if ($related === null && in_array($category, $service[10], true)) $related = '/'.$slug;
     }
     return $related;
@@ -26,15 +27,16 @@ function seoServicePage(string $slug, array $projects, ?CatalogStore $catalog): 
 {
     [$title,$description,$lead,$image,$alt,$variants,$installation,$pricing,$question,$answer,$categories,$examples,$studio,$calculator] = seoServices()[$slug];
     $faqs = [$question=>$answer, 'Jak otrzymać wycenę?'=>'Prześlij planowane wymiary, miejscowość i preferowany zakres montażu. Możesz dołączyć szkic lub zdjęcia.'];
+    $brand = str_starts_with($slug,'automatyka-bramowa-') ? substr($slug,18) : '';
     $products = [];
     foreach ($categories as $category) {
         if (!$catalog) continue;
-        foreach ($catalog->listing(catalogFilters([], $category), 2)['rows'] as $product) $products[] = $product;
+        foreach ($catalog->listing(catalogFilters(['marka'=>$brand], $category), 2)['rows'] as $product) $products[] = $product;
     }
     $examples = array_intersect_key($projects, array_fill_keys($examples, true));
     return ['view'=>'service','title'=>$title,'description'=>$description,'lead'=>$lead,'image'=>$image.'-640',
         'image_alt'=>$alt,'faqs'=>$faqs,'service_schema'=>true,'crumbs'=>[['Usługi','/uslugi'],[$title,'/'.$slug]],
-        'service'=>compact('slug','image','alt','variants','installation','pricing','categories','examples','studio','calculator','products')];
+        'service'=>compact('slug','image','alt','variants','installation','pricing','categories','examples','studio','calculator','products','brand')];
 }
 
 function seoToolPages(): array
