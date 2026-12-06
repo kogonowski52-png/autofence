@@ -27,7 +27,7 @@ function startPrivateSession(string $name, array $options): void
     if (@ini_set('session.save_handler', 'files') === false
         || @ini_set('session.save_path', $directory) === false
         || !session_name($name)
-        || !@session_start($options)) {
+        || !@session_start($options + ['gc_probability'=>1,'gc_divisor'=>100])) {
         error_log('AutoFence: nie udało się otworzyć sesji w storage/sessions.');
         throw new SessionUnavailable('Obsługa sesji jest niedostępna.');
     }

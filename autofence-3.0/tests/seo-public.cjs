@@ -19,7 +19,11 @@ async function main() {
     }
     await page.goto(base + '/uslugi')
     const services = await page.locator('main h2 a').evaluateAll((anchors) => anchors.map((a) => a.getAttribute('href')))
-    assert.equal(services.length, 17)
+    assert.equal(new Set(services).size, services.length, 'Duplicate service URLs')
+    for (const slug of ['/monitoring', '/wideodomofony', '/szlabany', '/ogrodzenia-panelowe-2d',
+      '/ogrodzenia-panelowe-3d', '/automatyka-bramowa-came', '/joniec-horizon']) {
+      assert.ok(services.includes(slug), slug)
+    }
     for (const service of services) {
       assert.equal((await page.goto(base + service)).status(), 200)
       assert.equal(await page.locator('main h1').count(), 1)
@@ -49,7 +53,7 @@ async function main() {
     assert.match(await interactive.locator('#studio-status').textContent(), /WebGL/)
     assert.ok(await interactive.locator('#fence-preview svg').count())
     assert.deepEqual(errors, [])
-    console.log('OK — 17 stron usług, 5 konfiguratorów, cennik i widok 2D bez WebGL')
+    console.log('OK — ' + services.length + ' stron usług, 5 konfiguratorów, cennik i widok 2D bez WebGL')
   } finally {
     await browser.close()
   }

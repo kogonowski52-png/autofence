@@ -80,7 +80,12 @@ function catalogServeMedia(?CatalogStore $store,string $path,string $method,arra
     } else {
         salesPrivacy();
         if (empty($_COOKIE['AFAdministration'])) { http_response_code(404); return; }
-        setupSession($config);
+        try {
+            setupSession($config);
+        } catch (SessionUnavailable) {
+            sessionUnavailableResponse();
+            return;
+        }
         $admin = adminPanel($config,'GET');
         salesPrivacy();
         if (!$admin['authorized'] || !erpRight($admin['access'],'catalog')) { http_response_code(404); return; }
