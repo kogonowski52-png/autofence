@@ -51,3 +51,7 @@ Testy PHP wykryły podmianę miejscowości i konflikt z zaplanowaną treścią. 
 Sesje wymagają odczytu, zapisu, wykonania i trybu `0700` dla katalogu, z kontrolą właściciela tam, gdzie PHP udostępnia POSIX. W pierwszej instalacji na wbudowanym, lokalnym serwerze PHP instalator obsługuje dokumentowany adres HTTP na pętli zwrotnej. Kopia Apache TLS odtworzyła niedostępną systemową ścieżkę sesji oraz odmowę przy błędnych uprawnieniach bez ujawnienia ścieżki w przeglądarce.
 
 Przeszły pełne scenariusze przeglądarkowe sprzedaży, CRM–ERP, katalogu, planera, instalatora, SEO, zgód i konwersji. Dwie migracje z rzeczywistych poprzednich wersji zachowały wiersze 76 istniejących tabel danych. Zapisano 48 zrzutów. W laboratoryjnym pomiarze czterech tras LCP Build 1010 wyniósł od 0,96 do 2,00 s. [Testy](build-1010-testy.md) · [Bezpieczeństwo](build-1010-bezpieczenstwo.md) · [Wydajność](build-1010-wydajnosc.md)
+
+## 1010.8 · Wydanie
+
+Instrukcja wydania obejmuje osobne paczki aktualizacji dla Build 1008 i Build 1009, pełną instalację, migrację z zachowaniem bazy i lokalnych plików, kontrolę sesji i przywracanie poprzedniego kodu. Wydanie obejmuje również Bundle, sumy SHA-256, 48 zrzutów i raporty testów. Konfigurację Google opisano dla właściwości domeny, jednego indeksu map i rzeczywistego obszaru obsługi firmy. [Wydanie i FTP](build-1010.md) · [Instrukcja SEO i Google](build-1010-google.md)
