@@ -4,7 +4,7 @@ declare(strict_types=1);
 function seoServices(): array
 {
     static $services;
-    return $services ??= (require __DIR__.'/services-content.php') + (require __DIR__.'/services-1009.php');
+    return $services ??= (require __DIR__.'/services-content.php') + (require __DIR__.'/services-1009.php') + (require __DIR__.'/services-joniec.php');
 }
 
 function seoServicePaths(): array
@@ -27,16 +27,29 @@ function seoServicePage(string $slug, array $projects, ?CatalogStore $catalog): 
 {
     [$title,$description,$lead,$image,$alt,$variants,$installation,$pricing,$question,$answer,$categories,$examples,$studio,$calculator] = seoServices()[$slug];
     $faqs = [$question=>$answer, 'Jak otrzymać wycenę?'=>'Prześlij planowane wymiary, miejscowość i preferowany zakres montażu. Możesz dołączyć szkic lub zdjęcia.'];
-    $brand = str_starts_with($slug,'automatyka-bramowa-') ? substr($slug,18) : '';
+    $brand = str_starts_with($slug,'automatyka-bramowa-') ? substr($slug,strlen('automatyka-bramowa-')) : '';
+    $series = str_starts_with($slug,'joniec-') ? substr($slug,strlen('joniec-')) : '';
+    $system = $series !== '' ? (require __DIR__.'/../../config/joniec.php')['systems'][$series] : null;
+    $source = $system['source'] ?? ($brand !== '' ? (require __DIR__.'/../../config/catalog.php')['brands'][$brand][1] : '');
+    $related = match ($slug) {
+        'kontrola-wjazdu'=>['szlabany','wideodomofony','monitoring'],
+        'ogrodzenia-panelowe'=>['ogrodzenia-panelowe-2d','ogrodzenia-panelowe-3d'],
+        'automatyka-bramowa','ogrodzenia-joniec'=>array_keys(array_filter(
+            seoServices(), static fn(string $key): bool => str_starts_with($key,$slug === 'ogrodzenia-joniec'?'joniec-':'automatyka-bramowa-'),ARRAY_FILTER_USE_KEY
+        )),
+        default=>[],
+    };
     $products = [];
     foreach ($categories as $category) {
         if (!$catalog) continue;
-        foreach ($catalog->listing(catalogFilters(['marka'=>$brand], $category), 2)['rows'] as $product) $products[] = $product;
+        foreach ($catalog->listing(catalogFilters(['marka'=>$brand], $category), 2)['rows'] as $product) {
+            if ($series === '' || ($product['spec']['params']['j_system'] ?? '') === $series) $products[] = $product;
+        }
     }
     $examples = array_intersect_key($projects, array_fill_keys($examples, true));
     return ['view'=>'service','title'=>$title,'description'=>$description,'lead'=>$lead,'image'=>$image.'-640',
         'image_alt'=>$alt,'faqs'=>$faqs,'service_schema'=>true,'crumbs'=>[['Usługi','/uslugi'],[$title,'/'.$slug]],
-        'service'=>compact('slug','image','alt','variants','installation','pricing','categories','examples','studio','calculator','products','brand')];
+        'service'=>compact('slug','image','alt','variants','installation','pricing','categories','examples','studio','calculator','products','brand','source','related')];
 }
 
 function seoToolPages(): array

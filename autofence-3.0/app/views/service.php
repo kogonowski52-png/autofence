@@ -22,6 +22,10 @@
         </div>
         <section class="tool-card">
             <h2>Dobierz rozwiązanie</h2>
+            <?php if ($service['related']): ?><ul class="offer-link-list">
+                <?php foreach ($service['related'] as $entry): ?><li><a href="/<?= e($entry) ?>"><?= e(seoServices()[$entry][0]) ?></a></li><?php endforeach; ?>
+            </ul><?php endif; ?>
+            <?php if ($service['source']): ?><p><a class="text-link" href="<?= e($service['source']) ?>">Dokumentacja producenta <?= icon('arrow') ?></a></p><?php endif; ?>
             <div class="offer-actions">
                 <a class="button" href="<?= e($service['studio']) ?>">Otwórz konfigurator <?= icon('arrow') ?></a>
                 <a class="button outline" href="<?= e($service['calculator']) ?>">Przelicz koszt lub materiały</a>
