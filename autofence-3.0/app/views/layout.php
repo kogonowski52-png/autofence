@@ -150,7 +150,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
             <?php if ($withConsent): ?><button class="cookie-link" type="button" data-cookie-settings>Ustawienia plików cookie</button><?php endif; ?>
         </div>
     </div>
-    <div class="wrap footer-bottom"><span>AutoFence 3.0</span><span>Build 1008</span></div>
+    <div class="wrap footer-bottom"><span>AutoFence 3.0</span><span>Build 1009</span></div>
 </footer>
 <nav class="mobile-bar" aria-label="Szybkie działania">
     <a href="/wycena"><?= icon('pin') ?> Wycena</a>

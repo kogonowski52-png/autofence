@@ -1,6 +1,8 @@
-# AutoFence 3.0 – Build 1008 – Lokalne SEO i pozyskiwanie klientów
+# AutoFence 3.0 – Build 1009
 
 Publiczna witryna obejmuje strony usług, cennik zatwierdzonych stawek, centrum obszaru działania, rozbudowany katalog i formularze połączone z CRM. Centrum SEO w panelu administracyjnym obsługuje treści, historię zmian, miejscowości, indeksowanie, przekierowania, Search Console i analitykę. [Dokumentacja Build 1008, aktualizacja FTP i przywracanie Build 1007](docs/build-1008.md)
+
+[Wdrożenie Build 1009 na home.pl, sesje i rozwój treści](docs/build-1009.md)
 
 ## CRM, ERP i narzędzia projektowe
 
