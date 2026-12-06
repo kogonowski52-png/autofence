@@ -57,7 +57,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <?php endif; ?>
 <?php if ($page['view']==='catalog-cart'): ?><script type="module" src="/assets/catalog-cart.js?v=1005"></script><?php endif; ?>
 <?php if ($page['view']==='admin'): ?>
-<link rel="stylesheet" href="/assets/build-1006.css?v=1006">
+<link rel="stylesheet" href="/assets/build-1006.css?v=1009.2">
 <?php if (in_array('1007',$admin['versions']??[],true)): ?>
 <link rel="stylesheet" href="/assets/erp.css?v=1007.6">
 <script type="module" src="/assets/erp.js?v=1007.6"></script>

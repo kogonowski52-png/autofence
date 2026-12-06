@@ -199,3 +199,67 @@
 @media (prefers-reduced-motion:reduce) {
     .af-quiet { transition:none; }
 }
+
+.af-nav {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+}
+.af-nav-brand .logo {
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    gap: 0;
+    align-items: center;
+    font-size: 1.25rem;
+    line-height: 1.2;
+}
+.af-nav-brand .logo svg {
+    width: 1.65rem;
+    height: 1.65rem;
+    flex: 0 0 1.65rem;
+    margin-inline-end: .4rem;
+}
+.af-nav nav a, .admin-sidebar nav a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.af-nav :is(a, summary, button):focus-visible {
+    outline: 2px solid #ffb37d;
+    outline-offset: 2px;
+}
+.af-backoffice fieldset, .admin-module fieldset {
+    min-width: 0;
+}
+:is(.af-backoffice, .admin-module) :is(input, select, textarea, button) {
+    max-width: 100%;
+}
+:is(.af-backoffice, .admin-module) .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+@media (max-width: 1000px) {
+    .af-shell, .admin-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .af-nav-brand {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: .65rem;
+    }
+}
+@media (max-width: 600px) {
+    .af-backoffice .af-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .af-nav nav {
+        display: grid;
+    }
+    .af-nav nav a {
+        padding: .65rem;
+    }
+    .af-toolbar > label {
+        min-width: 0;
+    }
+}
