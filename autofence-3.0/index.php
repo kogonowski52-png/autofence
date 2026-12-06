@@ -6,6 +6,7 @@ if (is_file(__DIR__ . '/config/local.php')) {
     $config = array_replace($config, require __DIR__ . '/config/local.php');
 }
 $pricing = require __DIR__ . '/config/pricing.php';
+require_once __DIR__ . '/app/company.php';
 require __DIR__ . '/app/content.php';
 require __DIR__ . '/app/estimates.php';
 require __DIR__ . '/app/design.php';
@@ -40,12 +41,11 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $catalogSettings=require __DIR__.'/config/catalog.php';
 $catalog=CatalogStore::connect($config);
 $catalogRates = $catalog?->rates() ?? [];
+$catalogOptions = $catalog?->options() ?? [];
+$config = array_replace($config, companySettings($config, $catalogOptions['site:settings'] ?? []));
 if ($catalog) {
     $pricing=catalogApplyRates($pricing,$catalogRates);
     $pricing['catalog_store']=$catalog;
-    $catalogOptions=$catalog->options();
-    $settings=$catalogOptions['site:settings']??[];
-    foreach (['phone','email'] as $setting) if (!empty($settings[$setting])) $config[$setting]=$settings[$setting];
     foreach ($catalogOptions as $key=>$option) {
         if (str_starts_with($key,'site:seo:')) $config['seo'][substr($key,9)]=$option;
     }
@@ -136,7 +136,7 @@ $projectCategories=['palisadowe'=>'Palisadowe','zaluzjowe'=>'Żaluzjowe','murowa
 $projectServices=['ogrodzenie'=>'Ogrodzenia','brama'=>'Bramy','furtka'=>'Furtki','wideodomofon'=>'Wideodomofony'];
 $toolPages = seoToolPages();
 $toolSlug = str_starts_with($path, '/konfigurator/') ? substr($path, 14) : '';
-$publicPaths = ['/', '/konfigurator', '/planer-ogrodzenia', '/kalkulatory', '/poradniki', '/uslugi', '/cennik-ogrodzen', ...seoServicePaths()];
+$publicPaths = ['/', '/konfigurator', '/planer-ogrodzenia', '/kalkulatory', '/poradniki', '/uslugi', '/kontakt', '/cennik-ogrodzen', ...seoServicePaths()];
 foreach (array_keys($toolPages) as $slug) $publicPaths[] = '/konfigurator/'.$slug;
 foreach (array_keys($calculators) as $slug) $publicPaths[] = '/kalkulatory/' . $slug;
 foreach (array_keys($articles) as $slug) $publicPaths[] = '/poradniki/' . $slug;
@@ -191,8 +191,8 @@ if ($reading && isset($config['seo_redirects_active'][$path])) {
     seoRedirect($config['seo_redirects_active'][$path]);
     return;
 }
-if ($method !== 'GET' && $method !== 'HEAD' && !($method === 'POST' && in_array($path,['/wycena','/instalator','/administracja'],true))) {
-    header('Allow: ' . ($path === '/wycena' ? 'GET, HEAD, POST' : 'GET, HEAD'));
+if ($method !== 'GET' && $method !== 'HEAD' && !($method === 'POST' && in_array($path,['/wycena','/kontakt','/instalator','/administracja'],true))) {
+    header('Allow: ' . (in_array($path,['/wycena','/kontakt'],true) ? 'GET, HEAD, POST' : 'GET, HEAD'));
     http_response_code(405);
     return;
 }
@@ -378,7 +378,8 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
             }
         }
     }
-} elseif ($path === '/wycena') {
+} elseif ($path === '/wycena' || $path === '/kontakt') {
+    $contactPage = $path === '/kontakt';
     $page = array_replace($page, ['view' => 'quote', 'title' => 'Zamów wycenę ogrodzenia', 'description' => 'Przekaż wymiary, opisz inwestycję lub dołącz konfigurację ogrodzenia do indywidualnej wyceny.', 'crumbs' => [['Zamów wycenę', $path]]]);
     $realization=$method==='POST'?($_POST['realization']??''):($_GET['realizacja']??'');
     if (allowedKey($realization,$projects)) {
@@ -389,21 +390,31 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
         $page['title']='Formularz kontaktowy';
         $page['crumbs']=[['Kontakt',$path]];
     }
+    if ($contactPage) {
+        $page = array_replace($page, ['view'=>'contact','title'=>'Kontakt i zamówienie pomiaru',
+            'description'=>'Zadzwoń lub napisz do AutoFence. Zamów pomiar ogrodzenia, bramy lub automatyki w Łomży i okolicach.',
+            'lead'=>'Ustalimy zakres, dojazd i dane potrzebne do wyceny lub pomiaru.', 'crumbs'=>[['Kontakt','/kontakt']]]);
+        if ($method === 'POST' || ($_GET['wyslano'] ?? '') === '1') salesPrivacy();
+    }
     $config['seo_quote_towns'] = $towns;
     $quoteTown = catalogKey($_GET['miasto'] ?? '');
     if (isset($towns[$quoteTown])) $config['quote_town_name'] = $towns[$quoteTown]['name'];
     $salesEnabled=$catalog&&salesAvailable($catalog->db);
     try {
-        $quote = handleQuote($config, $pricing, $method);
+        $quote = handleQuote($config, $pricing, $method, $path);
     } catch (SessionUnavailable) {
         sessionUnavailableResponse();
         return;
     }
-    if ($quote['form'] !== 'inwestycja') {
+    if (!$contactPage && $quote['form'] !== 'inwestycja') {
         $page['title'] = SEO_LEAD_FORMS[$quote['form']];
         $page['crumbs'] = [[$page['title'],$path]];
     }
-    header('X-Robots-Tag: noindex, nofollow');
+    if ($contactPage) {
+        $page['private'] = $method === 'POST' || ($_GET['wyslano'] ?? '') === '1';
+    } else {
+        header('X-Robots-Tag: noindex, nofollow');
+    }
 } elseif ($path === '/prywatnosc') {
     $page = array_replace($page, ['view' => 'privacy', 'title' => 'Dane w formularzu wyceny', 'description' => 'Informacja o danych zbieranych w celu przygotowania wyceny ogrodzenia.', 'crumbs' => [['Informacja o danych', $path]]]);
     header('X-Robots-Tag: noindex, nofollow');

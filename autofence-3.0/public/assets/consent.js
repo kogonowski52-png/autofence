@@ -34,13 +34,15 @@
     const cleanPath = /^\/(?:[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*)?$/
     const protectedPath = /^\/(?:administracja|api|media|instalator|klient|oferta|reset-hasla|wycena|koszyk-wyceny|porownywarka|prywatnosc)(?:\/|$)/
     const trackable = config.scope === 'public' && cleanPath.test(config.path) && !protectedPath.test(config.path)
-    const locationValue = config.origin + (trackable ? config.path : '/wycena')
+    const locationValue = config.origin + (trackable || config.path === '/kontakt' ? config.path : '/wycena')
     const parameters = { page_location: locationValue, page_referrer: '' }
 
     function attribution() {
         const input = document.querySelector('input[name=af_attribution]')
-        const cookie = 'AFMeasure=' + (choice?.analytics ? '1' : '') + '; Path=/wycena; SameSite=Lax; Max-Age=' + (choice?.analytics ? consentLifetime / 1000 : 0)
-        document.cookie = cookie + (location.protocol === 'https:' ? '; Secure' : '')
+        for (const path of ['/wycena','/kontakt']) {
+            const cookie = 'AFMeasure=' + (choice?.analytics ? '1' : '') + '; Path=' + path + '; SameSite=Lax; Max-Age=' + (choice?.analytics ? consentLifetime / 1000 : 0)
+            document.cookie = cookie + (location.protocol === 'https:' ? '; Secure' : '')
+        }
         if (!choice?.analytics) {
             remove(sessionStorage, attributionKey)
             if (input) input.value = ''
@@ -95,6 +97,7 @@
             write(sessionStorage, sessionKey, true)
             send()
         }
+        if (config.measurement) sendOnce('measurement', () => tagEvent('request_measurement'))
         if (canUseContainer()) {
             sendOnce('gtm', () => tagEvent('generate_lead', { transaction_id: config.conversion }))
         } else {
@@ -200,6 +203,7 @@
     document.addEventListener('click', (event) => {
         const link = event.target.closest('a[href]')
         const href = link?.getAttribute('href') || ''
+        if (event.target.closest('[data-contact-widget]')) tagEvent('click_contact_widget')
         if (href.startsWith('tel:')) tagEvent('click_phone')
         if (href.startsWith('mailto:')) tagEvent('click_email')
         if (/^\/wycena(?:[?#]|$)/.test(href)) tagEvent('click_contact')

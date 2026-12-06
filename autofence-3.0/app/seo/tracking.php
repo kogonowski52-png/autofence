@@ -22,7 +22,9 @@ function seoAnalyticsPageAllowed(string $path,array $query): bool
 function seoAnalyticsRequestTags(array $config,string $path,array $query): array
 {
     if (!seoAnalyticsPageAllowed($path,$query)) return [];
-    if ($path === '/wycena') return $query === ['wyslano'=>'1'] ? seoAnalyticsPublic($config) : [];
+    if ($path === '/wycena' || ($path === '/kontakt' && isset($query['wyslano']))) {
+        return $query === ['wyslano'=>'1'] ? seoAnalyticsPublic($config) : [];
+    }
     foreach ($query as $key=>$value) {
         if (!in_array($key,['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id'],true) ||
             !is_string($value) || !preg_match('/\A[a-z0-9][a-z0-9._-]{0,89}\z/iD',$value)) return [];

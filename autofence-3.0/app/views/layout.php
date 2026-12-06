@@ -1,12 +1,15 @@
 <?php
-$digits = preg_replace('/[^0-9]/','',$config['phone']);
-$phone = strlen($digits)>=7 && strlen($digits)<=16 ? (str_starts_with(trim($config['phone']),'+')?'+':'').$digits : '';
+$phone = companyPhoneUri($config['phone']);
+$withContactWidget = $config['contact_widget'] && !seoProtected($page['path']) && !in_array($page['view'],['admin','install','error'],true) && empty($page['private']);
+$inlineContact = in_array($page['view'],['contact','configurator','planner','calculator'],true);
 $withConsent = seoAnalyticsPageAllowed($page['path'],$_GET) && !in_array($page['view'],['admin','install','error'],true);
 $analyticsPayload = $withConsent ? [
-    'tags'=>$page['path'] === '/wycena' && empty($quote['conversion']) ? [] : $tags,'origin'=>SEO_ORIGIN,'path'=>$page['canonical_path'] ?? $page['path'],
+    'tags'=>(in_array($page['path'],['/wycena','/kontakt'],true) && empty($quote['conversion']) && !$page['canonical']) ? [] : $tags,
+    'origin'=>SEO_ORIGIN,'path'=>$page['canonical_path'] ?? $page['path'],
     'scope'=>$page['canonical'] !== '' ? 'public' : 'form',
     'product'=>($page['product']['status'] ?? '')==='published' && !empty($page['product']['approved']) ? $page['product']['sku'] : '',
     'conversion'=>$quote['conversion'] ?? '',
+    'measurement'=>($quote['conversionForm'] ?? '') === 'pomiar',
 ] : [];
 $canonical = $page['canonical'];
 $title = $page['title'] . ' | AutoFence';
@@ -51,6 +54,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <link rel="stylesheet" href="/assets/build-1003.css?v=1003">
 <link rel="stylesheet" href="/assets/build-1004.css?v=1004">
 <link rel="stylesheet" href="/assets/build-1008.css?v=1008.6">
+<link rel="stylesheet" href="/assets/contact.css?v=1010.1">
 <?php if (str_starts_with($page['view'],'catalog')||in_array($page['view'],['planner','configurator','admin','project','projects','comb-landing'],true)): ?>
 <link rel="stylesheet" href="/assets/build-1005.css?v=1008.6">
 <script type="module" src="/assets/catalog.js?v=1008.5"></script>
@@ -73,7 +77,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <?php endif; ?>
 <?php if ($page['view'] === 'planner' && !$sharedError): ?><script type="module" src="/assets/planner.js?v=1008.5"></script><?php endif; ?>
 <?php if ($page['view'] === 'service-area'): ?><script src="/assets/location-map.js?v=1008.3" defer></script><?php endif; ?>
-<?php if ($withConsent): ?><script src="/assets/consent.js?v=1008.5" defer></script><?php endif; ?>
+<?php if ($withConsent): ?><script src="/assets/consent.js?v=1010.1" defer></script><?php endif; ?>
 </head>
 <body class="page-<?= e($page['view']) ?>">
 <a class="skip" href="#tresc">Przejdź do treści</a>
@@ -100,8 +104,12 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
             <a href="/konfigurator" <?= $page['view'] === 'configurator' ? 'aria-current="page"' : '' ?>>Konfigurator</a>
             <a href="/planer-ogrodzenia" <?= $page['view'] === 'planner' ? 'aria-current="page"' : '' ?>>Planer działki</a>
             <a href="/kalkulatory" <?= in_array($page['view'], ['calculator', 'calculators'], true) ? 'aria-current="page"' : '' ?>>Kalkulatory</a>
+            <a href="/kontakt" <?= $page['view'] === 'contact' ? 'aria-current="page"' : '' ?>>Kontakt</a>
         </nav>
-        <?php if ($page['view'] !== 'admin'): ?><a class="button header-cta" href="/wycena">Darmowa wycena <?= icon('arrow') ?></a><?php endif; ?>
+        <?php if ($page['view'] !== 'admin'): ?><div class="header-cta header-contact">
+            <a class="header-phone" href="tel:<?= e($phone) ?>" aria-label="<?= e('Zadzwoń: '.$config['phone']) ?>"><?= icon('phone') ?> <span><?= e($config['phone']) ?></span></a>
+            <a class="button" href="/wycena">Darmowa wycena <?= icon('arrow') ?></a>
+        </div><?php endif; ?>
     </div>
 </header>
 <?php require __DIR__ . '/' . ($page['view']==='project'?'projects':$page['view']) . '.php'; ?>
@@ -109,6 +117,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
     <dialog id="sales-dialog" class="catalog-dialog" aria-label="Podgląd katalogu"><button data-close-sales class="studio-button dialog-close" type="button">Zamknij</button><div data-dialog-content></div></dialog>
     <p class="catalog-toast" data-sales-message role="status" hidden></p>
 <?php endif; ?>
+<?php if ($withContactWidget): require __DIR__.'/contact-widget.php'; endif; ?>
 <footer class="footer">
     <div class="wrap footer-layout">
         <div class="footer-brand">
@@ -145,7 +154,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
             <a href="/#faq">Najczęstsze pytania</a>
             <a href="/obszar-dzialania">Obszar działania</a>
             <a href="/wycena">Zamów wycenę</a>
-            <a href="/wycena?typ=contact">Formularz kontaktowy</a>
+            <a href="/kontakt">Kontakt i formularz pomiaru</a>
             <a href="/prywatnosc">Informacja o danych i zgodach</a>
             <?php if ($withConsent): ?><button class="cookie-link" type="button" data-cookie-settings>Ustawienia plików cookie</button><?php endif; ?>
         </div>
@@ -155,7 +164,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <nav class="mobile-bar" aria-label="Szybkie działania">
     <a href="/wycena"><?= icon('pin') ?> Wycena</a>
     <?php if ($phone): ?><a href="tel:<?= e($phone) ?>" aria-label="<?= e('Zadzwoń · '.$config['phone']) ?>"><?= icon('phone') ?> Zadzwoń</a>
-    <?php else: ?><a href="/wycena?typ=contact"><?= icon('phone') ?> Kontakt</a><?php endif; ?>
+    <?php else: ?><a href="/kontakt"><?= icon('phone') ?> Kontakt</a><?php endif; ?>
     <button type="button" data-mobile-menu><?= icon('menu') ?> Menu</button>
 </nav>
 <?php if ($withConsent): ?>

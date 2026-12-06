@@ -17,7 +17,7 @@ function quoteEnabled(array $config): bool
         && ($config['quote_demo'] || ($config['quote_operator'] !== '' && filter_var($config['quote_contact'], FILTER_VALIDATE_EMAIL)));
 }
 
-function quoteSession(array $config): void
+function quoteSession(array $config, string $endpoint = '/wycena'): void
 {
     $secure = $config['secure_cookies'] ?? (parse_url($config['url'], PHP_URL_SCHEME) === 'https');
     startPrivateSession('AFQuote', [
@@ -26,7 +26,7 @@ function quoteSession(array $config): void
         'cookie_secure' => $secure,
         'cookie_httponly' => true,
         'cookie_samesite' => 'Lax',
-        'cookie_path' => '/wycena',
+        'cookie_path' => $endpoint,
     ]);
     header('Cache-Control: no-store');
 }
@@ -128,16 +128,25 @@ function saveQuote(PDO $db, string $key, array $fields, ?array $fence, ?array $e
     }
 }
 
-function handleQuote(array $config, array $pricing, string $method): array
+function handleQuote(array $config, array $pricing, string $method, string $endpoint = '/wycena'): array
 {
     $enabled = quoteEnabled($config);
     if ($enabled) {
-        quoteSession($config);
+        quoteSession($config, $endpoint);
     } else {
         header('Cache-Control: no-store');
     }
     $post = $method === 'POST';
     $source = $post ? $_POST : $_GET;
+    if ($endpoint === '/kontakt') {
+        $kind = $source['typ'] ?? $source['lead_kind'] ?? '';
+        if ($kind === 'pomiar') {
+            $source['lead_kind'] = 'pomiar';
+            unset($source['quote_source']);
+        } else {
+            $source['quote_source'] = 'contact';
+        }
+    }
     $hasConfiguration = ($source['config'] ?? '') === '1';
     $fence = $hasConfiguration ? fenceConfiguration($source, $pricing) : null;
     $estimate = $fence === null ? null : estimateFence($fence, $pricing);
@@ -177,6 +186,7 @@ function handleQuote(array $config, array $pricing, string $method): array
     };
     $form = seoLeadForm($source,$channel);
     $lead = seoLeadDetails($source,$config,$form,$basket,$realization,(bool)$pricing['demo']);
+    if ($endpoint === '/kontakt' && $lead['entry'] === '') $lead['entry'] = '/kontakt';
     if ($channel === 'quote') $channel = ['firma'=>'business','wykonawca'=>'contractor','pomiar'=>'measurement'][$form] ?? $channel;
     $attachment=$basket?['catalog_cart'=>$basket['snapshot']]:($planner?['planner_project'=>$planner['project']]:$fence);
     // Receiving a technical plan only populates the form. Submission still requires CSRF verification.
@@ -195,7 +205,8 @@ function handleQuote(array $config, array $pricing, string $method): array
     $errors = $hasConfiguration && !$fence ? ['configuration' => 'Nie udało się odczytać parametrów. Możesz dołączyć nową konfigurację lub uzupełnić sam opis.'] : [];
     $reference = $enabled && !$post && ($_GET['wyslano'] ?? '') === '1' ? ($_SESSION['quote_reference'] ?? '') : '';
     $conversion = $reference ? ($_SESSION['quote_conversion'] ?? '') : '';
-    if ($reference) unset($_SESSION['quote_reference'],$_SESSION['quote_conversion']);
+    $conversionForm = $reference ? ($_SESSION['quote_conversion_form'] ?? '') : '';
+    if ($reference) unset($_SESSION['quote_reference'],$_SESSION['quote_conversion'],$_SESSION['quote_conversion_form']);
     if ($planError!==''||$basketError!=='') $errors['configuration']=$planError?:$basketError;
     $privacy = false;
     $notice = '';
@@ -248,11 +259,12 @@ function handleQuote(array $config, array $pricing, string $method): array
                         } catch (Throwable $e) { error_log('AutoFence: nie udało się dodać powiadomienia o zapytaniu.'); }
                     }
                     $_SESSION['quote_reference'] = $reference;
+                    $_SESSION['quote_conversion_form'] = $form;
                     if (!$pricing['demo']) $_SESSION['quote_conversion'] = bin2hex(random_bytes(16));
                     $_SESSION['quote_last_sent'] = time();
                     unset($_SESSION['quote_token']);
                     session_write_close();
-                    header('Location: /wycena?wyslano=1', true, 303);
+                    header('Location: '.$endpoint.'?wyslano=1', true, 303);
                     exit;
                 }
                 http_response_code(429);
@@ -269,5 +281,5 @@ function handleQuote(array $config, array $pricing, string $method): array
         }
     }
     $token = $enabled ? quoteToken() : '';
-    return compact('enabled', 'fence', 'planner', 'basket', 'estimate', 'fields', 'errors', 'reference', 'privacy', 'notice', 'token', 'channel', 'realization', 'form', 'lead', 'conversion');
+    return compact('enabled', 'fence', 'planner', 'basket', 'estimate', 'fields', 'errors', 'reference', 'privacy', 'notice', 'token', 'channel', 'realization', 'form', 'lead', 'conversion', 'conversionForm');
 }

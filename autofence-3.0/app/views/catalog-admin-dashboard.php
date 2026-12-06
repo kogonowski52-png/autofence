@@ -203,10 +203,23 @@ $filter=catalogKey($_GET['edytuj']??'');
             <form class="admin-section" action="<?= e($self) ?>" method="post"><?php adminToken('seo-save'); ?><div class="admin-grid">
                 <?php adminField('Adres strony','path',$seoPath,'text',true,160);adminField('Tytuł SEO','title',$seo['title']??'', 'text',false,140);adminField('Opis SEO','description',$seo['description']??'','textarea',false,300); ?>
             </div><button class="button">Zapisz metadane</button></form>
-        <?php elseif ($module==='ustawienia'): $settings=$store->options()['site:settings']??[]; ?>
-            <form class="admin-section" action="<?= e($self) ?>" method="post"><?php adminToken('settings-save'); ?><div class="admin-grid">
-                <?php adminField('Telefon w stopce','phone',$settings['phone']??$config['phone'],'tel',false,32);adminField('E-mail w stopce','email',$settings['email']??$config['email'],'email',false,254); ?>
-            </div><button class="button">Zapisz ustawienia</button></form>
+        <?php elseif ($module==='ustawienia'): ?>
+            <form class="admin-section" action="<?= e($self) ?>" method="post"><?php adminToken('settings-save'); ?>
+                <h3>Dane firmy</h3>
+                <div class="admin-grid">
+                    <?php adminField('Nazwa firmy','company_name',$config['company_name'],'text',true,100);
+                    adminField('Telefon','phone',$config['phone'],'tel',true,32);
+                    adminField('E-mail','email',$config['email'],'email',true,254); ?>
+                    <label class="admin-field">Promień obsługi z Łomży (km)<input type="number" name="service_radius" min="1" max="300" required value="<?= (int)$config['service_radius'] ?>"></label>
+                </div>
+                <h3>Widget kontaktowy</h3>
+                <div class="admin-grid">
+                    <?php adminField('Etykieta','contact_widget_label',$config['contact_widget_label'],'text',true,45); ?>
+                    <label class="catalog-compare"><input type="checkbox" name="contact_widget" value="1" <?= $config['contact_widget']?'checked':'' ?>> Włącz widget</label>
+                    <label class="catalog-compare"><input type="checkbox" name="contact_widget_actions" value="1" <?= $config['contact_widget_actions']?'checked':'' ?>> Pokaż rozwijane opcje wyceny i e-maila</label>
+                </div>
+                <button class="button">Zapisz ustawienia</button>
+            </form>
         <?php elseif ($module==='import'): $stage=$_SESSION['catalog_import']??null; ?>
             <div class="admin-controls"><a class="button outline" href="<?= e($self.'&export=1') ?>">Eksportuj katalog CSV</a></div>
             <form class="admin-section" action="<?= e($self) ?>" method="post" enctype="multipart/form-data"><?php adminToken('csv-preview'); ?>

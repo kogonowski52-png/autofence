@@ -117,7 +117,7 @@
             <div><h2 class="ruled">Planujesz ogrodzenie, bramę lub automatykę?</h2><p>Opisz potrzeby albo dołącz gotową konfigurację do zapytania.</p></div>
             <div class="contact-actions">
                 <a href="/wycena" class="button"><?= icon('calc') ?> Darmowa wycena <?= icon('arrow') ?></a>
-                <a href="/wycena?typ=contact" class="button outline light">Napisz do nas</a>
+                <a href="/kontakt" class="button outline light">Napisz do nas</a>
                 <?php if ($phone): ?><a href="tel:<?= e($phone) ?>" class="button outline light"><?= icon('phone') ?> <?= e($config['phone']) ?></a><?php endif; ?>
             </div>
         </div>

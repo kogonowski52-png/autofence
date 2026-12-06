@@ -1,0 +1,62 @@
+.header-contact { display: flex; align-items: center; gap: .75rem; }
+.header-phone { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; font-weight: 800; white-space: nowrap; min-height: 42px; }
+.header-phone .icon { color: #b94300; width: 1.15rem; }
+.company-links { display: grid; gap: .45rem; justify-items: start; max-width: 100%; }
+.company-links a { font-weight: 760; overflow-wrap: anywhere; }
+.company-links a:hover { text-decoration: underline; }
+.company-links .icon { vertical-align: middle; color: #b94300; margin-right: .25em; }
+.offer-cta .company-links :is(a,.icon) { color: inherit; }
+.contact-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+.contact-direct > .logo { margin-bottom: 1.25rem; }
+.contact-direct .company-links { font-size: clamp(1.05rem,2.1vw,1.5rem); margin-block: 1rem; }
+.contact-map { margin: 0; }
+.coverage-map { display: block; width: 100%; max-height: 280px; }
+.map-background { fill: #f0f3f5; }
+.map-grid { fill: none; stroke: #d6e0e5; }
+.map-range { fill: #f6e2d3; fill-opacity: .77; stroke: #b94b19; stroke-dasharray: 4 4; }
+.map-axis { stroke: #75432b; stroke-dasharray: 2 3; }
+.map-note { fill: #514238; font-size: 13px; font-weight: 600; }
+.map-center { fill: #a63c11; stroke: #fff; stroke-width: 2px; }
+.map-place { fill: #294354; stroke: #fff; }
+.map-name { fill: #152732; font-size: 16px; font-weight: 750; }
+.contact-map figcaption { margin-top: .6rem; font-size: .88rem; }
+.contact-form-nav { display: flex; gap: .65rem; flex-wrap: wrap; margin-block: 1rem; }
+.contact-form-nav + .workspace-section { padding-top: 0; }
+#quote-form { scroll-margin-top: calc(var(--top) + 1rem); }
+.contact-float {
+    position: fixed; z-index: 8; right: max(.85rem,env(safe-area-inset-right)); bottom: max(1rem,env(safe-area-inset-bottom));
+    display: flex; flex-direction: row-reverse; align-items: center; gap: .3rem; padding: .3rem;
+    border-radius: 999px; background: #fff; color: #1b2b37; border: 1px solid #e6ddd6; box-shadow: 0 7px 25px #15273225;
+}
+.contact-float-inline { position: relative; z-index: 1; bottom: auto; right: auto; width: fit-content; max-width: 94%; margin: .5rem auto 1.25rem; }
+.contact-float-call { display: flex; gap: .6rem; align-items: center; border-radius: 999px; }
+.contact-float-icon {
+    display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center;
+    border-radius: 50%; background: #bb470d; color: #fff; transition: background .16s ease, transform .16s ease;
+}
+.contact-float-call:hover .contact-float-icon { background: #9c370b; transform: translateY(-2px); }
+.contact-float-icon .icon { width: 22px; height: 22px; }
+.contact-float-text { display: grid; font-size: .7rem; font-weight: 680; padding-right: .35rem; }
+.contact-float-text strong { font-size: .91rem; line-height: 1.2; white-space: nowrap; }
+.contact-float-options summary { display: grid; align-items: center; justify-content: center; width: 36px; height: 44px; border-radius: 50%; }
+.contact-float-options[open] summary .icon { transform: rotate(180deg); }
+.contact-float-panel {
+    position: absolute; inset: auto 0 calc(100% + .5rem) auto; display: grid; gap: .8rem;
+    width: min(17rem, 90vw); padding: 1rem; border: 1px solid #dfe5e8; border-radius: 14px; background: white; box-shadow: 0 8px 26px #1527322a;
+}
+body:has(.cookie-preferences:not([hidden]), dialog[open], .navigation.active) .contact-float:not(.contact-float-inline) { visibility: hidden; }
+@media (min-width: 1021px) and (max-width: 1280px) {
+    .header-inner { gap: .65rem; width: 96%; }
+    .navigation { gap: .6rem; }
+    .header-contact > .button { display: none; }
+}
+@media (max-width: 620px) {
+    .contact-overview { grid-template-columns: minmax(0, 1fr); }
+    .contact-float:not(.contact-float-inline) { bottom: calc(3.75rem + env(safe-area-inset-bottom)); }
+    .contact-float:not(.contact-float-inline) .contact-float-text { display: none; }
+    .header-contact > .button { display: none; }
+    .header-phone { font-size: .76rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .contact-float-icon, .contact-float-call:hover .contact-float-icon { transition: none; transform: none; }
+}

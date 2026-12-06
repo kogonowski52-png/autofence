@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__.'/../company.php';
+
 const SALES_INQUIRY_STATES = [
     'new'=>'Nowe','contact'=>'Do kontaktu','pricing'=>'W trakcie wyceny','measurement'=>'Oczekiwanie na pomiar',
     'prepared'=>'Przygotowana oferta','sent'=>'Wysłana oferta','negotiation'=>'Negocjacje',
@@ -94,6 +96,11 @@ function salesSettings(PDO $db): array
     ];
     foreach ($db->query('SELECT setting_key,value_json FROM af_sales_settings') as $row) {
         if (array_key_exists($row['setting_key'],$defaults)) $defaults[$row['setting_key']]=catalogData($row['value_json'])+$defaults[$row['setting_key']];
+    }
+    $site = salesOne($db,"SELECT value_json FROM af_catalog_options WHERE option_key='site:settings'");
+    $company = companySettings([],catalogData($site['value_json'] ?? ''));
+    foreach (['name'=>$company['company_name'],'phone'=>$company['phone'],'email'=>$company['email'],'website'=>'https://autofence.pl/'] as $key=>$value) {
+        if ($defaults['company'][$key] === '') $defaults['company'][$key] = $value;
     }
     return $defaults;
 }

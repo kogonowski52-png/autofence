@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__.'/catalog-import.php';
+require_once __DIR__.'/company.php';
 require_once __DIR__.'/publication.php';
 
 const CATALOG_ADMIN_MODULES=['dashboard'=>'Pulpit','produkty'=>'Produkty','kategorie'=>'Kategorie','producenci'=>'Producenci',
@@ -433,11 +434,24 @@ function catalogAdminSEO(PDO $db,array $post): string
 
 function catalogAdminSettings(PDO $db,array $post): string
 {
-    $email=catalogText($post,'email',254);$phone=catalogText($post,'phone',32);
-    if ($email&&!filter_var($email,FILTER_VALIDATE_EMAIL)) throw new DomainException('Wpisz poprawny adres e-mail.');
-    if ($phone&&!preg_match('/\A[0-9 +()-]{7,32}\z/',$phone)) throw new DomainException('Wpisz poprawny numer telefonu.');
-    catalogSaveOption($db,'site:settings',compact('email','phone'),'Zapis ustawień');
-    return 'Zapisano dane kontaktowe stopki.';
+    $values = [
+        'email'=>catalogText($post,'email',254), 'phone'=>catalogText($post,'phone',32),
+    ];
+    if ($values['email'] && !filter_var($values['email'],FILTER_VALIDATE_EMAIL)) throw new DomainException('Wpisz poprawny adres e-mail.');
+    if ($values['phone'] && (!preg_match('/\A[0-9 +()-]{7,32}\z/D',$values['phone'])
+        || !preg_match('/\A\+?[0-9]{7,15}\z/D',companyPhoneUri($values['phone'])))) {
+        throw new DomainException('Wpisz poprawny numer telefonu.');
+    }
+    if (isset($post['company_name'])) {
+        $values['company_name'] = catalogText($post,'company_name',100);
+        $values['service_radius'] = catalogIntField($post['service_radius'] ?? null,1,300);
+        $values['contact_widget'] = ($post['contact_widget'] ?? '') === '1';
+        $values['contact_widget_actions'] = ($post['contact_widget_actions'] ?? '') === '1';
+        $values['contact_widget_label'] = catalogText($post,'contact_widget_label',45);
+    }
+    $previous = salesOne($db,"SELECT value_json FROM af_catalog_options WHERE option_key='site:settings' FOR UPDATE");
+    catalogSaveOption($db,'site:settings',$values + catalogData($previous['value_json'] ?? ''),'Zapis ustawień');
+    return 'Zapisano dane kontaktowe i ustawienia widgetu.';
 }
 
 function catalogAdminAlt(PDO $db,array $post): string

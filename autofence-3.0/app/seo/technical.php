@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__.'/../company.php';
+
 const SEO_ORIGIN = 'https://autofence.pl';
 const SEO_MODES = ['test'=>'Środowisko testowe', 'production'=>'Produkcja', 'maintenance'=>'Przerwa techniczna'];
 const SEO_SITEMAPS = [
@@ -177,15 +179,15 @@ function seoSchema(array $page, array $config, string $canonical, string $image)
     if ($canonical === '' || seoProtected($page['path']) || !empty($page['no_schema'])) return [];
     $org = SEO_ORIGIN.'/#firma';
     $site = SEO_ORIGIN.'/#witryna';
-    $company = ['@type'=>'Organization', '@id'=>$org, 'name'=>'AutoFence', 'url'=>SEO_ORIGIN.'/',
+    $company = ['@type'=>'Organization', '@id'=>$org, 'name'=>$config['company_name'] ?? COMPANY_DEFAULTS['company_name'], 'url'=>SEO_ORIGIN.'/',
         'areaServed'=>array_map(static fn(string $name): array => ['@type'=>'City','name'=>$name], $config['seo_cities'] ?? ['Łomża'])];
-    if (!empty($config['phone'])) $company['telephone'] = $config['phone'];
+    if (!empty($config['phone'])) $company['telephone'] = companyPhoneUri($config['phone']);
     if (!empty($config['email'])) $company['email'] = $config['email'];
     $imageObject = ['@type'=>'ImageObject', '@id'=>$canonical.'#zdjecie','contentUrl'=>$image];
-    $webPage = ['@type'=>'WebPage','@id'=>$canonical.'#strona','url'=>$canonical,
+    $webPage = ['@type'=>$page['view'] === 'contact' ? 'ContactPage' : 'WebPage','@id'=>$canonical.'#strona','url'=>$canonical,
         'name'=>$page['title'],'description'=>$page['description'],'inLanguage'=>'pl-PL',
         'isPartOf'=>['@id'=>$site], 'publisher'=>['@id'=>$org], 'primaryImageOfPage'=>['@id'=>$imageObject['@id']]];
-    $schema = [$company, ['@type'=>'WebSite','@id'=>$site,'name'=>'AutoFence','url'=>SEO_ORIGIN.'/','inLanguage'=>'pl-PL','publisher'=>['@id'=>$org]], $webPage, $imageObject];
+    $schema = [$company, ['@type'=>'WebSite','@id'=>$site,'name'=>$company['name'],'url'=>SEO_ORIGIN.'/','inLanguage'=>'pl-PL','publisher'=>['@id'=>$org]], $webPage, $imageObject];
     if (!empty($page['crumbs'])) {
         $items = [];
         foreach ([['Strona główna', '/'], ...$page['crumbs']] as $i=>[$label,$href]) {

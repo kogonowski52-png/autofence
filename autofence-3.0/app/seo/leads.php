@@ -20,6 +20,15 @@ function seoLeadDetails(array $source,array $config,string $form,?array $basket,
     $service = catalogKey($source['usluga'] ?? $source['lead_service'] ?? '');
     if (!isset(seoServices()[$service])) $service = '';
     $town = catalogKey($source['miasto'] ?? $source['lead_town'] ?? '');
+    if (isset($source['locality']) && is_string($source['locality'])) {
+        $town = '';
+        foreach ($config['seo_quote_towns'] ?? [] as $key=>$candidate) {
+            if (strcasecmp(trim($source['locality']),$candidate['name']) === 0) {
+                $town = $key;
+                break;
+            }
+        }
+    }
     if (!isset($config['seo_quote_towns'][$town])) $town = '';
     $product = '';
     if ($form === 'product') $product = catalogKey($basket['snapshot']['items'][0]['sku'] ?? '',65);
