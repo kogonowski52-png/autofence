@@ -3,14 +3,9 @@
     <?php [$townQuery,$regions] = seoTownSearch($towns,$_GET['q'] ?? ''); ?>
     <div class="wrap workspace-section offer-detail">
         <section class="offer-intro" aria-label="Mapa i wyszukiwarka miejscowości">
-            <figure class="area-map">
-                <div class="area-map-plot" role="img" aria-label="Mapa położenia zatwierdzonych miejscowości">
-                    <span class="area-map-north" aria-hidden="true">↑ N</span>
-                    <?php foreach ($towns as $town): if ($town['lat']==='' || $town['lon']==='') continue; ?>
-                        <span class="area-map-point" data-map-lat="<?= e($town['lat']) ?>" data-map-lon="<?= e($town['lon']) ?>"><span><?= e($town['name']) ?></span></span>
-                    <?php endforeach; ?>
-                </div>
-                <figcaption>Punkty w centrach miejscowości. Dystans dostawy i pomiaru ustalamy według rzeczywistej trasy.</figcaption>
+            <figure class="tool-card contact-map">
+                <?php require __DIR__.'/coverage-map.php'; ?>
+                <figcaption>Punkty z rejestru GUGiK. Okrąg pokazuje odległość w linii prostej, a dojazd zależy od rzeczywistej trasy.</figcaption>
             </figure>
             <div class="tool-card">
                 <h2>Wyszukaj miejscowość</h2>
@@ -23,7 +18,8 @@
                     <section><h3><?= e(SEO_REGIONS[$region]) ?></h3>
                     <ul class="area-list"><?php foreach ($entries as $town): ?><li>
                         <a class="text-link" href="/miejscowosci/<?= e($town['slug']) ?>"><?= e($town['name']) ?></a>
-                        <?php if ($town['slug'] !== 'lomza'): ?><span><?= e($town['distance']) ?> km drogą od Łomży według zapisanej trasy</span><?php endif; ?>
+                        <?php if ($town['distance'] !== '' && $town['slug'] !== 'lomza'): ?><span><?= e($town['distance']) ?> km drogą według zapisanej trasy</span>
+                        <?php elseif (!empty($town['geo_distance'])): ?><span><?= e(number_format((float)$town['geo_distance'],1,',',' ')) ?> km w linii prostej</span><?php endif; ?>
                     </li><?php endforeach; ?></ul></section>
                 <?php endforeach; ?>
                 <p><a class="text-link" href="/wycena?typ=pomiar">Zapytaj o inną miejscowość <?= icon('arrow') ?></a></p>
@@ -37,7 +33,7 @@
             <form method="get" action="/wycena" class="area-quote-form">
                 <input type="hidden" name="typ" value="pomiar">
                 <label for="area-quote-city">Miejscowość<select id="area-quote-city" name="miasto">
-                    <?php optionList([''=>'Inna miejscowość']+array_column($towns,'name','slug'), count($towns) === 1 ? array_key_first($towns) : ''); ?>
+                    <?php optionList([''=>'Inna miejscowość']+array_column($towns,'name','slug'), count($regions) === 1 && count(current($regions)) === 1 ? current($regions)[0]['slug'] : ''); ?>
                 </select></label>
                 <button class="button" type="submit">Przejdź do zapytania <?= icon('arrow') ?></button>
             </form>

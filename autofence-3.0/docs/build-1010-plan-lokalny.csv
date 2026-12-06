@@ -1,0 +1,106 @@
+adres planowany;miejscowość;usługa;intencja;brief redakcyjny;status
+/miejscowosci/lomza/ogrodzenia-grzebieniowe;lomza;ogrodzenia-grzebieniowe;lokalno-usługowa;Porównanie dolnej belki widocznej i wpuszczonej na rysunku frontu;szkic redakcyjny
+/miejscowosci/lomza/wideodomofony;lomza;wideodomofony;lokalno-usługowa;Łączenie dwóch przycisków otwierania z zamkiem i napędem;opublikowana
+/miejscowosci/lomza/ogrodzenia-joniec;lomza;ogrodzenia-joniec;lokalno-usługowa;Przedmiar frontu z dwiema przerwami i płaszczyzną cokołu;szkic redakcyjny
+/miejscowosci/lomza/serwis-bram;lomza;serwis-bram;lokalno-usługowa;Rozpoznanie usterki mechanicznej przed wymianą centrali;szkic redakcyjny
+/miejscowosci/lomza/fundamenty-pod-ogrodzenia;lomza;fundamenty-pod-ogrodzenia;lokalno-usługowa;Protokół przekazania osi i poziomów ekipie budowlanej;szkic redakcyjny
+/miejscowosci/lomza/produkcja-ogrodzen;lomza;produkcja-ogrodzen;lokalno-usługowa;Różnica wymiarów warsztatowych od pomiaru na budowie;szkic redakcyjny
+/miejscowosci/ostroleka/ogrodzenia-panelowe;ostroleka;ogrodzenia-panelowe;lokalno-usługowa;Etapowa wymiana wypełnienia przy działającym przejeździe;opublikowana
+/miejscowosci/ostroleka/monitoring;ostroleka;monitoring;lokalno-usługowa;Kadry robocze z uwzględnieniem dwóch położeń skrzydła;opublikowana
+/miejscowosci/ostroleka/automatyka-bramowa;ostroleka;automatyka-bramowa;lokalno-usługowa;Doposażenie bramy w odbiornik po identyfikacji centrali;szkic redakcyjny
+/miejscowosci/ostroleka/szlabany;ostroleka;szlabany;lokalno-usługowa;Podział strefy oczekiwania i przejścia przy dwóch kierunkach ruchu;szkic redakcyjny
+/miejscowosci/ostroleka/bramy-dwuskrzydlowe;ostroleka;bramy-dwuskrzydlowe;lokalno-usługowa;Sprawdzenie spadku podjazdu względem łuku skrzydeł;szkic redakcyjny
+/miejscowosci/zambrow/ogrodzenia-palisadowe;zambrow;ogrodzenia-palisadowe;lokalno-usługowa;Dopasowanie różnych prześwitów do starych słupków;opublikowana
+/miejscowosci/zambrow/ogrodzenia-panelowe;zambrow;ogrodzenia-panelowe;lokalno-usługowa;Rozstaw pełnych pól i docinek na długiej linii;opublikowana
+/miejscowosci/zambrow/automatyka-bramowa;zambrow;automatyka-bramowa;lokalno-usługowa;Porównanie geometrii siłowników na niskich i szerokich podporach;szkic redakcyjny
+/miejscowosci/zambrow/ogrodzenia-panelowe-3d;zambrow;ogrodzenia-panelowe-3d;lokalno-usługowa;Schodkowanie podmurówki z zachowaniem mocowań przy przetłoczeniach;szkic redakcyjny
+/miejscowosci/zambrow/produkcja-ogrodzen;zambrow;produkcja-ogrodzen;lokalno-usługowa;Rysunek techniczny frontu dla zamówienia z materiałem powierzonym;szkic redakcyjny
+/miejscowosci/kolno/ogrodzenia-joniec;kolno;ogrodzenia-joniec;lokalno-usługowa;Miejsce na bloczki i daszki poza światłem wjazdu;opublikowana
+/miejscowosci/kolno/ogrodzenia-frontowe;kolno;ogrodzenia-frontowe;lokalno-usługowa;Wkomponowanie nowej furtki w zachowaną palisadę frontu;szkic redakcyjny
+/miejscowosci/kolno/furtki-na-wymiar;kolno;furtki-na-wymiar;lokalno-usługowa;Dopasowanie progu i dojścia przy zmianie poziomu chodnika;szkic redakcyjny
+/miejscowosci/kolno/ogrodzenia-zaluzjowe;kolno;ogrodzenia-zaluzjowe;lokalno-usługowa;Próbka widoczności między lamelami z dwóch poziomów;szkic redakcyjny
+/miejscowosci/grajewo/bramy-przesuwne;grajewo;bramy-przesuwne;lokalno-usługowa;Porównanie lewej i prawej strefy odjazdu przed pomiarem;opublikowana
+/miejscowosci/grajewo/ogrodzenia-przemyslowe;grajewo;ogrodzenia-przemyslowe;lokalno-usługowa;Przedmiar ochrony posesji bez kolizji z placem dostaw;szkic redakcyjny
+/miejscowosci/grajewo/kontrola-wjazdu;grajewo;kontrola-wjazdu;lokalno-usługowa;Sprzężenie bramy z osobnym przyciskiem dla dyspozytora;szkic redakcyjny
+/miejscowosci/grajewo/ogrodzenia-panelowe-2d;grajewo;ogrodzenia-panelowe-2d;lokalno-usługowa;Mocowanie podwójnego drutu przy dwóch typach podpór;szkic redakcyjny
+/miejscowosci/bialystok/automatyka-bramowa;bialystok;automatyka-bramowa;lokalno-usługowa;Cykle w godzinie szczytu i geometria istniejącej bramy;opublikowana
+/miejscowosci/bialystok/ogrodzenia-palisadowe;bialystok;ogrodzenia-palisadowe;lokalno-usługowa;Palisada przy słupkach z różnym położeniem mocowań;szkic redakcyjny
+/miejscowosci/bialystok/monitoring;bialystok;monitoring;lokalno-usługowa;Ocena kadru przejazdu przy silnym przeciwnym oświetleniu;szkic redakcyjny
+/miejscowosci/bialystok/produkcja-ogrodzen;bialystok;produkcja-ogrodzen;lokalno-usługowa;Porównanie tolerancji wymiarowych przy składaniu przęseł;szkic redakcyjny
+/miejscowosci/bialystok/serwis-bram;bialystok;serwis-bram;lokalno-usługowa;Lista objawów do zgłoszenia i kontrola dostępu serwisowego;szkic redakcyjny
+/miejscowosci/ostrow-mazowiecka/bramy-dwuskrzydlowe;ostrow-mazowiecka;bramy-dwuskrzydlowe;lokalno-usługowa;Ocena kąta otwarcia przy krótkim podjeździe;szkic redakcyjny
+/miejscowosci/ostrow-mazowiecka/ogrodzenia-panelowe;ostrow-mazowiecka;ogrodzenia-panelowe;lokalno-usługowa;Dobór obejm w narożnikach z połączeniami trzech odcinków;szkic redakcyjny
+/miejscowosci/ostrow-mazowiecka/wideodomofony;ostrow-mazowiecka;wideodomofony;lokalno-usługowa;Dobór sposobu obsługi jedno- i dwurodzinnego wejścia;szkic redakcyjny
+/miejscowosci/ostrow-mazowiecka/szlabany;ostrow-mazowiecka;szlabany;lokalno-usługowa;Miejsce na korpus urządzenia i przeprowadzenie instalacji w gotowej posadzce;szkic redakcyjny
+/miejscowosci/wysokie-mazowieckie/fundamenty-pod-ogrodzenia;wysokie-mazowieckie;fundamenty-pod-ogrodzenia;lokalno-usługowa;Przepusty i pomiary przed brukowaniem podjazdu;szkic redakcyjny
+/miejscowosci/wysokie-mazowieckie/ogrodzenia-palisadowe;wysokie-mazowieckie;ogrodzenia-palisadowe;lokalno-usługowa;Montaż palisady przy przerwie pomiędzy etapami;szkic redakcyjny
+/miejscowosci/wysokie-mazowieckie/bramy-przesuwne;wysokie-mazowieckie;bramy-przesuwne;lokalno-usługowa;Dobór długości skrzydła przy wolnym pasie po jednej stronie;szkic redakcyjny
+/miejscowosci/lapy/ogrodzenia-palisadowe;lapy;ogrodzenia-palisadowe;lokalno-usługowa;Korekta układu pionowych profili w wąskich polach;szkic redakcyjny
+/miejscowosci/lapy/ogrodzenia-grzebieniowe;lapy;ogrodzenia-grzebieniowe;lokalno-usługowa;Porównanie przekroju i sztywności profilu bez górnej belki;szkic redakcyjny
+/miejscowosci/lapy/furtki-na-wymiar;lapy;furtki-na-wymiar;lokalno-usługowa;Wymiana zawiasów i zamka przy pozostawieniu istniejących filarów;szkic redakcyjny
+/miejscowosci/pisz/ogrodzenia-zaluzjowe;pisz;ogrodzenia-zaluzjowe;lokalno-usługowa;Osłona wejścia i ocena obciążenia wiatrem przy pełnym froncie;szkic redakcyjny
+/miejscowosci/pisz/ogrodzenia-panelowe-3d;pisz;ogrodzenia-panelowe-3d;lokalno-usługowa;Układ bocznych odcinków z zachowaniem prześwitu od terenu;szkic redakcyjny
+/miejscowosci/pisz/ogrodzenia-joniec;pisz;ogrodzenia-joniec;lokalno-usługowa;Cokół pod ażurowe przęsła i oddzielne miejsca podparcia wjazdu;szkic redakcyjny
+/miejscowosci/szczuczyn/ogrodzenia-panelowe;szczuczyn;ogrodzenia-panelowe;lokalno-usługowa;Plan stopni podmurówki przy dwóch zmianach nachylenia;szkic redakcyjny
+/miejscowosci/szczuczyn/montaz-ogrodzen;szczuczyn;montaz-ogrodzen;lokalno-usługowa;Organizacja prac z osobnym pomiarem bramy i działki;szkic redakcyjny
+/miejscowosci/szczuczyn/bramy-dwuskrzydlowe;szczuczyn;bramy-dwuskrzydlowe;lokalno-usługowa;Kontrola prześwitu przy podjeździe o dwóch spadkach;szkic redakcyjny
+/miejscowosci/stawiski/furtki-na-wymiar;stawiski;furtki-na-wymiar;lokalno-usługowa;Dobór zamka i głębokości osadzenia klamki przy wąskim przejściu;szkic redakcyjny
+/miejscowosci/stawiski/wideodomofony;stawiski;wideodomofony;lokalno-usługowa;Pomiar wnęki panelu i przeniesienie przycisku na lico słupka;szkic redakcyjny
+/miejscowosci/stawiski/ogrodzenia-frontowe;stawiski;ogrodzenia-frontowe;lokalno-usługowa;Zestawienie furtki z niskim cokołem i trzema przęsłami;szkic redakcyjny
+/miejscowosci/nowogrod/ogrodzenia-joniec;nowogrod;ogrodzenia-joniec;lokalno-usługowa;Zestawienie bloczków muru, cokołu i słupków dla dwóch wysokości;szkic redakcyjny
+/miejscowosci/nowogrod/fundamenty-pod-ogrodzenia;nowogrod;fundamenty-pod-ogrodzenia;lokalno-usługowa;Plan oględzin nasypu przy pełnym ogrodzeniu;szkic redakcyjny
+/miejscowosci/nowogrod/ogrodzenia-grzebieniowe;nowogrod;ogrodzenia-grzebieniowe;lokalno-usługowa;Wybór mocowań do podmurówki z elementów modułowych;szkic redakcyjny
+/miejscowosci/jedwabne/montaz-ogrodzen;jedwabne;montaz-ogrodzen;lokalno-usługowa;Montaż tylnego odcinka przed zakończeniem instalacji frontu;szkic redakcyjny
+/miejscowosci/jedwabne/ogrodzenia-panelowe-2d;jedwabne;ogrodzenia-panelowe-2d;lokalno-usługowa;Uzgodnienie strefy przejścia z panelu na stalowe wypełnienie;szkic redakcyjny
+/miejscowosci/jedwabne/bramy-przesuwne;jedwabne;bramy-przesuwne;lokalno-usługowa;Wspólne planowanie frontu i prowadzenia zasilania w dwóch etapach;szkic redakcyjny
+/miejscowosci/wizna/fundamenty-pod-ogrodzenia;wizna;fundamenty-pod-ogrodzenia;lokalno-usługowa;Odróżnienie zawilgocenia i nasypu od wymiarów fundamentowania;szkic redakcyjny
+/miejscowosci/wizna/ogrodzenia-betonowe;wizna;ogrodzenia-betonowe;lokalno-usługowa;Ocena masy prefabrykatu i dojścia ekipą od strony działki;szkic redakcyjny
+/miejscowosci/wizna/ogrodzenia-panelowe;wizna;ogrodzenia-panelowe;lokalno-usługowa;Utrzymanie szczeliny nad terenem w miejscach zmiany podłoża;szkic redakcyjny
+/miejscowosci/sniadowo/bramy-przesuwne;sniadowo;bramy-przesuwne;lokalno-usługowa;Porównanie wjazdu roboczego z wjazdem codziennym na jednej linii;szkic redakcyjny
+/miejscowosci/sniadowo/ogrodzenia-panelowe;sniadowo;ogrodzenia-panelowe;lokalno-usługowa;Podział długiej linii na kompletacje do przewiezienia przy działce;szkic redakcyjny
+/miejscowosci/sniadowo/ogrodzenia-przemyslowe;sniadowo;ogrodzenia-przemyslowe;lokalno-usługowa;Przęsła przy manewrowaniu pojazdu o szerszym torze skrętu;szkic redakcyjny
+/miejscowosci/miastkowo/ogrodzenia-panelowe;miastkowo;ogrodzenia-panelowe;lokalno-usługowa;Inwentaryzacja starych obejm i prześwitów przy wymianie;szkic redakcyjny
+/miejscowosci/miastkowo/montaz-ogrodzen;miastkowo;montaz-ogrodzen;lokalno-usługowa;Kolejność demontażu z rozpisaniem odcinków do ponownego użycia;szkic redakcyjny
+/miejscowosci/miastkowo/ogrodzenia-zaluzjowe;miastkowo;ogrodzenia-zaluzjowe;lokalno-usługowa;Zestawienie ciężaru przęseł z nośnością zachowanych słupków;szkic redakcyjny
+/miejscowosci/piatnica/furtki-na-wymiar;piatnica;furtki-na-wymiar;lokalno-usługowa;Pomiar gotowego przejścia z miejscem elektrozaczepu;szkic redakcyjny
+/miejscowosci/piatnica/wideodomofony;piatnica;wideodomofony;lokalno-usługowa;Rysunek dojścia i kąta widzenia przy słupku od strony ulicy;szkic redakcyjny
+/miejscowosci/piatnica/bramy-dwuskrzydlowe;piatnica;bramy-dwuskrzydlowe;lokalno-usługowa;Sprawdzenie położenia klamki furtki względem skrzydła;szkic redakcyjny
+/miejscowosci/rutki-kossaki/ogrodzenia-panelowe;rutki-kossaki;ogrodzenia-panelowe;lokalno-usługowa;Rozpisanie prostych z osobnym wjazdem gospodarczym;szkic redakcyjny
+/miejscowosci/rutki-kossaki/ogrodzenia-frontowe;rutki-kossaki;ogrodzenia-frontowe;lokalno-usługowa;Przejście między pełnym frontem a otwartym bokiem posesji;szkic redakcyjny
+/miejscowosci/rutki-kossaki/produkcja-ogrodzen;rutki-kossaki;produkcja-ogrodzen;lokalno-usługowa;Rozkrój przęseł przy wjeździe położonym poza osią działki;szkic redakcyjny
+/miejscowosci/czyzew/automatyka-bramowa;czyzew;automatyka-bramowa;lokalno-usługowa;Inwentaryzacja ręcznego ruchu i dostępnego zasilania;szkic redakcyjny
+/miejscowosci/czyzew/serwis-bram;czyzew;serwis-bram;lokalno-usługowa;Weryfikacja opadającego skrzydła i miejsca ocierania;szkic redakcyjny
+/miejscowosci/czyzew/ogrodzenia-panelowe-3d;czyzew;ogrodzenia-panelowe-3d;lokalno-usługowa;Montaż przetłoczeń poniżej wykończonego tarasu;szkic redakcyjny
+/miejscowosci/ciechanowiec/produkcja-ogrodzen;ciechanowiec;produkcja-ogrodzen;lokalno-usługowa;Dopasowanie przęseł do ceglanych podpór o różnych wymiarach;szkic redakcyjny
+/miejscowosci/ciechanowiec/ogrodzenia-palisadowe;ciechanowiec;ogrodzenia-palisadowe;lokalno-usługowa;Pomiar geometrii pola po zabezpieczeniu zachowanej podmurówki;szkic redakcyjny
+/miejscowosci/ciechanowiec/furtki-na-wymiar;ciechanowiec;furtki-na-wymiar;lokalno-usługowa;Wymiana wypełnienia furtki w historycznym układzie wejścia;szkic redakcyjny
+/miejscowosci/tykocin/ogrodzenia-frontowe;tykocin;ogrodzenia-frontowe;lokalno-usługowa;Przygotowanie zapytania z warunkami wyglądu zadanymi przez inwestora;szkic redakcyjny
+/miejscowosci/tykocin/ogrodzenia-zaluzjowe;tykocin;ogrodzenia-zaluzjowe;lokalno-usługowa;Ograniczenie widoku na taras przy różnej wysokości chodnika;szkic redakcyjny
+/miejscowosci/tykocin/montaz-ogrodzen;tykocin;montaz-ogrodzen;lokalno-usługowa;Plan rozładunku przy wąskim dojściu między budynkami;szkic redakcyjny
+/miejscowosci/monki/kontrola-wjazdu;monki;kontrola-wjazdu;lokalno-usługowa;Niezależna autoryzacja pieszych, dostaw i serwisu;szkic redakcyjny
+/miejscowosci/monki/szlabany;monki;szlabany;lokalno-usługowa;Scenariusz awaryjnego przejazdu z niezależnym sterowaniem;szkic redakcyjny
+/miejscowosci/monki/monitoring;monki;monitoring;lokalno-usługowa;Podział kadru rejestracji wydarzenia i widoku wjazdu;szkic redakcyjny
+/miejscowosci/goniadz/ogrodzenia-betonowe;goniadz;ogrodzenia-betonowe;lokalno-usługowa;Dobór pełnego fragmentu przy strefie wypoczynku;szkic redakcyjny
+/miejscowosci/goniadz/ogrodzenia-joniec;goniadz;ogrodzenia-joniec;lokalno-usługowa;Porównanie lekkiego przęsła i pełnego muru w układzie modułowym;szkic redakcyjny
+/miejscowosci/goniadz/fundamenty-pod-ogrodzenia;goniadz;fundamenty-pod-ogrodzenia;lokalno-usługowa;Warunki wniesienia belek i płyt do przygotowanego wykopu;szkic redakcyjny
+/miejscowosci/elk/produkcja-ogrodzen;elk;produkcja-ogrodzen;lokalno-usługowa;Protokół pomiaru kontrolnego podpór budowanych przez inwestora;szkic redakcyjny
+/miejscowosci/elk/ogrodzenia-grzebieniowe;elk;ogrodzenia-grzebieniowe;lokalno-usługowa;Połączenie narożne i długie przęsło bez górnej belki;szkic redakcyjny
+/miejscowosci/elk/bramy-przesuwne;elk;bramy-przesuwne;lokalno-usługowa;Rozrysowanie transportu i montażu długiego skrzydła;szkic redakcyjny
+/miejscowosci/myszyniec/ogrodzenia-frontowe;myszyniec;ogrodzenia-frontowe;lokalno-usługowa;Dwa przejazdy i kolejne etapy pracy bez zamknięcia posesji;szkic redakcyjny
+/miejscowosci/myszyniec/ogrodzenia-panelowe;myszyniec;ogrodzenia-panelowe;lokalno-usługowa;Plan montażu po wykonaniu docelowego dojścia;szkic redakcyjny
+/miejscowosci/myszyniec/furtki-na-wymiar;myszyniec;furtki-na-wymiar;lokalno-usługowa;Geometria awaryjnego przejścia dla obsługi działki;szkic redakcyjny
+/miejscowosci/biala-piska/produkcja-ogrodzen;biala-piska;produkcja-ogrodzen;lokalno-usługowa;Porównanie pól katalogowych i wykonywanych pod wymiar;szkic redakcyjny
+/miejscowosci/biala-piska/ogrodzenia-zaluzjowe;biala-piska;ogrodzenia-zaluzjowe;lokalno-usługowa;Uzgodnienie kolejności ułożenia lameli na podmurówce;szkic redakcyjny
+/miejscowosci/biala-piska/ogrodzenia-joniec;biala-piska;ogrodzenia-joniec;lokalno-usługowa;Przedmiar transportu bloczków osobno od materiału na zakończenia;szkic redakcyjny
+/miejscowosci/rozan/bramy-dwuskrzydlowe;rozan;bramy-dwuskrzydlowe;lokalno-usługowa;Wymiana starego skrzydła przy zachowaniu pochyłości wjazdu;szkic redakcyjny
+/miejscowosci/rozan/automatyka-bramowa;rozan;automatyka-bramowa;lokalno-usługowa;Rozprowadzenie przewodów przy przebudowie gotowego podjazdu;szkic redakcyjny
+/miejscowosci/rozan/ogrodzenia-betonowe;rozan;ogrodzenia-betonowe;lokalno-usługowa;Różne potrzeby osłony przy narożniku w granicy działki;szkic redakcyjny
+/miejscowosci/makow-mazowiecki/fundamenty-pod-ogrodzenia;makow-mazowiecki;fundamenty-pod-ogrodzenia;lokalno-usługowa;Pomiar pozostałości ławy po demontażu słupków;szkic redakcyjny
+/miejscowosci/makow-mazowiecki/montaz-ogrodzen;makow-mazowiecki;montaz-ogrodzen;lokalno-usługowa;Rozliczenie robót przygotowawczych, wywozu i odtworzenia;szkic redakcyjny
+/miejscowosci/makow-mazowiecki/ogrodzenia-panelowe;makow-mazowiecki;ogrodzenia-panelowe;lokalno-usługowa;Zmiana rozstawu ze starej siatki na elementy panelowe;szkic redakcyjny
+/miejscowosci/wyszkow/montaz-ogrodzen;wyszkow;montaz-ogrodzen;lokalno-usługowa;Harmonogram powiązany z ekipą projektu i wykonania nawierzchni;szkic redakcyjny
+/miejscowosci/wyszkow/ogrodzenia-przemyslowe;wyszkow;ogrodzenia-przemyslowe;lokalno-usługowa;Podział etapów ochrony obiektu przy dostawach towaru;szkic redakcyjny
+/miejscowosci/wyszkow/szlabany;wyszkow;szlabany;lokalno-usługowa;Dopasowanie długości ramienia do strefy zatok parkingowych;szkic redakcyjny
+/miejscowosci/szczytno/ogrodzenia-panelowe;szczytno;ogrodzenia-panelowe;lokalno-usługowa;Kontrola pomiaru przed dostawą kompletów na działkę;szkic redakcyjny
+/miejscowosci/szczytno/ogrodzenia-betonowe;szczytno;ogrodzenia-betonowe;lokalno-usługowa;Weryfikacja maksymalnego gabarytu prefabrykatu przy rozładunku;szkic redakcyjny
+/miejscowosci/szczytno/bramy-przesuwne;szczytno;bramy-przesuwne;lokalno-usługowa;Plan dostarczenia skrzydła z oddzielnym pomiarem pasa odsuwu;szkic redakcyjny

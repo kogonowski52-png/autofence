@@ -19,3 +19,11 @@ Kontrola Chromium obejmowała 41 modułów oraz 35 kombinacji widoków i szeroko
 Porównano publiczny Build 1008 na stronie głównej i w pięciu sekcjach ofertowych oraz w kopii Build 1009. Witryna otrzymała nową hierarchię nagłówka i bezpośrednie przejścia z mega menu do usług, katalogu, realizacji i narzędzi. Poprawiono typografię strony głównej, czytelność fotografii, proporcje kart i układ formularzy oraz usunięto numer buildu z publicznej stopki. Zgłoszenie może przenieść z usługi, produktu lub miejscowości zweryfikowaną ścieżkę formularza. Zgody nadal decydują o zapisie atrybucji kampanii i wysyłaniu zdarzeń do Google.
 
 Chromium sprawdził osiem widoków w siedmiu szerokościach, 36 usług i pięć konfiguratorów. Powtórzono zapis obu formularzy kontaktowych do CRM. Crawl kopii zwrócił 203 adresy HTTP 200, bez uszkodzonych linków, wielokrotnych H1 ani zduplikowanych metadanych. Publiczna domena była źródłem audytu odczytowego.
+
+## 1010.4 · Obszar obsługi i usługi lokalne
+
+W rejestrze PRNG GUGiK zweryfikowano współrzędne i powiaty 31 miejscowości. Dla Piątnicy punktem odniesienia jest Piątnica Poduchowna. Wszystkie zweryfikowane punkty mieszczą się w zgłoszonym promieniu 100 km po linii prostej. Odległość drogowa poza punktem odniesienia pozostaje pusta do odrębnej weryfikacji. Wstępnie przeanalizowano też Mały Płock, Radziłów, Turośl, Zbójną i miejscowości Grabowo. Każdy punkt Grabowo wymaga rozróżnienia powiatu przed rozważeniem publikacji. [Rejestr PRNG](https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-nazw-geograficznych-prng/) · [Dane weryfikacji](build-1010-miejscowosci.csv)
+
+Gotowych jest osiem stron miasto + usługa z indywidualnymi przykładami i FAQ. Każda łączy miejscowość, ofertę i formularz z uzupełnionym miejscem inwestycji. Dalsze 97 kombinacji to tematy redakcyjne bez publicznych URL-i. W panelu można wybrać parę, zapisać szkic, przeglądać wpisy i opublikować kompletną stronę. Mapa `sitemap-uslugi-lokalne.xml` pojawia się w indeksie po publikacji kwalifikującego się wpisu w trybie produkcyjnym. [Plan lokalny](build-1010-plan-lokalny.csv)
+
+Test sprawdził 31 punktów mapy, osiem stron, canonical, automatyczny wybór miasta i usługi w wycenie oraz odrzucenie niekompletnej publikacji w panelu. Dotychczasowy test kwalifikacji sitemap przeszedł bez zmian konfiguracji indeksowania.

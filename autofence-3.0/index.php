@@ -30,6 +30,7 @@ require __DIR__ . '/app/seo/technical.php';
 require __DIR__ . '/app/seo/services.php';
 require __DIR__ . '/app/seo/prices.php';
 require __DIR__ . '/app/seo/locations.php';
+require __DIR__ . '/app/seo/local-services.php';
 require __DIR__ . '/app/seo/management.php';
 require __DIR__ . '/app/seo/search-console.php';
 require __DIR__ . '/app/seo/leads.php';
@@ -131,6 +132,8 @@ $staticProjects = array_column(json_decode(file_get_contents(__DIR__ . '/app/pro
 $projects = $catalog ? catalogMergeProjects($catalog,$staticProjects) : $staticProjects;
 $towns = seoTowns($catalog);
 $townPaths = seoTownPaths($towns);
+$localRecords = seoLocalServiceRecords($catalogOptions);
+$localPages = seoLocalServicePages($localRecords,$towns);
 $config['seo_cities'] = array_column($towns,'name');
 $projectCategories=['palisadowe'=>'Palisadowe','zaluzjowe'=>'Żaluzjowe','murowane'=>'Murowane i mieszane'];
 $projectServices=['ogrodzenie'=>'Ogrodzenia','brama'=>'Bramy','furtka'=>'Furtki','wideodomofon'=>'Wideodomofony'];
@@ -141,8 +144,8 @@ foreach (array_keys($toolPages) as $slug) $publicPaths[] = '/konfigurator/'.$slu
 foreach (array_keys($calculators) as $slug) $publicPaths[] = '/kalkulatory/' . $slug;
 foreach (array_keys($articles) as $slug) $publicPaths[] = '/poradniki/' . $slug;
 $reading = in_array($method, ['GET','HEAD'], true);
-$exists = static function(string $target) use ($publicPaths, $townPaths, $projects, $catalog): bool {
-    if (in_array($target, $publicPaths, true) || array_key_exists($target, $townPaths) || $target === '/realizacje'
+$exists = static function(string $target) use ($publicPaths, $townPaths, $localPages, $projects, $catalog): bool {
+    if (in_array($target, $publicPaths, true) || array_key_exists($target, $townPaths) || isset($localPages[$target]) || $target === '/realizacje'
         || (str_starts_with($target, '/realizacje/') && isset($projects[substr($target, strlen('/realizacje/'))]))) return true;
     if ($target === '/katalog') return $catalog !== null;
     if (!str_starts_with($target, '/katalog/') || !$catalog) return false;
@@ -171,7 +174,7 @@ foreach ($config['redirects'] as $source=>$unused) {
     if ($target !== null) $config['seo_redirects_active'][$source] = $target;
 }
 $config['seo_pages'] = seoManagedPages($catalog);
-$sitemap = static fn(array $pages = []): array => seoSitemapGroups($publicPaths,$projects,$catalog,$config['seo_redirects_active'],$config['gone'],$townPaths,$pages);
+$sitemap = static fn(array $pages = []): array => seoSitemapGroups($publicPaths,$projects,$catalog,$config['seo_redirects_active'],$config['gone'],$townPaths,$pages,$localPages);
 if ($reading && $path === '/robots.txt') {
     header('Content-Type: text/plain; charset=UTF-8');
     echo seoRobots($config['seo_state']['index']);
@@ -213,6 +216,16 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
     $page = array_replace($page, ['view'=>'service-area','title'=>'Obszar działania i dojazd na pomiar',
         'description'=>'Sprawdź miejscowości z potwierdzoną obsługą, warunki dojazdu z Łomży i zasady pomiaru, transportu oraz rozładunku ogrodzenia.',
         'crumbs'=>[['Obszar działania',$path]]]);
+} elseif (isset($localPages[$path])) {
+    $local = $localPages[$path];
+    $town = $towns[$local['town']];
+    $offer = seoServicePage($local['service'],$projects,$catalog);
+    $service = $offer['service'];
+    $localProjects = array_filter($service['examples'], static fn(array $entry): bool => !empty($entry['locality_ok']) && ($entry['town'] ?? '') === $town['slug']);
+    $page = array_replace($page, ['view'=>'local-service','title'=>$local['title'],'description'=>$local['description'],
+        'lead'=>$local['lead'],'image'=>$offer['image'],'service_schema'=>true,'service_area'=>[$town['name']],
+        'faqs'=>[$local['question']=>$local['answer']],
+        'crumbs'=>[['Obszar działania','/obszar-dzialania'],[$town['name'],'/miejscowosci/'.$town['slug']],[$local['title'],$path]]]);
 } elseif (str_starts_with($path, '/miejscowosci/') && isset($towns[substr($path, strlen('/miejscowosci/'))])) {
     $town = $towns[substr($path,strlen('/miejscowosci/'))];
     $localProjects = array_filter($projects, static fn(array $entry): bool => !empty($entry['locality_ok']) && ($entry['town'] ?? '') === $town['slug']);

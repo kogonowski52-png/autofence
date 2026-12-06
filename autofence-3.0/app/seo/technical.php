@@ -11,6 +11,7 @@ const SEO_SITEMAPS = [
     'produkty'=>'/sitemap-produkty.xml',
     'realizacje'=>'/sitemap-realizacje.xml',
     'miejscowosci'=>'/sitemap-miejscowosci.xml',
+    'uslugi-lokalne'=>'/sitemap-uslugi-lokalne.xml',
 ];
 
 function seoSettings(?CatalogStore $catalog): array
@@ -100,7 +101,7 @@ function seoPublicImage(mixed $value, ?CatalogStore $catalog): string
     return $extension && is_file(__DIR__.'/../../storage/catalog-media/'.substr($image, 7).'.'.$extension) ? $image : '';
 }
 
-function seoSitemapGroups(array $public, array $projects, ?CatalogStore $catalog, array $redirects, array $gone, array $cities = [], array $pages = []): array
+function seoSitemapGroups(array $public, array $projects, ?CatalogStore $catalog, array $redirects, array $gone, array $cities = [], array $pages = [], array $local = []): array
 {
     $allowed = static fn(string $path): bool => seoPath($path) !== null && !seoProtected($path)
         && !array_key_exists($path, $redirects) && !in_array($path, $gone, true)
@@ -126,6 +127,9 @@ function seoSitemapGroups(array $public, array $projects, ?CatalogStore $catalog
     if ($allowed('/realizacje')) $groups['realizacje'] = ['/realizacje'=>null] + $groups['realizacje'];
     foreach ($cities as $path=>$lastmod) {
         if ($allowed($path)) $groups['miejscowosci'][$path] = $lastmod;
+    }
+    foreach ($local as $path=>$entry) {
+        if ($allowed($path)) $groups['uslugi-lokalne'][$path] = $entry['updated_at'] ?? null;
     }
     foreach ($groups as &$entries) {
         foreach ($entries as $path=>&$lastmod) {
@@ -200,8 +204,11 @@ function seoSchema(array $page, array $config, string $canonical, string $image)
             'image'=>[$image], 'author'=>['@id'=>$org], 'publisher'=>['@id'=>$org], 'mainEntityOfPage'=>['@id'=>$webPage['@id']]];
     }
     if (!empty($page['service_schema'])) {
+        $area = isset($page['service_area'])
+            ? array_map(static fn(string $name): array => ['@type'=>'City','name'=>$name],$page['service_area'])
+            : $company['areaServed'];
         $schema[] = ['@type'=>'Service','@id'=>$canonical.'#usluga','name'=>$page['title'],'description'=>$page['description'],
-            'url'=>$canonical,'provider'=>['@id'=>$org],'areaServed'=>$company['areaServed'],'image'=>$image];
+            'url'=>$canonical,'provider'=>['@id'=>$org],'areaServed'=>$area,'image'=>$image];
     }
     if (!empty($page['faqs'])) {
         $faq = [];

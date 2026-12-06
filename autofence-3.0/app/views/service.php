@@ -22,6 +22,10 @@
         </div>
         <section class="tool-card">
             <h2>Dobierz rozwiązanie</h2>
+            <?php $localOffers = array_filter($localPages, static fn(array $entry): bool => $entry['service'] === $service['slug']); ?>
+            <?php if ($localOffers): ?><ul class="offer-link-list">
+                <?php foreach (array_slice($localOffers,0,4,true) as $url=>$offer): ?><li><a href="<?= e($url) ?>"><?= e($offer['title']) ?></a></li><?php endforeach; ?>
+            </ul><?php endif; ?>
             <?php $relatedGuides = array_filter($articles, static fn(array $guide): bool => $guide['link'] === '/'.$service['slug']); ?>
             <?php if ($relatedGuides): ?><ul class="offer-link-list">
                 <?php foreach ($relatedGuides as $key=>$guide): ?><li><a href="/poradniki/<?= e($key) ?>"><?= e($guide['title']) ?></a></li><?php endforeach; ?>

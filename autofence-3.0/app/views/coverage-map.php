@@ -1,8 +1,9 @@
 <?php
 $radius = max(1,(int)$config['service_radius']);
 $scale = 104 / $radius;
-$mapPoints = array_slice(array_filter($towns, static fn(array $entry): bool => $entry['slug'] !== 'lomza'
-    && is_numeric($entry['lat'] ?? null) && is_numeric($entry['lon'] ?? null)),0,10);
+$center = (require __DIR__.'/../seo/towns-geo.php')['lomza'];
+$mapPoints = array_filter($towns, static fn(array $entry): bool => $entry['slug'] !== 'lomza'
+    && is_numeric($entry['lat'] ?? null) && is_numeric($entry['lon'] ?? null));
 ?>
 <svg class="coverage-map" viewBox="0 0 360 245" role="img" aria-labelledby="coverage-title coverage-desc">
     <title id="coverage-title">Obszar obsługi AutoFence</title>
@@ -14,8 +15,8 @@ $mapPoints = array_slice(array_filter($towns, static fn(array $entry): bool => $
     <text class="map-note" x="228" y="115"><?= $radius ?> km</text>
     <text class="map-note" x="315" y="31">↑ N</text>
     <?php foreach ($mapPoints as $point):
-        $x = (float)$point['lon'] - 22.059;
-        $y = (float)$point['lat'] - 53.178;
+        $x = (float)$point['lon'] - $center[1];
+        $y = (float)$point['lat'] - $center[0];
         $px = (int)round(180 + $x * 66.7 * $scale);
         $py = (int)round(122 - $y * 111.2 * $scale);
         if ($px < 25 || $px > 335 || $py < 20 || $py > 225) continue;

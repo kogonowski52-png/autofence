@@ -78,7 +78,6 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <script type="module" src="/assets/studio.js?v=1008.5"></script>
 <?php endif; ?>
 <?php if ($page['view'] === 'planner' && !$sharedError): ?><script type="module" src="/assets/planner.js?v=1008.5"></script><?php endif; ?>
-<?php if ($page['view'] === 'service-area'): ?><script src="/assets/location-map.js?v=1008.3" defer></script><?php endif; ?>
 <?php if ($page['view'] !== 'admin'): ?><link rel="stylesheet" href="/assets/public.css?v=1010.3"><?php endif; ?>
 <?php if ($withConsent): ?><script src="/assets/consent.js?v=1010.3" defer></script><?php endif; ?>
 </head>
