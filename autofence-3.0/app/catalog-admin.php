@@ -259,6 +259,7 @@ function catalogAdminWrite(CatalogStore $catalog,array $pricing,array $post,arra
             'variant-save'=>catalogAdminSaveForm($catalog,$pricing,$post,true),
             'category-save'=>catalogAdminCategory($db,$pricing,$post),
             'brand-save'=>catalogAdminBrand($db,$post),
+            'brand-status'=>catalogAdminBrandStatus($db,$post),
             'rate-save'=>catalogAdminRate($db,$pricing,$post),
             'project-save'=>catalogAdminProject($db,$projects,$pricing,$post),
             'seo-save'=>catalogAdminSEO($db,$post),
@@ -325,14 +326,76 @@ function catalogAdminCategory(PDO $db,array $pricing,array $post): string
     return 'Zapisano kategorię.';
 }
 
+const CATALOG_BRAND_STATES = ['active'=>'Aktywny','archived'=>'Archiwalny'];
+
+function catalogBrandMetadata(PDO $db, string $slug): array
+{
+    $row = salesOne($db,'SELECT value_json FROM af_catalog_options WHERE option_key=?',['brand:metadata:'.$slug]);
+    return catalogData($row['value_json'] ?? '') + ['status'=>'active','updated_at'=>null,'logo'=>''];
+}
+
 function catalogAdminBrand(PDO $db,array $post): string
 {
-    $slug=catalogRequireKey($post,'slug');$name=catalogText($post,'name',100);
-    if (!$name) throw new DomainException('Podaj nazwę producenta.');
-    $row=compact('slug','name')+['website'=>catalogHttps(catalogText($post,'website',254)),'notes'=>catalogText($post,'notes',300)];
+    $slug = catalogRequireKey($post,'slug',65);
+    $name = catalogText($post,'name',100);
+    if ($name === '') throw new DomainException('Podaj nazwę producenta.');
+    $row = compact('slug','name') + [
+        'website'=>catalogHttps(catalogText($post,'website',254)), 'notes'=>catalogText($post,'notes',300),
+    ];
+    $existing = salesOne($db,'SELECT slug FROM af_catalog_brands WHERE slug=? FOR UPDATE',[$slug]);
+    if (($post['new_brand'] ?? '') === '1' && $existing) throw new DomainException('Identyfikator producenta jest już używany.');
+    $metadata = catalogBrandMetadata($db,$slug);
+    $logo = catalogText($post,'brand_logo',125);
+    if ($logo !== '' && $logo !== $metadata['logo']) {
+        if (($post['logo_rights'] ?? '') !== '1' || !catalogGalleryInput([$logo],$db)) {
+            throw new DomainException('Wskaż istniejące zdjęcie i potwierdź prawo do użycia logo.');
+        }
+    }
     catalogPersist($db,'af_catalog_brands','slug',$row);
-    catalogAudit($db,'Zapis producenta',$slug);
+    $metadata['logo'] = $logo;
+    $metadata['updated_at'] = gmdate('Y-m-d H:i:s');
+    catalogSaveOption($db,'brand:metadata:'.$slug,$metadata,'Zapis producenta');
     return 'Zapisano producenta.';
+}
+
+function catalogAdminBrandStatus(PDO $db,array $post): string
+{
+    $slug = catalogRequireKey($post,'slug',65);
+    $state = catalogKey($post['brand_status'] ?? '');
+    if (!isset(CATALOG_BRAND_STATES[$state]) || !salesOne($db,'SELECT slug FROM af_catalog_brands WHERE slug=? FOR UPDATE',[$slug])) {
+        throw new DomainException('Wybierz istniejącego producenta i poprawny status.');
+    }
+    $metadata = catalogBrandMetadata($db,$slug);
+    $metadata['status'] = $state;
+    $metadata['updated_at'] = gmdate('Y-m-d H:i:s');
+    catalogSaveOption($db,'brand:metadata:'.$slug,$metadata,$state==='archived'?'Archiwizacja producenta':'Przywrócenie producenta');
+    return $state === 'archived' ? 'Zarchiwizowano producenta.' : 'Przywrócono producenta.';
+}
+
+function catalogBrandListing(CatalogStore $store,array $input): array
+{
+    $brands = $store->brands();
+    $options = $store->options('brand:metadata:');
+    $counts = $store->db->query('SELECT brand,COUNT(*) AS total FROM af_catalog_products GROUP BY brand')->fetchAll(PDO::FETCH_KEY_PAIR);
+    $q = catalogFilters(['q'=>$input['q']??''])['q'];
+    $state = catalogKey($input['status'] ?? '');
+    $sort = catalogKey($input['sort'] ?? '');
+    $entries = [];
+    foreach ($brands as $slug=>$brand) {
+        $entry = $brand + ($options['brand:metadata:'.$slug] ?? []) + ['status'=>'active','updated_at'=>null,'logo'=>''];
+        if ($q !== '' && !preg_match('/'.preg_quote($q,'/').'/iu',$brand['name'].' '.$slug)) continue;
+        if (isset(CATALOG_BRAND_STATES[$state]) && $entry['status'] !== $state) continue;
+        $entry['count'] = (int)($counts[$slug] ?? 0);
+        $entries[] = $entry;
+    }
+    usort($entries, static fn(array $a,array $b): int => match ($sort) {
+        'products'=>$b['count'] <=> $a['count'],
+        'updated'=>strcmp($b['updated_at'] ?? '',$a['updated_at'] ?? ''),
+        default=>strcasecmp($a['name'],$b['name']),
+    } ?: strcmp($a['slug'],$b['slug']));
+    $pages = max(1,(int)ceil(count($entries)/20));
+    $page = min($pages,max(1,(int)catalogKey($input['strona']??'',5)));
+    return ['rows'=>array_slice($entries,($page-1)*20,20),'q'=>$q,'state'=>$state,'sort'=>$sort,'pages'=>$pages,'page'=>$page];
 }
 
 function catalogRateUnit(string $key): string
@@ -508,6 +571,13 @@ function catalogAdminListing(CatalogStore $store,string $module,array $input): a
     $query=[];$params=[];
     if (in_array($module,['zestawy','uslugi'],true)) { $query[]='p.category=?';$params[]=$module; }
     if (isset($input['status'])&&allowedKey($input['status'],CATALOG_STATUSES)) { $query[]='p.status=?';$params[]=$input['status']; }
+    $brand = catalogKey($input['marka']??'');
+    if ($brand !== '' && isset($store->brands()[$brand])) { $query[] = 'p.brand=?'; $params[] = $brand; }
+    $sort = catalogKey($input['sort']??'');
+    $order = match ($sort) {
+        'name'=>'p.name ASC, p.sku ASC','price'=>'p.price_net IS NULL, p.price_net ASC, p.sku ASC',
+        default=>'p.updated_at DESC, p.sku ASC',
+    };
     $search=catalogFilters(['q'=>$input['q']??''])['q'];
     if ($search!=='') { $query[]='(p.name LIKE ? OR CONVERT(p.sku USING utf8mb4) LIKE ?)';array_push($params,'%'.$search.'%','%'.$search.'%'); }
     $where=$query?' WHERE '.implode(' AND ',$query):'';
@@ -515,7 +585,7 @@ function catalogAdminListing(CatalogStore $store,string $module,array $input): a
     $pages=max(1,(int)ceil((int)$statement->fetchColumn()/20));
     $page=min($pages,max(1,(int)catalogKey($input['strona']??'',5)));
     $offset=($page-1)*20;
-    $statement=$store->db->prepare('SELECT p.* FROM af_catalog_products p'.$where.' ORDER BY updated_at DESC,sku LIMIT 20 OFFSET '.$offset);
+    $statement=$store->db->prepare('SELECT p.* FROM af_catalog_products p'.$where.' ORDER BY '.$order.' LIMIT 20 OFFSET '.$offset);
     $statement->execute($params);
-    return ['rows'=>$statement->fetchAll(PDO::FETCH_ASSOC),'pages'=>$pages,'page'=>$page,'q'=>$search];
+    return ['rows'=>$statement->fetchAll(PDO::FETCH_ASSOC),'pages'=>$pages,'page'=>$page,'q'=>$search,'brand'=>$brand,'sort'=>$sort];
 }

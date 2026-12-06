@@ -19,7 +19,7 @@ if ($salesAdmin['error'] && ($_POST['action'] ?? '') === 'erp-seo-town') {
     <form method="post" action="<?= e(salesUrl('seo-centrum',['sekcja'=>'miejscowosci'])) ?>#miejscowosci">
     <?php adminToken('erp-seo-town-batch'); ?>
     <div class="table-scroll"><table class="af-table">
-        <thead><tr><th scope="col">Publikuj</th><th scope="col">Miejscowość</th><th scope="col">Województwo</th><th scope="col">Status</th><th scope="col">Odległość drogowa</th></tr></thead>
+        <thead><tr><th scope="col"><label><input type="checkbox" data-admin-select-all aria-label="Zaznacz gotowe miejscowości z pierwszej partii"> Publikuj</label></th><th scope="col">Miejscowość</th><th scope="col">Województwo</th><th scope="col">Status</th><th scope="col">Odległość drogowa</th></tr></thead>
         <tbody><?php $ready = false; foreach ($townEntries as $entry):
             $row = $storedTowns[$entry['slug']] ?? null;
             $publish = $row && seoTownEligible(seoTownPublication($row));

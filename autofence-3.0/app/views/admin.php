@@ -1,8 +1,14 @@
 <main id="tresc">
-    <?php if (isset($salesAdmin)): require __DIR__.'/sales/frame.php'; else: ?>
-    <?php pageHeading($page); ?>
-    <?php if (isset($catalogAdmin)): require __DIR__.'/catalog-admin-dashboard.php'; else: ?>
-    <section class="wrap workspace-section tool-card install-form">
+    <?php if (isset($salesAdmin)): require __DIR__.'/sales/frame.php';
+    elseif (isset($catalogAdmin)): require __DIR__.'/catalog-admin-dashboard.php'; else: ?>
+    <div class="af-login">
+    <section class="af-login-intro">
+        <a href="/" aria-label="AutoFence – witryna"><?= logo() ?></a>
+        <h1>Panel firmy</h1>
+        <p>Sprzedaż, realizacje i katalog AutoFence</p>
+        <a class="text-link" href="/">Wróć do witryny <?= icon('arrow') ?></a>
+    </section>
+    <section class="tool-card af-login-form">
         <?php if ($admin['message']): ?><p class="notice" role="status"><?= e($admin['message']) ?></p><?php endif; ?>
         <?php if (empty($admin['enabled'])): ?><a class="button" href="/instalator">Przejdź do instalatora</a>
         <?php elseif ($admin['authorized']): ?>
@@ -14,6 +20,7 @@
                 <button class="button outline" name="action" value="logout">Wyloguj</button>
             </form>
         <?php else: ?>
+            <h2>Zaloguj się</h2>
             <form method="post" action="/administracja">
                 <input type="hidden" name="csrf" value="<?= e($_SESSION['setup_token']) ?>"><input type="hidden" name="action" value="login">
                 <div class="field-grid"><label>E-mail<input type="email" name="email" autocomplete="username" required></label><label>Hasło<input type="password" name="password" autocomplete="current-password" required></label>
@@ -22,6 +29,6 @@
             </form>
         <?php endif; ?>
     </section>
-    <?php endif; ?>
+    </div>
     <?php endif; ?>
 </main>

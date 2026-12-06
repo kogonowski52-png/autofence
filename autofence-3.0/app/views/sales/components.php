@@ -3,42 +3,6 @@ declare(strict_types=1);
 
 require_once __DIR__.'/../catalog-admin-forms.php';
 
-function afSalesNav(string $module,array $versions=[],array $access=[]): void
-{
-    $modules=SALES_NAV;
-    foreach (ERP_MODULES as $key=>[$name,$migration]) if (in_array($migration,$versions,true)) $modules[$key]=$name;
-    $groups=[
-        'Klienci i sprzedaż'=>['dashboard','zapytania','lejek','klienci','oferty','zadania'],
-        'Harmonogram i realizacje'=>['kalendarz','pomiary','zlecenia','ekipy','serwis','przetargi','montaz'],
-        'Produkcja i zaopatrzenie'=>['rms','produkcja','warsztat','magazyn','dostawcy','zamowienia','cenniki'],
-        'Finanse i dokumenty'=>['finanse','dokumenty','szablony'],
-        'Ustawienia'=>['sprzedaz-ustawienia','uzytkownicy','seo-centrum','powiadomienia','konto'],
-    ];
-    if (($access['role']??'')==='installer') $modules['montaz']='Mój montaż';
-    $modules=array_filter($modules,static fn(string $key): bool => !$access||erpAllowRoute($access,$key),ARRAY_FILTER_USE_KEY);
-    ?>
-    <aside class="af-nav">
-        <a class="af-nav-brand" href="<?= e(salesUrl($access?erpDefaultRoute($access):'dashboard')) ?>"><?= logo() ?><span>Panel firmy</span></a>
-        <?php foreach ($groups as $title=>$keys):
-            $items=array_intersect_key($modules,array_fill_keys($keys,true));
-            if (!$items) continue; ?>
-            <details <?= isset($items[$module])?'open':'' ?>><summary><?= e($title) ?></summary>
-                <nav aria-label="<?= e($title) ?>"><?php foreach ($keys as $key): if (!isset($items[$key])) continue; ?>
-                    <a href="<?= e(salesUrl($key)) ?>" <?= $key===$module?'aria-current="page"':'' ?>><?= e($items[$key]) ?></a>
-                <?php endforeach; ?></nav>
-            </details>
-        <?php endforeach; ?>
-        <?php $catalog=array_filter(['produkty'=>'Produkty','galerie'=>'Media']+array_diff_key(CATALOG_ADMIN_MODULES,['dashboard'=>true]),
-            static fn(string $key): bool => !$access||erpAllowRoute($access,$key),ARRAY_FILTER_USE_KEY);
-        if ($catalog): ?>
-        <details <?= isset($catalog[$module])?'open':'' ?>><summary>Administracja katalogu</summary>
-            <nav aria-label="Narzędzia katalogu"><?php foreach ($catalog as $key=>$name): ?><a href="<?= e(salesUrl($key)) ?>" <?= $key===$module?'aria-current="page"':'' ?>><?= e($name) ?></a><?php endforeach; ?></nav>
-        </details><?php endif; ?>
-        <form action="/administracja" method="post"><?php adminToken('logout'); ?><button class="af-quiet" type="submit">Wyloguj</button></form>
-    </aside>
-    <?php
-}
-
 function afSalesPageLinks(string $module,int $page,bool $next,array $filters): void
 {
     if ($page===1&&!$next) return;

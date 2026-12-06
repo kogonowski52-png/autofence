@@ -47,7 +47,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <?php if ($page['view'] === 'home'): ?><link rel="preload" as="image" href="/assets/hero-480.webp" media="(max-width: 520px)" fetchpriority="high"><?php endif; ?>
 <link rel="stylesheet" href="/assets/site.css?v=1008.6">
 <link rel="stylesheet" href="/assets/build-1002.css?v=1004">
-<script src="/assets/site.js?v=1008.6" defer></script>
+<?php if ($page['view'] !== 'admin'): ?><script src="/assets/site.js?v=1008.6" defer></script><?php endif; ?>
 <?php if (in_array($page['view'], ['home', 'configurator', 'calculator'], true)): ?>
 <script src="/assets/tools.js?v=1008.2" defer></script>
 <?php endif; ?>
@@ -64,8 +64,10 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <link rel="stylesheet" href="/assets/build-1006.css?v=1009.2">
 <?php if (in_array('1007',$admin['versions']??[],true)): ?>
 <link rel="stylesheet" href="/assets/erp.css?v=1007.6">
-<script type="module" src="/assets/erp.js?v=1007.6"></script>
+<script type="module" src="/assets/erp.js?v=1010.2"></script>
 <?php endif; ?>
+<link rel="stylesheet" href="/assets/admin.css?v=1010.2">
+<script type="module" src="/assets/admin.js?v=1010.2"></script>
 <script type="module" src="/assets/catalog-admin.js?v=1005"></script>
 <?php if (isset($salesAdmin)): ?><script type="module" src="/assets/sales-editor.js?v=1006"></script><?php endif; ?>
 <?php if (($salesAdmin['module'] ?? '')==='seo-centrum'): ?><script src="/assets/seo-panel.js?v=1008.4" defer></script><?php endif; ?>
@@ -81,6 +83,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 </head>
 <body class="page-<?= e($page['view']) ?>">
 <a class="skip" href="#tresc">Przejdź do treści</a>
+<?php if ($page['view'] !== 'admin'): ?>
 <header class="header">
     <div class="header-inner">
         <a href="/" aria-label="AutoFence – strona główna"><?= logo() ?></a>
@@ -112,11 +115,13 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
         </div><?php endif; ?>
     </div>
 </header>
+<?php endif; ?>
 <?php require __DIR__ . '/' . ($page['view']==='project'?'projects':$page['view']) . '.php'; ?>
 <?php if (str_starts_with($page['view'],'catalog')||in_array($page['view'],['planner','configurator'],true)): ?>
     <dialog id="sales-dialog" class="catalog-dialog" aria-label="Podgląd katalogu"><button data-close-sales class="studio-button dialog-close" type="button">Zamknij</button><div data-dialog-content></div></dialog>
     <p class="catalog-toast" data-sales-message role="status" hidden></p>
 <?php endif; ?>
+<?php if ($page['view'] !== 'admin'): ?>
 <?php if ($withContactWidget): require __DIR__.'/contact-widget.php'; endif; ?>
 <footer class="footer">
     <div class="wrap footer-layout">
@@ -167,6 +172,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
     <?php else: ?><a href="/kontakt"><?= icon('phone') ?> Kontakt</a><?php endif; ?>
     <button type="button" data-mobile-menu><?= icon('menu') ?> Menu</button>
 </nav>
+<?php endif; ?>
 <?php if ($withConsent): ?>
     <script type="application/json" id="af-analytics"><?= json_encode($analyticsPayload, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) ?></script>
     <?php require __DIR__.'/consent.php'; ?>

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/components.php';
+require_once __DIR__.'/../admin-shell.php';
 $db=$salesAdmin['db'];
 $module=$salesAdmin['module'];
 $settings=$salesAdmin['settings'];
@@ -9,7 +10,6 @@ $id=$salesAdmin['id'];
 $versions=$salesAdmin['versions'];
 $erp=in_array('1007',$versions,true);
 $access=$salesAdmin['access'];
-$premium=in_array('1007.6',$versions,true);
 $titles=[
     'montaz'=>['Mój montaż',''],
     'dashboard'=>['Centrum sprzedaży','Zapytania, przygotowane wyceny i rentowność zleceń.'],
@@ -23,28 +23,8 @@ $titles=[
     'sprzedaz-ustawienia'=>['Ustawienia sprzedaży','Numeracja, zasady rentowności, dane firmy i wysyłka SMTP.'],
 ];
 [$heading,$lead]=$titles[$module]??[ERP_MODULES[$module][0],''];
+afAdminStart($module,$heading,$lead,$versions,$access,true);
 ?>
-<div class="af-backoffice">
-    <div class="af-shell">
-        <?php afSalesNav($module,$versions,$access); ?>
-        <div class="af-work">
-            <?php if ($premium): ?>
-            <div class="erp-topbar">
-                <?php if (erpAllowRoute($access,'szukaj')): ?><form class="erp-search" method="get" action="/administracja">
-                    <input type="hidden" name="modul" value="szukaj">
-                    <label class="sr-only" for="erp-global-search">Szukaj w panelu</label><input id="erp-global-search" type="search" name="q" maxlength="180" value="<?= e($module==='szukaj'?salesFilter():'') ?>" placeholder="Szukaj w panelu">
-                    <button class="af-quiet" type="submit">Szukaj</button>
-                </form><?php endif; ?>
-                <div class="af-actions erp-tools">
-                    <a class="af-quiet" href="<?= e(salesUrl('powiadomienia')) ?>">Powiadomienia</a>
-                    <a class="af-quiet" href="<?= e(salesUrl('konto')) ?>">Moje konto</a>
-                    <button type="button" class="af-quiet" data-erp-theme aria-pressed="false">Ciemny motyw</button>
-                </div>
-            </div><?php endif; ?>
-            <section class="af-hero">
-                <div><p class="af-kicker">AutoFence 3.0 · Build <?= in_array('1008', $versions, true) ? '1009' : ($erp ? '1007' : '1006') ?></p><h1><?= e($heading) ?></h1><?php if ($lead): ?><p><?= e($lead) ?></p><?php endif; ?></div>
-                <?php if ($module==='dashboard'): ?><div class="af-actions"><a class="button" href="<?= e(salesUrl('oferty',['nowa'=>1])) ?>">Nowa oferta <?= icon('arrow') ?></a></div><?php endif; ?>
-            </section>
             <?php if ($error): ?><p class="af-warning" role="alert"><?= e($error) ?></p><?php endif; ?>
             <?php if (!empty($flash['message'])): ?><div class="<?= empty($flash['error'])?'af-success':'af-warning' ?>" role="status"><?= e($flash['message']) ?>
                 <?php if (!empty($flash['link'])): ?>
@@ -58,6 +38,4 @@ $titles=[
                 'dashboard'=>'dashboard','zapytania'=>'inquiries','klienci'=>'clients','oferty'=>'offers','rms','produkcja'=>'workshop',
                 'cenniki'=>'rates','szablony'=>'templates','sprzedaz-ustawienia'=>'settings',
             }.'.php'; endif; ?>
-        </div>
-    </div>
-</div>
+<?php afAdminEnd(); ?>

@@ -8,6 +8,8 @@ $catalog=[
     'zapytania'=>['Zapytania',"SELECT id,full_name AS label,reference AS hint FROM quote_requests WHERE full_name LIKE ? ESCAPE '!' OR reference LIKE ? ESCAPE '!' OR locality LIKE ? ESCAPE '!' ORDER BY id DESC LIMIT 12",3],
     'oferty'=>['Oferty',"SELECT id,title AS label,number AS hint FROM af_sales_offers WHERE title LIKE ? ESCAPE '!' OR number LIKE ? ESCAPE '!' ORDER BY id DESC LIMIT 12",2],
     'zlecenia'=>['Realizacje',"SELECT id,title AS label,number AS hint FROM af_erp_jobs WHERE title LIKE ? ESCAPE '!' OR number LIKE ? ESCAPE '!' OR address LIKE ? ESCAPE '!' ORDER BY id DESC LIMIT 12",3],
+    'produkty'=>['Produkty', "SELECT sku AS id,name AS label,sku AS hint FROM af_catalog_products
+        WHERE name LIKE ? ESCAPE '!' OR CONVERT(sku USING utf8mb4) LIKE ? ESCAPE '!' ORDER BY name LIMIT 12",2],
     'magazyn'=>['Magazyn',"SELECT id,name AS label,sku AS hint FROM af_erp_stock WHERE name LIKE ? ESCAPE '!' OR sku LIKE ? ESCAPE '!' ORDER BY sku LIMIT 12",2],
     'serwis'=>['Serwis',"SELECT id,title AS label,serial_number AS hint FROM af_erp_service WHERE title LIKE ? ESCAPE '!' OR serial_number LIKE ? ESCAPE '!' ORDER BY id DESC LIMIT 12",2],
     'przetargi'=>['Przetargi',"SELECT id,title AS label,ref_number AS hint FROM af_erp_tenders WHERE title LIKE ? ESCAPE '!' OR ref_number LIKE ? ESCAPE '!' ORDER BY id DESC LIMIT 12",2],
@@ -28,6 +30,6 @@ if ($phrase!=='') foreach ($catalog as $moduleName=>[$label,$sql,$count]) {
 <div class="af-dashboard-grid">
     <?php foreach ($results as $moduleName=>[$label,$rows]): ?><section class="af-panel">
         <div class="af-panel-top"><h2><?= e($label) ?></h2><a class="af-quiet" href="<?= e(salesUrl($moduleName,['q'=>$phrase])) ?>">Zobacz listę</a></div>
-        <ul class="erp-list"><?php foreach ($rows as $row): ?><li><a href="<?= e(salesUrl($moduleName,['id'=>$row['id']])) ?>"><?= e($row['label']) ?></a><span><?= e($row['hint']) ?></span></li><?php endforeach; ?></ul>
+        <ul class="erp-list"><?php foreach ($rows as $row): ?><li><a href="<?= e(salesUrl($moduleName,$moduleName==='produkty'?['edytuj'=>$row['id']]:['id'=>$row['id']])) ?>"><?= e($row['label']) ?></a><span><?= e($row['hint']) ?></span></li><?php endforeach; ?></ul>
     </section><?php endforeach; ?>
 </div>
