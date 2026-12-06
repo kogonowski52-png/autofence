@@ -3,13 +3,16 @@
 import argparse
 import collections
 import concurrent.futures
+import http.client
 import json
 import re
+import socket
+import ssl
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
-from urllib.request import build_opener, HTTPRedirectHandler, ProxyHandler
+from urllib.request import build_opener, HTTPRedirectHandler, HTTPSHandler, ProxyHandler
 import xml.etree.ElementTree as ET
 
 ORIGIN = "https://autofence.pl"
@@ -19,6 +22,25 @@ PRIVATE = re.compile(r"^/(?:administracja|instalator|api|media|klient|oferta|res
 class DoNotFollow(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
+
+
+class LocalTLS(HTTPSHandler):
+    def __init__(self, port, cafile):
+        super().__init__(context=ssl.create_default_context(cafile=cafile))
+        self.port = port
+
+    def https_open(self, request):
+        if urlsplit(request.full_url).hostname not in ("autofence.pl", "www.autofence.pl"):
+            raise ValueError("Local TLS accepts only the AutoFence hostnames")
+
+        def connection(host, **kwargs):
+            transport = http.client.HTTPSConnection(host, **kwargs)
+            transport._create_connection = lambda _address, *args: socket.create_connection(
+                ("127.0.0.1", self.port), *args
+            )
+            return transport
+
+        return self.do_open(connection, request, context=self._context)
 
 
 class Document(HTMLParser):
@@ -32,15 +54,28 @@ class Document(HTMLParser):
         self.images = []
         self.schema = []
         self.current = ""
+        self.in_main = False
+        self.skipped = []
+        self.main_text = []
+        self.main_links = set()
 
     def handle_starttag(self, tag, attributes):
         attr = dict(attributes)
+        if tag == "main":
+            self.in_main = True
+        if self.in_main and tag in {"aside", "nav", "form", "script", "style", "svg", "template", "noscript"}:
+            self.skipped.append(tag)
+        if self.in_main and not self.skipped and tag in {"p", "li", "section", "article", "dd", "dt", "tr"}:
+            self.main_text.append("\n")
         if tag == "title" or re.fullmatch("h[1-6]", tag):
             self.current = tag
             if tag != "title":
                 self.headings.append([tag, ""])
         if tag == "a" and (attr.get("href") or "").startswith("/") and not attr["href"].startswith("//"):
-            self.hrefs.add(attr["href"].split("#", 1)[0])
+            href = attr["href"].split("#", 1)[0]
+            self.hrefs.add(href)
+            if self.in_main and not self.skipped:
+                self.main_links.add(href)
         if tag == "meta" and attr.get("name"):
             self.meta[attr["name"]] = attr.get("content", "")
         if tag == "link" and attr.get("rel") == "canonical":
@@ -51,10 +86,16 @@ class Document(HTMLParser):
             self.current = "jsonld"
 
     def handle_endtag(self, tag):
+        if self.skipped and self.skipped[-1] == tag:
+            self.skipped.pop()
+        if tag == "main":
+            self.in_main = False
         if tag == self.current or (tag == "script" and self.current == "jsonld"):
             self.current = ""
 
     def handle_data(self, data):
+        if self.in_main and not self.skipped:
+            self.main_text.append(data)
         if self.current == "title":
             self.title += data
         elif self.current == "jsonld":
@@ -64,8 +105,9 @@ class Document(HTMLParser):
             self.headings[-1][1] += data
 
 
-def visit(base, route):
-    http = build_opener(ProxyHandler({}), DoNotFollow())
+def visit(base, route, tls=None):
+    additional_handlers = [LocalTLS(*tls)] if tls else []
+    http = build_opener(ProxyHandler({}), DoNotFollow(), *additional_handlers)
     try:
         response = http.open(base + route, timeout=15)
     except HTTPError as error:
@@ -81,6 +123,8 @@ def visit(base, route):
             "cache": response.headers.get("Cache-Control", ""),
             "canonical": document.canonical, "title": document.title, "meta": document.meta,
             "headings": document.headings, "links": sorted(document.hrefs), "images": document.images,
+            "main_text": "\n".join(filter(None, (" ".join(line.split()) for line in "".join(document.main_text).splitlines()))),
+            "main_links": sorted(document.main_links),
             "schema": document.schema, "body": payload if route.endswith(".xml") or route == "/robots.txt" else b"",
         }
 
@@ -98,19 +142,30 @@ def discover(href):
 
 def run(args):
     base = args.base.rstrip("/")
+    tls = (args.local_tls_port, args.tls_ca) if args.local_tls_port else None
+    if tls and (urlsplit(base).scheme != "https" or not args.tls_ca):
+        raise ValueError("Supply the HTTPS base and certificate for the local TLS virtual host")
+
+    def fetch(route):
+        return visit(base, route, tls)
+
     roots = {"/"}
-    sitemap = visit(base, "/sitemap.xml")
-    robots = visit(base, "/robots.txt")
+    sitemap = fetch("/sitemap.xml")
+    robots = fetch("/robots.txt")
     groups = {}
+    dates = {}
     if sitemap["status"] == 200:
         for location in ET.fromstring(sitemap["body"]).findall(".//{*}loc"):
             child = urlsplit(location.text).path
-            child_response = visit(base, child)
+            child_response = fetch(child)
             if child_response["status"] != 200:
                 raise RuntimeError(f"Sitemap child unavailable {child}")
-            groups[child] = [
-                node.text for node in ET.fromstring(child_response["body"]).findall(".//{*}loc")
-            ]
+            children = ET.fromstring(child_response["body"]).findall(".//{*}url")
+            groups[child] = [node.findtext("{*}loc") for node in children]
+            for node in children:
+                date = node.findtext("{*}lastmod")
+                if date:
+                    dates[node.findtext("{*}loc")] = date
     sitemap_urls = set().union(*map(set, groups.values())) if groups else set()
     sitemap_paths = {urlsplit(link).path for link in sitemap_urls}
     if args.known:
@@ -123,12 +178,12 @@ def run(args):
             frontier = sorted(discovered - rows.keys())
             if len(discovered) > 1600:
                 raise RuntimeError("Too many public routes during discovery")
-            for page in threads.map(lambda route: visit(base, route), frontier):
+            for page in threads.map(fetch, frontier):
                 rows[page["route"]] = page
                 discovered.update(path for raw in page["links"] if (path := discover(raw)))
 
         orphaned = sorted(sitemap_paths - rows.keys())
-        for page in threads.map(lambda route: visit(base, route), orphaned):
+        for page in threads.map(fetch, orphaned):
             rows[page["route"]] = page
 
     probes = [
@@ -137,7 +192,7 @@ def run(args):
         "/wycena?typ=contact", "/miejscowosci/zambrow", "/adres-nieistniejacy-test-seo",
         "/oferta/" + "0"*64, "/klient/" + "0"*64, "/reset-hasla/" + "0"*64,
     ]
-    tested = {path: visit(base, path) for path in probes}
+    tested = {path: fetch(path) for path in probes}
     indexed = [row for row in rows.values() if row["route"] in sitemap_paths]
     public = [row for row in rows.values() if row["status"] == 200 and row["title"] and "?" not in row["route"]]
     duplicate = {}
@@ -154,9 +209,10 @@ def run(args):
         "html_canonical_candidates": len(public), "sitemap_count": len(sitemap_paths), "sitemap_groups": groups,
         "public_noindex": sum("noindex" in row["robots"] for row in public), "robots": robots["body"].decode(),
         "sitemap_status": sitemap["status"], "sitemap_not_reached_from_home": orphaned,
+        "sitemap_lastmod": dates,
         "sitemap_errors": [
             row["route"] for row in indexed if
-            row["status"] != 200 or "noindex" in row["robots"] or
+                row["status"] != 200 or "noindex" in (row["robots"] + row["meta"].get("robots","")).lower() or
             row["canonical"] != ORIGIN + row["route"]
         ],
         "broken_links": sorted(row["route"] for row in rows.values() if row["status"] >= 400),
@@ -174,7 +230,7 @@ def run(args):
         {key: value for key, value in row.items() if key != "body"} for row in rows.values()
     ], ensure_ascii=False, indent=2) + "\n")
     (out / "indexable.txt").write_text("\n".join(sorted(sitemap_urls)) + ("\n" if sitemap_urls else ""))
-    print(json.dumps({key: value for key, value in summary.items() if key not in ("probes", "sitemap_groups")}, ensure_ascii=False, indent=2))
+    print(json.dumps({key: value for key, value in summary.items() if key not in ("probes", "sitemap_groups", "sitemap_lastmod")}, ensure_ascii=False, indent=2))
     if args.expect == "test":
         assert sitemap["status"] == 404 and "Disallow: /" in summary["robots"]
         assert summary["public_noindex"] == summary["html_canonical_candidates"]
@@ -194,4 +250,6 @@ if __name__ == "__main__":
     parser.add_argument("--output", required=True)
     parser.add_argument("--expect", choices=["test", "production"], required=True)
     parser.add_argument("--known")
+    parser.add_argument("--local-tls-port", type=int)
+    parser.add_argument("--tls-ca")
     run(parser.parse_args())

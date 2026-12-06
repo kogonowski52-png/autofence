@@ -33,6 +33,7 @@ require __DIR__ . '/app/seo/locations.php';
 require __DIR__ . '/app/seo/local-services.php';
 require __DIR__ . '/app/seo/articles.php';
 require __DIR__ . '/app/seo/examples.php';
+require __DIR__ . '/app/seo/quality.php';
 require __DIR__ . '/app/seo/management.php';
 require __DIR__ . '/app/seo/search-console.php';
 require __DIR__ . '/app/seo/leads.php';
@@ -60,12 +61,17 @@ if (!$pricing['demo']) $pricing['public_rates'] = $approvedRates;
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin');
 $config['seo_settings'] = seoSettings($catalog);
+$config['redirects'] = array_replace(require __DIR__.'/app/seo/legacy-1010.php',$config['redirects']);
 $config['seo_legacy_redirects'] = $config['redirects'];
 $config['redirects'] = array_replace($config['redirects'], $config['seo_settings']['redirects'] ?? []);
 $config['seo_state'] = seoIndexState($config, $config['seo_settings'], $_SERVER['HTTP_HOST'] ?? '', PHP_SAPI,
     (bool)getenv('CODEX_CLOUD_ENVIRONMENT_ID'));
 $tags = seoAnalyticsRequestTags($config,$path,$_GET);
 header('Content-Security-Policy: '.seoContentSecurity($tags));
+if ($path === '/oferta' && in_array($method,['GET','HEAD'],true) && $_GET === []) {
+    seoRedirect('/uslugi');
+    return;
+}
 if ($path==='/oferta'||str_starts_with($path,'/oferta/')) {
     salesPublicController($path,$method,$config);
     return;
@@ -134,9 +140,10 @@ $staticProjects = array_column(json_decode(file_get_contents(__DIR__ . '/app/pro
 $projects = $catalog ? catalogMergeProjects($catalog,$staticProjects) : $staticProjects;
 $towns = seoTowns($catalog);
 $townPaths = seoTownPaths($towns);
-$localRecords = seoLocalServiceRecords($catalogOptions);
+$localRecords = seoLocalServiceRecords($catalog?->options('seo:local:') ?? []);
 $localPages = seoLocalServicePages($localRecords,$towns);
-$articleRecords = seoArticleRecords($catalog,$articles);
+$originalArticles = $articles;
+$articleRecords = seoArticleRecords($catalog,$originalArticles);
 $articles = seoPublishedArticles($articleRecords,$articles);
 $articleDates = [];
 foreach ($articles as $slug=>$item) {
@@ -164,7 +171,7 @@ if ($reading && $path === '/index.php') {
     seoRedirect('/');
     return;
 }
-if ($reading && $requestPath !== $path && ($path === '/robots.txt' || $path === '/sitemap.xml' || in_array($path,SEO_SITEMAPS,true))) {
+if ($reading && $requestPath !== $path && $path === '/robots.txt') {
     seoRedirect($path);
     return;
 }
@@ -182,7 +189,20 @@ foreach ($config['redirects'] as $source=>$unused) {
     if ($target !== null) $config['seo_redirects_active'][$source] = $target;
 }
 $config['seo_pages'] = seoManagedPages($catalog);
+$config['seo_quality_review'] = seoQualityReviewStates($catalog?->options('seo:quality:') ?? []);
+foreach ($config['seo_quality_review'] as $address=>$review) {
+    if (seoQualityHold($review)) $config['seo_pages'][$address]['noindex'] = true;
+}
+$config['seo_quality_corpus'] = static function() use ($catalog,$towns,$staticProjects,$originalArticles,$calculators,$config): array {
+    $records = seoArticleRecords($catalog,$originalArticles);
+    $context = ['pages'=>$config['seo_pages'],'local'=>seoLocalServiceRecords($catalog?->options('seo:local:') ?? []),
+        'articles'=>$records,'public_articles'=>seoPublishedArticles($records,$originalArticles),
+        'towns'=>$towns,'static_projects'=>$staticProjects,'calculators'=>$calculators];
+    return seoQualityCorpus($context,$catalog);
+};
 $sitemap = static fn(array $pages = []): array => seoSitemapGroups($publicPaths,$projects,$catalog,$config['seo_redirects_active'],$config['gone'],$townPaths,$pages,$localPages,$articleDates);
+$validatedSitemap = static fn(): array => seoQualityScreen($sitemap($config['seo_pages']),($config['seo_quality_corpus'])(),
+    $config['seo_quality_review'],seoQualityThresholds($config['seo_settings']));
 if ($reading && $path === '/robots.txt') {
     header('Content-Type: text/plain; charset=UTF-8');
     echo seoRobots($config['seo_state']['index']);
@@ -190,9 +210,13 @@ if ($reading && $path === '/robots.txt') {
 }
 if ($reading && ($path === '/sitemap.xml' || in_array($path, SEO_SITEMAPS, true))) {
     $document = $config['seo_state']['index']
-        ? seoXml($sitemap($config['seo_pages']), $path)
+        ? seoXml($validatedSitemap(), $path)
         : null;
     if ($document !== null) {
+        if ($requestPath !== $path) {
+            seoRedirect($path);
+            return;
+        }
         header('Content-Type: application/xml; charset=UTF-8');
         echo $document;
         return;
@@ -325,7 +349,9 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
 } elseif ($path==='/porownywarka'||$path==='/koszyk-wyceny') {
     $cart=$path==='/koszyk-wyceny';
     $title=$cart?'Koszyk wyceny':'Porównywarka produktów';
-    $page=array_replace($page,['view'=>$cart?'catalog-cart':'catalog-compare','title'=>$title,'description'=>'Przygotuj zestawienie do indywidualnej oferty AutoFence.','crumbs'=>[[$title,$path]]]);
+    $description = $cart ? 'Zbierz wybrane produkty, ilości i dane montażu do indywidualnej wyceny AutoFence.'
+        : 'Porównaj karty wybranych produktów, ich wymiary, materiały i warianty.';
+    $page=array_replace($page,['view'=>$cart?'catalog-cart':'catalog-compare','title'=>$title,'description'=>$description,'crumbs'=>[[$title,$path]]]);
     if ($cart&&isset($_GET['zestaw'])) {
         $kit=catalogResolve($pricing,$_GET['zestaw']);
         if (($kit['spec']['tool']??'')==='basket') $page['kit']=$kit;
@@ -392,7 +418,7 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
                 if ($module === 'seo-centrum') {
                     $config['seo_article_records'] = $articleRecords;
                     $config['seo_inventory'] = seoFlatInventory($sitemap());
-                    $config['seo_index_inventory'] = seoFlatInventory($sitemap($config['seo_pages']));
+                    $config['seo_index_inventory'] = seoFlatInventory($validatedSitemap());
                 }
                 $salesAdmin=salesAdmin($store->db,$config,$adminPricing,$module,$method,$admin['versions'],$access);
                 if ($salesAdmin['responded']) return;

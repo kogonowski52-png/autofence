@@ -78,7 +78,7 @@ function seoTownPaths(array $towns): array
     return $paths;
 }
 
-function seoTownSave(PDO $db, int $actor, array $post): string
+function seoTownSave(PDO $db, int $actor, array $post, array $config = []): string
 {
     $slug = strtolower(catalogRequireKey($post, 'slug', 90));
     foreach (['name'=>90,'title'=>140,'intro'=>600,'site'=>1300,'transport'=>1300,'source'=>500,'verified_on'=>10,'geo_source'=>500,'geo_verified_on'=>10,'geo_id'=>30,'distance'=>8,'lat'=>12,'lon'=>12] as $key=>$limit) {
@@ -116,6 +116,9 @@ function seoTownSave(PDO $db, int $actor, array $post): string
     if ($town['status'] === 'published' && !seoTownEligible($town)) {
         throw new DomainException('Publikacja wymaga zgody właściciela, pełnej treści i zweryfikowanego położenia albo trasy drogowej.');
     }
+    if ($town['status'] === 'published' && isset($config['seo_quality_corpus'])) {
+        seoQualityAssert($config,'/miejscowosci/'.$slug,seoQualityTown($town));
+    }
     $status = $town['status'];
     $approval = $town['approved'] ? $actor : null;
     unset($town['slug'],$town['status'],$town['approved']);
@@ -132,17 +135,18 @@ function seoTownPublication(array $entry): array
     ]);
 }
 
-function seoTownPublishBatch(PDO $db, int $actor, array $post): int
+function seoTownPublishBatch(PDO $db, int $actor, array $post, array $config = []): int
 {
     $selected = publicationBatch($post['publish'] ?? null);
-    return salesAtomic($db, static function() use ($db,$actor,$selected): int {
+    return salesAtomic($db, static function() use ($db,$actor,$selected,$config): int {
+        if (isset($config['seo_quality_corpus'])) seoSettingsLock($db);
         foreach ($selected as $slug=>$proof) {
             $row = salesOne($db,'SELECT * FROM af_seo_towns WHERE slug=? FOR UPDATE',[$slug]);
             if (!$row || !in_array($row['status'],['draft','review'],true)
                 || !hash_equals(publicationSelection('town',(string)$slug,$row),$proof)) {
                 throw new DomainException('Miejscowość '.$slug.' zmieniła się. Sprawdź bieżący podgląd.');
             }
-            seoTownSave($db,$actor,seoTownPublication($row));
+            seoTownSave($db,$actor,seoTownPublication($row),$config);
         }
         return count($selected);
     });

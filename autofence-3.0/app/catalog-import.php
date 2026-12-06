@@ -105,7 +105,7 @@ function catalogCsvPreview(CatalogStore $catalog,array $file,array $pricing): ar
     return $_SESSION['catalog_import'];
 }
 
-function catalogCsvBatch(CatalogStore $catalog,array $pricing): array
+function catalogCsvBatch(CatalogStore $catalog,array $pricing,array $config = []): array
 {
     $stage=$_SESSION['catalog_import']??null;
     if (!$stage||$stage['finished']||$stage['created']<time()-86400||!preg_match('/\A[0-9a-f]{32}\z/',$stage['id'])) {
@@ -126,7 +126,10 @@ function catalogCsvBatch(CatalogStore $catalog,array $pricing): array
             $db->exec('SAVEPOINT af_csv_row');
             try {
                 $data=catalogCsvRecord($row,$stage['header'],$stage['done']+1);
-                if ($data['record']==='product') catalogSaveProduct($catalog,$data,$pricing);
+                if ($data['record']==='product') {
+                    if (isset($config['seo_quality_corpus'])) seoSettingsLock($catalog->db);
+                    catalogSaveProduct($catalog,$data,$pricing,$config);
+                }
                 else catalogSaveVariant($catalog,$data,$pricing);
                 ++$stage['saved'];
             } catch (DomainException|PDOException $e) {

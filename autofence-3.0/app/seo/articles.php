@@ -136,7 +136,11 @@ function seoArticleSave(PDO $db,array $config,array $post,int $actor,array $reco
     if (in_array($status,['published','scheduled'],true) && (!seoArticleReady($data) || ($post['review_confirmed'] ?? '') !== '1')) {
         throw new DomainException('Publikacja wymaga zdjęcia, minimum trzech sekcji, źródeł, linku i potwierdzonego przeglądu.');
     }
-    return salesAtomic($db,static function() use ($db,$slug,$status,$data,$publishAt,$reviewOn,$actor,$records,$post): string {
+    return salesAtomic($db,static function() use ($db,$slug,$status,$data,$publishAt,$reviewOn,$actor,$records,$post,$config): string {
+        if (in_array($status,['published','scheduled'],true)) {
+            seoSettingsLock($db);
+            seoQualityAssert($config,'/poradniki/'.$slug,seoQualityArticle($data+['status'=>$status]));
+        }
         $old = salesOne($db,'SELECT * FROM af_seo_articles WHERE slug=? FOR UPDATE',[$slug]);
         $baseline = $records[$slug] ?? [];
         if (($post['article_revision'] ?? '') !== seoArticleFingerprint($baseline)

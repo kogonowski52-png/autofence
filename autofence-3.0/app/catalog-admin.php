@@ -151,7 +151,7 @@ function catalogCheckedSpec(array $spec,array $pricing,bool $variant=false): arr
     return $out;
 }
 
-function catalogSaveProduct(CatalogStore $catalog,array $raw,array $pricing): array
+function catalogSaveProduct(CatalogStore $catalog,array $raw,array $pricing,array $config = []): array
 {
     $row=catalogProductDefaults();
     foreach (['name'=>150,'intro'=>300,'description'=>12000,'material'=>100,'usage_text'=>160,'seo_title'=>140,'seo_description'=>300] as $field=>$limit) {
@@ -180,6 +180,12 @@ function catalogSaveProduct(CatalogStore $catalog,array $raw,array $pricing): ar
     $peek=$catalog->db->prepare('SELECT sku FROM af_catalog_products WHERE slug=?');$peek->execute([$row['slug']]);
     $same=$peek->fetchColumn();
     if ($same&&strcasecmp($same,$row['sku'])!==0) throw new DomainException('Ten adres URL jest już zajęty przez inny produkt.');
+    if ($row['status'] === 'published' && $row['approved'] && isset($config['seo_quality_corpus'])) {
+        if (!seoProductEligible(array_replace($row,['spec'=>$spec,'gallery'=>catalogData($row['gallery'])]),$catalog)) {
+            throw new DomainException('Zatwierdzony produkt wymaga opisu, specyfikacji i dostępnego zdjęcia.');
+        }
+        seoQualityAssert($config,catalogUrl($row),seoQualityProduct($row));
+    }
     $before=catalogPersist($catalog->db,'af_catalog_products','sku',$row);
     $chain=static fn(array $p): array => ['price_net'=>$p['price_net']===null?null:(int)$p['price_net'],
         'labor_net'=>$p['labor_net']===null?null:(int)$p['labor_net'],'approved'=>(int)$p['approved']];
@@ -223,7 +229,7 @@ function catalogProductPublication(array $row, CatalogStore $catalog): bool
     return seoProductEligible(array_replace($row,['status'=>'published','approved'=>1]), $catalog);
 }
 
-function catalogPublishBatch(CatalogStore $catalog, array $post): string
+function catalogPublishBatch(CatalogStore $catalog, array $post,array $config = []): string
 {
     $selected = publicationBatch($post['publish'] ?? null);
     $db = $catalog->db;
@@ -232,6 +238,7 @@ function catalogPublishBatch(CatalogStore $catalog, array $post): string
         if (!$row || !hash_equals(publicationSelection('product',(string)$sku,$row),$proof) || !catalogProductPublication($row,$catalog)) {
             throw new DomainException('Produkt '.$sku.' zmienił się lub wymaga uzupełnienia. Sprawdź bieżący podgląd.');
         }
+        if (isset($config['seo_quality_corpus'])) seoQualityAssert($config,catalogUrl($row),seoQualityProduct(array_replace($row,['status'=>'published'])));
         $prices = [
             'price_net'=>$row['price_net'] === null ? null : (int)$row['price_net'],
             'labor_net'=>$row['labor_net'] === null ? null : (int)$row['labor_net'],
@@ -243,7 +250,7 @@ function catalogPublishBatch(CatalogStore $catalog, array $post): string
     return 'Opublikowano produkty: '.count($selected).'.';
 }
 
-function catalogAdminWrite(CatalogStore $catalog,array $pricing,array $post,array $files,array $projects): string
+function catalogAdminWrite(CatalogStore $catalog,array $pricing,array $post,array $files,array $projects,array $config = []): string
 {
     $db=$catalog->db;
     $action=setupText($post,'action');
@@ -252,7 +259,7 @@ function catalogAdminWrite(CatalogStore $catalog,array $pricing,array $post,arra
         return 'Wczytano podgląd CSV. Sprawdź raport przed zastosowaniem partii.';
     }
     if ($action==='csv-batch') {
-        catalogCsvBatch($catalog,$pricing);
+        catalogCsvBatch($catalog,$pricing,$config);
         return 'Przetworzono kolejną partię CSV.';
     }
     if ($action==='media-upload') {
@@ -262,9 +269,10 @@ function catalogAdminWrite(CatalogStore $catalog,array $pricing,array $post,arra
     }
     $db->beginTransaction();
     try {
+        if (isset($config['seo_quality_corpus']) && in_array($action,['product-save','product-publish-batch'],true)) seoSettingsLock($db);
         $message=match($action) {
-            'product-publish-batch'=>catalogPublishBatch($catalog,$post),
-            'product-save'=>catalogAdminSaveForm($catalog,$pricing,$post,false),
+            'product-publish-batch'=>catalogPublishBatch($catalog,$post,$config),
+            'product-save'=>catalogAdminSaveForm($catalog,$pricing,$post,false,$config),
             'variant-save'=>catalogAdminSaveForm($catalog,$pricing,$post,true),
             'category-save'=>catalogAdminCategory($db,$pricing,$post),
             'brand-save'=>catalogAdminBrand($db,$post),
@@ -284,7 +292,7 @@ function catalogAdminWrite(CatalogStore $catalog,array $pricing,array $post,arra
     }
 }
 
-function catalogAdminSaveForm(CatalogStore $catalog,array $pricing,array $post,bool $variant): string
+function catalogAdminSaveForm(CatalogStore $catalog,array $pricing,array $post,bool $variant,array $config = []): string
 {
     $data=$post;
     $sku=catalogRequireKey($post,'sku');
@@ -324,7 +332,7 @@ function catalogAdminSaveForm(CatalogStore $catalog,array $pricing,array $post,b
         $spec['parts'][]=$values;
     }
     $data['spec']=$spec;
-    catalogSaveProduct($catalog,$data,$pricing);
+    catalogSaveProduct($catalog,$data,$pricing,$config);
     return 'Zapisano produkt '.$sku.'.';
 }
 
@@ -562,7 +570,7 @@ function catalogAdmin(CatalogStore $catalog,array $pricing,array $projects,array
     if ($method==='POST'&&!in_array(setupText($_POST,'action'),['login','logout','migrate'],true)) {
         try {
             setupProtection();
-            $_SESSION['catalog_flash']=catalogAdminWrite($catalog,$pricing,$_POST,$_FILES,$projects);
+            $_SESSION['catalog_flash']=catalogAdminWrite($catalog,$pricing,$_POST,$_FILES,$projects,$config);
             $next=['modul'=>$module];
             foreach (['edytuj','produkt'] as $field) if ($value=catalogKey($_GET[$field]??'')) $next[$field]=$value;
             if (in_array(setupText($_POST,'action'),['product-save','variant-save'],true)) $next['edytuj']=catalogKey($_POST['sku']??'');

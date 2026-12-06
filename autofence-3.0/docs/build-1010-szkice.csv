@@ -1,0 +1,178 @@
+Planowany adres;Typ;Temat redakcyjny;Powiązana oferta
+/miejscowosci/biala-piska/ogrodzenia-joniec;miasto + usługa;Przedmiar transportu bloczków osobno od materiału na zakończenia;ogrodzenia-joniec
+/miejscowosci/biala-piska/ogrodzenia-zaluzjowe;miasto + usługa;Uzgodnienie kolejności ułożenia lameli na podmurówce;ogrodzenia-zaluzjowe
+/miejscowosci/biala-piska/produkcja-ogrodzen;miasto + usługa;Porównanie pól katalogowych i wykonywanych pod wymiar;produkcja-ogrodzen
+/miejscowosci/bialystok/monitoring;miasto + usługa;Ocena kadru przejazdu przy silnym przeciwnym oświetleniu;monitoring
+/miejscowosci/bialystok/ogrodzenia-palisadowe;miasto + usługa;Palisada przy słupkach z różnym położeniem mocowań;ogrodzenia-palisadowe
+/miejscowosci/bialystok/produkcja-ogrodzen;miasto + usługa;Porównanie tolerancji wymiarowych przy składaniu przęseł;produkcja-ogrodzen
+/miejscowosci/bialystok/serwis-bram;miasto + usługa;Lista objawów do zgłoszenia i kontrola dostępu serwisowego;serwis-bram
+/miejscowosci/ciechanowiec/furtki-na-wymiar;miasto + usługa;Wymiana wypełnienia furtki w historycznym układzie wejścia;furtki-na-wymiar
+/miejscowosci/ciechanowiec/ogrodzenia-palisadowe;miasto + usługa;Pomiar geometrii pola po zabezpieczeniu zachowanej podmurówki;ogrodzenia-palisadowe
+/miejscowosci/ciechanowiec/produkcja-ogrodzen;miasto + usługa;Dopasowanie przęseł do ceglanych podpór o różnych wymiarach;produkcja-ogrodzen
+/miejscowosci/czyzew/automatyka-bramowa;miasto + usługa;Inwentaryzacja ręcznego ruchu i dostępnego zasilania;automatyka-bramowa
+/miejscowosci/czyzew/ogrodzenia-panelowe-3d;miasto + usługa;Montaż przetłoczeń poniżej wykończonego tarasu;ogrodzenia-panelowe-3d
+/miejscowosci/czyzew/serwis-bram;miasto + usługa;Weryfikacja opadającego skrzydła i miejsca ocierania;serwis-bram
+/miejscowosci/elk/bramy-przesuwne;miasto + usługa;Rozrysowanie transportu i montażu długiego skrzydła;bramy-przesuwne
+/miejscowosci/elk/ogrodzenia-grzebieniowe;miasto + usługa;Połączenie narożne i długie przęsło bez górnej belki;ogrodzenia-grzebieniowe
+/miejscowosci/elk/produkcja-ogrodzen;miasto + usługa;Protokół pomiaru kontrolnego podpór budowanych przez inwestora;produkcja-ogrodzen
+/miejscowosci/goniadz/fundamenty-pod-ogrodzenia;miasto + usługa;Warunki wniesienia belek i płyt do przygotowanego wykopu;fundamenty-pod-ogrodzenia
+/miejscowosci/goniadz/ogrodzenia-betonowe;miasto + usługa;Dobór pełnego fragmentu przy strefie wypoczynku;ogrodzenia-betonowe
+/miejscowosci/goniadz/ogrodzenia-joniec;miasto + usługa;Porównanie lekkiego przęsła i pełnego muru w układzie modułowym;ogrodzenia-joniec
+/miejscowosci/grajewo/kontrola-wjazdu;miasto + usługa;Sprzężenie bramy z osobnym przyciskiem dla dyspozytora;kontrola-wjazdu
+/miejscowosci/grajewo/ogrodzenia-panelowe-2d;miasto + usługa;Mocowanie podwójnego drutu przy dwóch typach podpór;ogrodzenia-panelowe-2d
+/miejscowosci/grajewo/ogrodzenia-przemyslowe;miasto + usługa;Przedmiar ochrony posesji bez kolizji z placem dostaw;ogrodzenia-przemyslowe
+/miejscowosci/jedwabne/bramy-przesuwne;miasto + usługa;Wspólne planowanie frontu i prowadzenia zasilania w dwóch etapach;bramy-przesuwne
+/miejscowosci/jedwabne/montaz-ogrodzen;miasto + usługa;Montaż tylnego odcinka przed zakończeniem instalacji frontu;montaz-ogrodzen
+/miejscowosci/jedwabne/ogrodzenia-panelowe-2d;miasto + usługa;Uzgodnienie strefy przejścia z panelu na stalowe wypełnienie;ogrodzenia-panelowe-2d
+/miejscowosci/kolno/furtki-na-wymiar;miasto + usługa;Dopasowanie progu i dojścia przy zmianie poziomu chodnika;furtki-na-wymiar
+/miejscowosci/kolno/ogrodzenia-frontowe;miasto + usługa;Wkomponowanie nowej furtki w zachowaną palisadę frontu;ogrodzenia-frontowe
+/miejscowosci/kolno/ogrodzenia-zaluzjowe;miasto + usługa;Próbka widoczności między lamelami z dwóch poziomów;ogrodzenia-zaluzjowe
+/miejscowosci/lapy/furtki-na-wymiar;miasto + usługa;Wymiana zawiasów i zamka przy pozostawieniu istniejących filarów;furtki-na-wymiar
+/miejscowosci/lapy/ogrodzenia-grzebieniowe;miasto + usługa;Porównanie przekroju i sztywności profilu bez górnej belki;ogrodzenia-grzebieniowe
+/miejscowosci/lapy/ogrodzenia-palisadowe;miasto + usługa;Korekta układu pionowych profili w wąskich polach;ogrodzenia-palisadowe
+/miejscowosci/lomza/fundamenty-pod-ogrodzenia;miasto + usługa;Protokół przekazania osi i poziomów ekipie budowlanej;fundamenty-pod-ogrodzenia
+/miejscowosci/lomza/ogrodzenia-grzebieniowe;miasto + usługa;Porównanie dolnej belki widocznej i wpuszczonej na rysunku frontu;ogrodzenia-grzebieniowe
+/miejscowosci/lomza/ogrodzenia-joniec;miasto + usługa;Przedmiar frontu z dwiema przerwami i płaszczyzną cokołu;ogrodzenia-joniec
+/miejscowosci/lomza/produkcja-ogrodzen;miasto + usługa;Różnica wymiarów warsztatowych od pomiaru na budowie;produkcja-ogrodzen
+/miejscowosci/lomza/serwis-bram;miasto + usługa;Rozpoznanie usterki mechanicznej przed wymianą centrali;serwis-bram
+/miejscowosci/makow-mazowiecki/fundamenty-pod-ogrodzenia;miasto + usługa;Pomiar pozostałości ławy po demontażu słupków;fundamenty-pod-ogrodzenia
+/miejscowosci/makow-mazowiecki/montaz-ogrodzen;miasto + usługa;Rozliczenie robót przygotowawczych, wywozu i odtworzenia;montaz-ogrodzen
+/miejscowosci/makow-mazowiecki/ogrodzenia-panelowe;miasto + usługa;Zmiana rozstawu ze starej siatki na elementy panelowe;ogrodzenia-panelowe
+/miejscowosci/miastkowo/montaz-ogrodzen;miasto + usługa;Kolejność demontażu z rozpisaniem odcinków do ponownego użycia;montaz-ogrodzen
+/miejscowosci/miastkowo/ogrodzenia-panelowe;miasto + usługa;Inwentaryzacja starych obejm i prześwitów przy wymianie;ogrodzenia-panelowe
+/miejscowosci/miastkowo/ogrodzenia-zaluzjowe;miasto + usługa;Zestawienie ciężaru przęseł z nośnością zachowanych słupków;ogrodzenia-zaluzjowe
+/miejscowosci/monki/kontrola-wjazdu;miasto + usługa;Niezależna autoryzacja pieszych, dostaw i serwisu;kontrola-wjazdu
+/miejscowosci/monki/monitoring;miasto + usługa;Podział kadru rejestracji wydarzenia i widoku wjazdu;monitoring
+/miejscowosci/monki/szlabany;miasto + usługa;Scenariusz awaryjnego przejazdu z niezależnym sterowaniem;szlabany
+/miejscowosci/myszyniec/furtki-na-wymiar;miasto + usługa;Geometria awaryjnego przejścia dla obsługi działki;furtki-na-wymiar
+/miejscowosci/myszyniec/ogrodzenia-frontowe;miasto + usługa;Dwa przejazdy i kolejne etapy pracy bez zamknięcia posesji;ogrodzenia-frontowe
+/miejscowosci/myszyniec/ogrodzenia-panelowe;miasto + usługa;Plan montażu po wykonaniu docelowego dojścia;ogrodzenia-panelowe
+/miejscowosci/nowogrod/fundamenty-pod-ogrodzenia;miasto + usługa;Plan oględzin nasypu przy pełnym ogrodzeniu;fundamenty-pod-ogrodzenia
+/miejscowosci/nowogrod/ogrodzenia-grzebieniowe;miasto + usługa;Wybór mocowań do podmurówki z elementów modułowych;ogrodzenia-grzebieniowe
+/miejscowosci/nowogrod/ogrodzenia-joniec;miasto + usługa;Zestawienie bloczków muru, cokołu i słupków dla dwóch wysokości;ogrodzenia-joniec
+/miejscowosci/ostroleka/automatyka-bramowa;miasto + usługa;Doposażenie bramy w odbiornik po identyfikacji centrali;automatyka-bramowa
+/miejscowosci/ostroleka/bramy-dwuskrzydlowe;miasto + usługa;Sprawdzenie spadku podjazdu względem łuku skrzydeł;bramy-dwuskrzydlowe
+/miejscowosci/ostroleka/szlabany;miasto + usługa;Podział strefy oczekiwania i przejścia przy dwóch kierunkach ruchu;szlabany
+/miejscowosci/ostrow-mazowiecka/bramy-dwuskrzydlowe;miasto + usługa;Ocena kąta otwarcia przy krótkim podjeździe;bramy-dwuskrzydlowe
+/miejscowosci/ostrow-mazowiecka/ogrodzenia-panelowe;miasto + usługa;Dobór obejm w narożnikach z połączeniami trzech odcinków;ogrodzenia-panelowe
+/miejscowosci/ostrow-mazowiecka/szlabany;miasto + usługa;Miejsce na korpus urządzenia i przeprowadzenie instalacji w gotowej posadzce;szlabany
+/miejscowosci/ostrow-mazowiecka/wideodomofony;miasto + usługa;Dobór sposobu obsługi jedno- i dwurodzinnego wejścia;wideodomofony
+/miejscowosci/piatnica/bramy-dwuskrzydlowe;miasto + usługa;Sprawdzenie położenia klamki furtki względem skrzydła;bramy-dwuskrzydlowe
+/miejscowosci/piatnica/furtki-na-wymiar;miasto + usługa;Pomiar gotowego przejścia z miejscem elektrozaczepu;furtki-na-wymiar
+/miejscowosci/piatnica/wideodomofony;miasto + usługa;Rysunek dojścia i kąta widzenia przy słupku od strony ulicy;wideodomofony
+/miejscowosci/pisz/ogrodzenia-joniec;miasto + usługa;Cokół pod ażurowe przęsła i oddzielne miejsca podparcia wjazdu;ogrodzenia-joniec
+/miejscowosci/pisz/ogrodzenia-panelowe-3d;miasto + usługa;Układ bocznych odcinków z zachowaniem prześwitu od terenu;ogrodzenia-panelowe-3d
+/miejscowosci/pisz/ogrodzenia-zaluzjowe;miasto + usługa;Osłona wejścia i ocena obciążenia wiatrem przy pełnym froncie;ogrodzenia-zaluzjowe
+/miejscowosci/rozan/automatyka-bramowa;miasto + usługa;Rozprowadzenie przewodów przy przebudowie gotowego podjazdu;automatyka-bramowa
+/miejscowosci/rozan/bramy-dwuskrzydlowe;miasto + usługa;Wymiana starego skrzydła przy zachowaniu pochyłości wjazdu;bramy-dwuskrzydlowe
+/miejscowosci/rozan/ogrodzenia-betonowe;miasto + usługa;Różne potrzeby osłony przy narożniku w granicy działki;ogrodzenia-betonowe
+/miejscowosci/rutki-kossaki/ogrodzenia-frontowe;miasto + usługa;Przejście między pełnym frontem a otwartym bokiem posesji;ogrodzenia-frontowe
+/miejscowosci/rutki-kossaki/ogrodzenia-panelowe;miasto + usługa;Rozpisanie prostych z osobnym wjazdem gospodarczym;ogrodzenia-panelowe
+/miejscowosci/rutki-kossaki/produkcja-ogrodzen;miasto + usługa;Rozkrój przęseł przy wjeździe położonym poza osią działki;produkcja-ogrodzen
+/miejscowosci/sniadowo/bramy-przesuwne;miasto + usługa;Porównanie wjazdu roboczego z wjazdem codziennym na jednej linii;bramy-przesuwne
+/miejscowosci/sniadowo/ogrodzenia-panelowe;miasto + usługa;Podział długiej linii na kompletacje do przewiezienia przy działce;ogrodzenia-panelowe
+/miejscowosci/sniadowo/ogrodzenia-przemyslowe;miasto + usługa;Przęsła przy manewrowaniu pojazdu o szerszym torze skrętu;ogrodzenia-przemyslowe
+/miejscowosci/stawiski/furtki-na-wymiar;miasto + usługa;Dobór zamka i głębokości osadzenia klamki przy wąskim przejściu;furtki-na-wymiar
+/miejscowosci/stawiski/ogrodzenia-frontowe;miasto + usługa;Zestawienie furtki z niskim cokołem i trzema przęsłami;ogrodzenia-frontowe
+/miejscowosci/stawiski/wideodomofony;miasto + usługa;Pomiar wnęki panelu i przeniesienie przycisku na lico słupka;wideodomofony
+/miejscowosci/szczuczyn/bramy-dwuskrzydlowe;miasto + usługa;Kontrola prześwitu przy podjeździe o dwóch spadkach;bramy-dwuskrzydlowe
+/miejscowosci/szczuczyn/montaz-ogrodzen;miasto + usługa;Organizacja prac z osobnym pomiarem bramy i działki;montaz-ogrodzen
+/miejscowosci/szczuczyn/ogrodzenia-panelowe;miasto + usługa;Plan stopni podmurówki przy dwóch zmianach nachylenia;ogrodzenia-panelowe
+/miejscowosci/szczytno/bramy-przesuwne;miasto + usługa;Plan dostarczenia skrzydła z oddzielnym pomiarem pasa odsuwu;bramy-przesuwne
+/miejscowosci/szczytno/ogrodzenia-betonowe;miasto + usługa;Weryfikacja maksymalnego gabarytu prefabrykatu przy rozładunku;ogrodzenia-betonowe
+/miejscowosci/szczytno/ogrodzenia-panelowe;miasto + usługa;Kontrola pomiaru przed dostawą kompletów na działkę;ogrodzenia-panelowe
+/miejscowosci/tykocin/montaz-ogrodzen;miasto + usługa;Plan rozładunku przy wąskim dojściu między budynkami;montaz-ogrodzen
+/miejscowosci/tykocin/ogrodzenia-frontowe;miasto + usługa;Przygotowanie zapytania z warunkami wyglądu zadanymi przez inwestora;ogrodzenia-frontowe
+/miejscowosci/tykocin/ogrodzenia-zaluzjowe;miasto + usługa;Ograniczenie widoku na taras przy różnej wysokości chodnika;ogrodzenia-zaluzjowe
+/miejscowosci/wizna/fundamenty-pod-ogrodzenia;miasto + usługa;Odróżnienie zawilgocenia i nasypu od wymiarów fundamentowania;fundamenty-pod-ogrodzenia
+/miejscowosci/wizna/ogrodzenia-betonowe;miasto + usługa;Ocena masy prefabrykatu i dojścia ekipą od strony działki;ogrodzenia-betonowe
+/miejscowosci/wizna/ogrodzenia-panelowe;miasto + usługa;Utrzymanie szczeliny nad terenem w miejscach zmiany podłoża;ogrodzenia-panelowe
+/miejscowosci/wysokie-mazowieckie/bramy-przesuwne;miasto + usługa;Dobór długości skrzydła przy wolnym pasie po jednej stronie;bramy-przesuwne
+/miejscowosci/wysokie-mazowieckie/fundamenty-pod-ogrodzenia;miasto + usługa;Przepusty i pomiary przed brukowaniem podjazdu;fundamenty-pod-ogrodzenia
+/miejscowosci/wysokie-mazowieckie/ogrodzenia-palisadowe;miasto + usługa;Montaż palisady przy przerwie pomiędzy etapami;ogrodzenia-palisadowe
+/miejscowosci/wyszkow/montaz-ogrodzen;miasto + usługa;Harmonogram powiązany z ekipą projektu i wykonania nawierzchni;montaz-ogrodzen
+/miejscowosci/wyszkow/ogrodzenia-przemyslowe;miasto + usługa;Podział etapów ochrony obiektu przy dostawach towaru;ogrodzenia-przemyslowe
+/miejscowosci/wyszkow/szlabany;miasto + usługa;Dopasowanie długości ramienia do strefy zatok parkingowych;szlabany
+/miejscowosci/zambrow/automatyka-bramowa;miasto + usługa;Porównanie geometrii siłowników na niskich i szerokich podporach;automatyka-bramowa
+/miejscowosci/zambrow/ogrodzenia-panelowe-3d;miasto + usługa;Schodkowanie podmurówki z zachowaniem mocowań przy przetłoczeniach;ogrodzenia-panelowe-3d
+/miejscowosci/zambrow/produkcja-ogrodzen;miasto + usługa;Rysunek techniczny frontu dla zamówienia z materiałem powierzonym;produkcja-ogrodzen
+/poradniki/belka-widoczna-i-ukryta-w-ogrodzeniu-grzebieniowym;poradnik;Belka widoczna i ukryta w ogrodzeniu grzebieniowym;/ogrodzenia-grzebieniowe
+/poradniki/brama-wjazdowa-dla-samochodu-dostawczego-na-waskiej-ulicy;poradnik;Brama wjazdowa dla samochodu dostawczego na wąskiej ulicy;/bramy-przesuwne
+/poradniki/bramy-dwuskrzydlowe-na-plaskim-i-pochylym-podjezdzie;poradnik;Bramy dwuskrzydłowe na płaskim i pochyłym podjeździe;/bramy-przesuwne
+/poradniki/bramy-z-lamelami-dopasowane-do-przesel;poradnik;Bramy z lamelami dopasowane do przęseł;/ogrodzenia-zaluzjowe
+/poradniki/co-rejestrowac-przed-zasypaniem-prac-ziemnych;poradnik;Co rejestrować przed zasypaniem prac ziemnych;/fundamenty-pod-ogrodzenia
+/poradniki/co-sprawdzic-przed-zgloszeniem-awarii-napedu;poradnik;Co sprawdzić przed zgłoszeniem awarii napędu;/automatyka-bramowa
+/poradniki/czyszczenie-powloki-lakierowanej-bez-matowienia;poradnik;Czyszczenie powłoki lakierowanej bez matowienia;/serwis-bram
+/poradniki/czyszczenie-stref-miedzy-poziomymi-lamelami;poradnik;Czyszczenie stref między poziomymi lamelami;/ogrodzenia-zaluzjowe
+/poradniki/dobor-daszkow-do-szerokosci-murku-i-slupka;poradnik;Dobór daszków do szerokości murku i słupka;/ogrodzenia-joniec
+/poradniki/dobor-glebokosci-profilu-i-oslony-przy-patrzeniu-pod-katem;poradnik;Dobór głębokości profilu i osłony przy patrzeniu pod kątem;/ogrodzenia-grzebieniowe
+/poradniki/dobor-napedu-po-zmianie-wypelnienia-skrzydla;poradnik;Dobór napędu po zmianie wypełnienia skrzydła;/automatyka-bramowa
+/poradniki/dobor-przeswitu-profili-przy-tarasie-od-strony-ulicy;poradnik;Dobór prześwitu profili przy tarasie od strony ulicy;/ogrodzenia-palisadowe
+/poradniki/dokumentacja-zapytania-ofertowego-dla-generalnego-wykonawcy;poradnik;Dokumentacja zapytania ofertowego dla generalnego wykonawcy;/planer-ogrodzenia
+/poradniki/gdzie-zaplanowac-fotokomorki-przy-roznych-typach-bram;poradnik;Gdzie zaplanować fotokomórki przy różnych typach bram;/automatyka-bramowa
+/poradniki/grzebien-z-bloczkami-joniec-przy-wjezdzie;poradnik;Grzebień z bloczkami JONIEC przy wjeździe;/ogrodzenia-grzebieniowe
+/poradniki/harmonogram-inwestycji-z-podjazdem-i-ogrodzeniem;poradnik;Harmonogram inwestycji z podjazdem i ogrodzeniem;/planer-ogrodzenia
+/poradniki/jak-czytac-wycene-materialow-i-robocizny;poradnik;Jak czytać wycenę materiałów i robocizny;/cennik-ogrodzen
+/poradniki/jak-dobierac-obejmy-montazowe-do-przekroju-slupka;poradnik;Jak dobierać obejmy montażowe do przekroju słupka;/ogrodzenia-panelowe
+/poradniki/jak-dobrac-kolor-ral-przesel-do-stolarki-i-cokolu;poradnik;Jak dobrać kolor RAL przęseł do stolarki i cokołu;/ogrodzenia-palisadowe
+/poradniki/jak-dokumentowac-zmiany-luzu-zawiasow-podczas-przegladu;poradnik;Jak dokumentować zmiany luzu zawiasów podczas przeglądu;/serwis-bram
+/poradniki/jak-dziala-dolne-mocowanie-ogrodzenia-grzebieniowego;poradnik;Jak działa dolne mocowanie ogrodzenia grzebieniowego;/ogrodzenia-grzebieniowe
+/poradniki/jak-odczytac-wymiar-bloczka-slupkowego-joniec-z-karty-technicznej;poradnik;Jak odczytać wymiar bloczka słupkowego JONIEC z karty technicznej;/ogrodzenia-joniec
+/poradniki/jak-odliczyc-swiatlo-bramy-i-furtki-w-projekcie-modulowym;poradnik;Jak odliczyć światło bramy i furtki w projekcie modułowym;/ogrodzenia-joniec
+/poradniki/jak-polaczyc-pomiar-dojazd-i-przygotowanie-projektu-w-jednym-zgloszeniu;poradnik;Jak połączyć pomiar dojazd i przygotowanie projektu w jednym zgłoszeniu;/planer-ogrodzenia
+/poradniki/jak-policzyc-panele-i-slupki-na-nierownych-odcinkach;poradnik;Jak policzyć panele i słupki na nierównych odcinkach;/ogrodzenia-panelowe
+/poradniki/jak-przekazac-wykonawcy-informacje-o-podlozu-i-nasypach;poradnik;Jak przekazać wykonawcy informacje o podłożu i nasypach;/fundamenty-pod-ogrodzenia
+/poradniki/jak-przekazac-wykonawcy-zdjecia-bez-danych-adresowych;poradnik;Jak przekazać wykonawcy zdjęcia bez danych adresowych;/planer-ogrodzenia
+/poradniki/jak-przygotowac-przepusty-przed-wykonaniem-podjazdu;poradnik;Jak przygotować przepusty przed wykonaniem podjazdu;/automatyka-bramowa
+/poradniki/jak-przygotowac-zakres-pomiaru-dla-dlugiego-przesla-zaluzjowego;poradnik;Jak przygotować zakres pomiaru dla długiego przęsła żaluzjowego;/ogrodzenia-zaluzjowe
+/poradniki/jak-rozpoznac-wode-i-mroz-w-uszkodzonym-murowanym-cokole;poradnik;Jak rozpoznać wodę i mróz w uszkodzonym murowanym cokole;/serwis-bram
+/poradniki/jak-rozrysowac-granice-i-narozniki-przed-pierwsza-wycena;poradnik;Jak rozrysować granice i narożniki przed pierwszą wyceną;/planer-ogrodzenia
+/poradniki/jak-sprawdzic-slepe-punkty-po-montazu-nowych-przesel;poradnik;Jak sprawdzić ślepe punkty po montażu nowych przęseł;/kontrola-wjazdu#monitoring
+/poradniki/jak-uzgodnic-poziom-fundamentu-z-wykonawca-nawierzchni;poradnik;Jak uzgodnić poziom fundamentu z wykonawcą nawierzchni;/fundamenty-pod-ogrodzenia
+/poradniki/jak-uzgodnic-rytm-profili-miedzy-brama-i-furtka;poradnik;Jak uzgodnić rytm profili między bramą i furtką;/ogrodzenia-palisadowe
+/poradniki/jak-zaplanowac-docinki-paneli-bez-uzywania-calej-sztuki-na-kazdym-narozniku;poradnik;Jak zaplanować docinki paneli bez używania całej sztuki na każdym narożniku;/ogrodzenia-panelowe
+/poradniki/jak-zmierzyc-slupki-do-wymiany-starej-bramy;poradnik;Jak zmierzyć słupki do wymiany starej bramy;/bramy-przesuwne
+/poradniki/jaki-wplyw-ma-szerokosc-modulu-na-wyglad-i-koszt-frontu;poradnik;Jaki wpływ ma szerokość modułu na wygląd i koszt frontu;/ogrodzenia-frontowe
+/poradniki/kat-lameli-i-widok-z-chodnika-przy-roznicy-poziomow;poradnik;Kąt lameli i widok z chodnika przy różnicy poziomów;/ogrodzenia-zaluzjowe
+/poradniki/kiedy-podmurowka-potrzebuje-obliczen-konstrukcyjnych;poradnik;Kiedy podmurówka potrzebuje obliczeń konstrukcyjnych;/fundamenty-pod-ogrodzenia
+/poradniki/kiedy-szacunek-z-planera-wymaga-dodatkowego-pomiaru;poradnik;Kiedy szacunek z planera wymaga dodatkowego pomiaru;/cennik-ogrodzen
+/poradniki/kolejnosc-demontazu-i-montazu-przy-czynnym-wjezdzie;poradnik;Kolejność demontażu i montażu przy czynnym wjeździe;/montaz-ogrodzen
+/poradniki/kontrola-fotokomorek-zgodnie-z-instrukcja-producenta;poradnik;Kontrola fotokomórek zgodnie z instrukcją producenta;/serwis-bram
+/poradniki/kontrola-odleglosci-od-instalacji-w-gruncie;poradnik;Kontrola odległości od instalacji w gruncie;/montaz-ogrodzen
+/poradniki/koordynacja-przepustow-pod-automatyke-z-fundamentem-bramy;poradnik;Koordynacja przepustów pod automatykę z fundamentem bramy;/fundamenty-pod-ogrodzenia
+/poradniki/obliczanie-liczby-pionowych-profili-w-skrajnym-polu;poradnik;Obliczanie liczby pionowych profili w skrajnym polu;/ogrodzenia-grzebieniowe
+/poradniki/ocena-kadru-wideodomofonu-przy-oswietlonym-podjezdzie;poradnik;Ocena kadru wideodomofonu przy oświetlonym podjeździe;/kontrola-wjazdu#wideodomofony
+/poradniki/odcinek-panelowy-ze-spadkiem-i-stopniami-podmurowki;poradnik;Odcinek panelowy ze spadkiem i stopniami podmurówki;/ogrodzenia-panelowe
+/poradniki/ogrodzenie-placu-firmowego-i-ogrodzenie-osiedla;poradnik;Ogrodzenie placu firmowego i ogrodzenie osiedla;/ogrodzenia-frontowe
+/poradniki/osadzenie-slupkow-punktowo-i-na-fundamencie-ciaglym;poradnik;Osadzenie słupków punktowo i na fundamencie ciągłym;/fundamenty-pod-ogrodzenia
+/poradniki/oslona-balkonu-i-ogrodu-przy-otwieranym-wjezdzie;poradnik;Osłona balkonu i ogrodu przy otwieranym wjeździe;/ogrodzenia-zaluzjowe
+/poradniki/palisada-i-grzebien-przy-takim-samym-przeswicie;poradnik;Palisada i grzebień przy takim samym prześwicie;/ogrodzenia-frontowe
+/poradniki/palisada-na-slupkach-stalowych-i-murowanych;poradnik;Palisada na słupkach stalowych i murowanych;/ogrodzenia-palisadowe
+/poradniki/palisada-pionowa-i-pozioma-przy-roznych-szerokosciach-frontu;poradnik;Palisada pionowa i pozioma przy różnych szerokościach frontu;/ogrodzenia-palisadowe
+/poradniki/panel-1-25-m-lub-1-50-m-przy-bocznej-granicy;poradnik;Panel 1,25 m lub 1,50 m przy bocznej granicy;/ogrodzenia-panelowe
+/poradniki/panel-podtynkowy-i-natynkowy-w-slupku-furtki;poradnik;Panel podtynkowy i natynkowy w słupku furtki;/kontrola-wjazdu#wideodomofony
+/poradniki/panele-na-bokach-i-pelny-front-posesji;poradnik;Panele na bokach i pełny front posesji;/ogrodzenia-frontowe
+/poradniki/plan-awaryjnego-przejscia-przy-zablokowanym-wjezdzie;poradnik;Plan awaryjnego przejścia przy zablokowanym wjeździe;/bramy-przesuwne
+/poradniki/plan-rozladunku-ciezkich-elementow-na-malej-dzialce;poradnik;Plan rozładunku ciężkich elementów na małej działce;/montaz-ogrodzen
+/poradniki/planowanie-etapu-tymczasowego-z-czynnym-wejsciem;poradnik;Planowanie etapu tymczasowego z czynnym wejściem;/planer-ogrodzenia
+/poradniki/polaczenie-przewodowe-i-ip-na-dlugim-odcinku-dzialki;poradnik;Połączenie przewodowe i IP na długim odcinku działki;/kontrola-wjazdu#wideodomofony
+/poradniki/porownanie-transportu-i-rozladunku-ciezkich-wypelnien;poradnik;Porównanie transportu i rozładunku ciężkich wypełnień;/cennik-ogrodzen
+/poradniki/prywatnosc-sasiadow-i-maskowanie-obszarow-obrazu-kamery;poradnik;Prywatność sąsiadów i maskowanie obszarów obrazu kamery;/kontrola-wjazdu#monitoring
+/poradniki/przedmiar-warstw-slupka-i-modulow-podmurowki;poradnik;Przedmiar warstw słupka i modułów podmurówki;/ogrodzenia-joniec
+/poradniki/przeglad-bramy-przesuwnej-przed-zima;poradnik;Przegląd bramy przesuwnej przed zimą;/serwis-bram
+/poradniki/przygotowanie-wiercenia-i-odwodnienia-przy-ukrytej-belce;poradnik;Przygotowanie wiercenia i odwodnienia przy ukrytej belce;/ogrodzenia-grzebieniowe
+/poradniki/przykladowy-przedmiar-odcinkow-12-m-i-24-m;poradnik;Przykładowy przedmiar odcinków 12 m i 24 m;/cennik-ogrodzen
+/poradniki/roznice-miedzy-fragmentem-pelnym-i-metalowym-wypelnieniem-joniec;poradnik;Różnice między fragmentem pełnym i metalowym wypełnieniem JONIEC;/ogrodzenia-joniec
+/poradniki/serwis-puszki-i-zamka-po-wykonczeniu-cokolu;poradnik;Serwis puszki i zamka po wykończeniu cokołu;/kontrola-wjazdu#wideodomofony
+/poradniki/sterowanie-pilotem-aplikacja-i-systemem-kontroli-dostepu;poradnik;Sterowanie pilotem aplikacją i systemem kontroli dostępu;/automatyka-bramowa
+/poradniki/swiatlo-przejazdu-a-szerokosc-konstrukcji-bramy-przesuwnej;poradnik;Światło przejazdu a szerokość konstrukcji bramy przesuwnej;/bramy-przesuwne
+/poradniki/utrzymanie-odprowadzenia-wody-przy-dolnym-mocowaniu;poradnik;Utrzymanie odprowadzenia wody przy dolnym mocowaniu;/serwis-bram
+/poradniki/wplyw-docinek-i-wspolnych-naroznikow-na-przedmiar;poradnik;Wpływ docinek i wspólnych narożników na przedmiar;/cennik-ogrodzen
+/poradniki/wplyw-swiatel-samochodu-na-widocznosc-noca;poradnik;Wpływ świateł samochodu na widoczność nocą;/kontrola-wjazdu#monitoring
+/poradniki/wysokosc-panelu-rozmownego-i-dostep-do-przycisku-dla-gosci;poradnik;Wysokość panelu rozmównego i dostęp do przycisku dla gości;/kontrola-wjazdu#wideodomofony
+/poradniki/zakres-montazu-z-materialem-powierzonym;poradnik;Zakres montażu z materiałem powierzonym;/montaz-ogrodzen
+/poradniki/zalewanie-komor-bloczkow-wedlug-dokumentacji-systemu;poradnik;Zalewanie komór bloczków według dokumentacji systemu;/ogrodzenia-joniec
+/poradniki/zaluzja-i-palisada-przy-naroznej-dzialce;poradnik;Żaluzja i palisada przy narożnej działce;/ogrodzenia-frontowe
+/poradniki/zaluzja-i-pelna-blacha-w-strefie-wiatru;poradnik;Żaluzja i pełna blacha w strefie wiatru;/ogrodzenia-zaluzjowe
+/poradniki/zapisywanie-obrazu-lokalnie-i-w-usludze-zdalnej;poradnik;Zapisywanie obrazu lokalnie i w usłudze zdalnej;/kontrola-wjazdu#monitoring
+/poradniki/zasilanie-przewodowe-i-sieciowe-przy-bramie;poradnik;Zasilanie przewodowe i sieciowe przy bramie;/kontrola-wjazdu#monitoring

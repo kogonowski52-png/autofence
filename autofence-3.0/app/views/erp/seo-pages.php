@@ -41,6 +41,11 @@ $resources = match($seoTab) {
         <div class="af-form-grid">
             <?php afSalesText('Title','title',$editing['title']??'',140);
                 afSalesText('H1','heading',$editing['heading']??'',140);
+                afSalesText('Główna fraza','keyword',$editing['keyword']??'',120);
+                afSalesArea('Frazy dodatkowe i long tail','secondary',$editing['secondary']??'',320,2);
+                afSalesSelect('Intencja wyszukiwania','intent',[''=>'Według typu strony']+
+                    array_combine(['zakupowa','usługowa','lokalna','lokalno-usługowa','informacyjna','porównawcza','techniczna'],
+                        ['Zakupowa','Usługowa','Lokalna','Lokalno-usługowa','Informacyjna','Porównawcza','Techniczna']),$editing['intent']??'');
                 afSalesArea('Meta description','description',$editing['description']??'',300,2);
                 afSalesArea('Wprowadzenie','lead',$editing['lead']??'',600,3);
                 afSalesArea('Dodatkowa treść podstrony','body',$editing['body']??'',4200,5);

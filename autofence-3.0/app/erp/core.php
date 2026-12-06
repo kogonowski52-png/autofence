@@ -117,20 +117,37 @@ function erpDispatch(PDO $db, array $config, string $module, string $action, int
             seoArticleRestore($db,$slug,salesId($_POST['revision']??null),$actor,$config['seo_article_records'][$slug] ?? []);
             salesFlash('Przywrócono treść jako szkic.',salesUrl($module,['sekcja'=>'redakcja','tekst'=>$slug]).'#edytor-poradnika');
         } elseif ($action === 'erp-seo-local' && erpMigrated($db,'1008.3')) {
-            $pair = salesAtomic($db,static fn(): string => seoLocalServiceSave($db,$config,$_POST));
+            $pair = salesAtomic($db,static function() use ($db,$config): string {
+                seoSettingsLock($db);
+                return seoLocalServiceSave($db,$config,$_POST);
+            });
             salesFlash('Zapisano usługę lokalną.',salesUrl($module,['sekcja'=>'uslugi-lokalne','para'=>$pair]).'#edycja-uslugi-lokalnej');
         } elseif ($action === 'erp-seo-town-batch' && erpMigrated($db, '1008.3')) {
-            $count = seoTownPublishBatch($db, $actor, $_POST);
+            $count = seoTownPublishBatch($db, $actor, $_POST,$config);
             salesFlash('Opublikowano miejscowości: '.$count.'.', salesUrl($module, ['sekcja'=>'miejscowosci']));
         } elseif ($action === 'erp-seo-town' && erpMigrated($db, '1008.3')) {
-            $slug = seoTownSave($db, $actor, $_POST);
+            $slug = salesAtomic($db,static function() use ($db,$actor,$config): string {
+                seoSettingsLock($db);
+                return seoTownSave($db,$actor,$_POST,$config);
+            });
             salesFlash('Zapisano miejscowość.', salesUrl($module, ['sekcja'=>'miejscowosci','miasto'=>$slug]).'#edycja-miasta');
+        } elseif ($action === 'erp-seo-quality-review') {
+            salesAtomic($db,static function() use ($db,$config,$actor): void {
+                seoSettingsLock($db);
+                seoQualityReviewSave($db,$config,$_POST,$actor);
+            });
+            salesFlash('Zapisano przegląd jakości.',salesUrl($module,['sekcja'=>'jakosc']));
+        } elseif ($action === 'erp-seo-quality-settings') {
+            $review = catalogIntField($_POST['review_threshold']??null,45,90);
+            $block = catalogIntField($_POST['block_threshold']??null,$review+3,99);
+            seoUpdateSettings($db,$actor,static fn(array $settings): array => ['quality_thresholds'=>compact('review','block')]+$settings);
+            salesFlash('Zapisano progi audytu.',salesUrl($module,['sekcja'=>'jakosc']));
         } elseif (erpMigrated($db,'1008.4')) {
             $args = match($action) {
                 'erp-seo-page','erp-seo-restore' => ['sekcja'=>'strony','adres'=>seoSavePage($db,$config,$actor,$_POST,$action==='erp-seo-restore')],
                 'erp-seo-redirect' => seoAdminRedirect($db,$config,$actor,$_POST),
                 'erp-seo-verification' => seoAdminVerification($db,$actor,$_POST),
-                'erp-seo-search-import' => seoAdminSearchImport($db,$actor,$_FILES['search_csv']??[]),
+                'erp-seo-search-import' => seoAdminSearchImport($db,$actor,$_FILES['search_csv']??[],$_POST),
                 'erp-seo-analytics' => erpMigrated($db,'1008.5') ? seoSaveAnalytics($db,$actor,$_POST)
                     : throw new DomainException('Zastosuj migrację analityki.'),
                 default => throw new DomainException('Wybierz dostępną operację SEO.'),

@@ -65,6 +65,10 @@ function seoLocalServiceSave(PDO $db,array $config,array $post): string
         throw new DomainException('Publikacja wymaga opublikowanej miejscowości, kompletnej treści i indywidualnego FAQ.');
     }
     $pair = $town.'/'.$service;
+    if ($status === 'published') {
+        $publishTown = seoTowns($store)[$town];
+        seoQualityAssert($config,'/miejscowosci/'.$pair,seoQualityLocal($entry,$publishTown,$service));
+    }
     $key = 'seo:local:'.$pair;
     $row = salesOne($db,'SELECT value_json FROM af_catalog_options WHERE option_key=? FOR UPDATE',[$key]);
     $old = catalogData($row['value_json'] ?? '');

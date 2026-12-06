@@ -1,0 +1,149 @@
+Adres;Typ;Główna fraza;Dodatkowe frazy i tematy;Intencja;Miejscowość;Usługa
+/;strona główna;ogrodzenia Łomża;producent ogrodzeń Łomża, montaż ogrodzeń Łomża, ogrodzenia na wymiar Łomża, bramy i ogrodzenia Łomża, nowoczesne ogrodzenia Łomża;lokalna;;
+/automatyka-bramowa;usługa;Automatyka bramowa i napędy do bram;Napęd przesuwny, Siłowniki skrzydeł, Zabezpieczenia i sterowanie;usługowa;;automatyka-bramowa
+/automatyka-bramowa-bft;usługa;Automatyka bramowa BFT;Modernizacja sterowania istniejącą bramą, Bezpieczeństwo wjazdu;usługowa;;automatyka-bramowa-bft
+/automatyka-bramowa-came;usługa;Automatyka bramowa CAME;Automatyka wjazdu z kilkoma sposobami sterowania, Bezpieczeństwo wjazdu;usługowa;;automatyka-bramowa-came
+/automatyka-bramowa-elektrobim;usługa;Automatyka bramowa Elektrobim;Komplet napędu i akcesoriów do bramy posesyjnej, Bezpieczeństwo wjazdu;usługowa;;automatyka-bramowa-elektrobim
+/automatyka-bramowa-faac;usługa;Automatyka bramowa FAAC;Dobór napędu z uwzględnieniem częstotliwości pracy, Bezpieczeństwo wjazdu;usługowa;;automatyka-bramowa-faac
+/automatyka-bramowa-nice;usługa;Automatyka bramowa NICE;Dobór napędu do różnej geometrii skrzydeł, Bezpieczeństwo wjazdu;usługowa;;automatyka-bramowa-nice
+/bramy-dwuskrzydlowe;usługa;Bramy dwuskrzydłowe na wymiar;Podział szerokości, Strefa pracy, Napęd skrzydeł;usługowa;;bramy-dwuskrzydlowe
+/bramy-przesuwne;usługa;Bramy przesuwne na wymiar;Światło wjazdu, Lewy lub prawy odsuw, Ręczne lub automatyczne otwieranie;usługowa;;bramy-przesuwne
+/cennik-ogrodzen;informacyjna;Cennik ogrodzeń, bram i montażu;;techniczna;;
+/fundamenty-pod-ogrodzenia;usługa;Fundamenty i podmurówki pod ogrodzenia;Słupki i prefabrykaty, Słupki murowane i murki, Brama i instalacje;usługowa;;fundamenty-pod-ogrodzenia
+/furtki-na-wymiar;usługa;Furtki na wymiar do ogrodzeń i bram;Światło i próg, Zamek i elektrozaczep, Przęsła i brama;usługowa;;furtki-na-wymiar
+/joniec-classic;usługa;ROMA Classic · archiwalny JONIEC;BRDM, BRSM;usługowa;;joniec-classic
+/joniec-gorc-deluxe;usługa;GORC de Luxe JONIEC;GU+GA, GUD+GAD, GM, GMD;usługowa;;joniec-gorc-deluxe
+/joniec-gorc-peak;usługa;GORC Peak JONIEC;GPSD, GPSM, GPMM;usługowa;;joniec-gorc-peak
+/joniec-horizon;usługa;ROMA Horizon JONIEC;BH28, BH36, BH20;usługowa;;joniec-horizon
+/joniec-horizon-eco;usługa;ROMA Horizon ECO JONIEC;RHE28, RHE20;usługowa;;joniec-horizon-eco
+/joniec-lite;usługa;ROMA Lite JONIEC;RL19;usługowa;;joniec-lite
+/joniec-mega;usługa;ROMA Mega JONIEC;RM28, RM19;usługowa;;joniec-mega
+/joniec-nova;usługa;ROMA Nova JONIEC;RN19;usługowa;;joniec-nova
+/joniec-perfect;usługa;ROMA Perfect JONIEC;RP20;usługowa;;joniec-perfect
+/kalkulatory;informacyjna;Kalkulatory kosztów i materiałów;;techniczna;;
+/kalkulatory/automatyka;kalkulator;Kalkulator kosztów automatyki bramowej;;techniczna;;
+/kalkulatory/brama;kalkulator;Kalkulator kosztów bramy wjazdowej;;techniczna;;
+/kalkulatory/montaz;kalkulator;Kalkulator kosztów montażu ogrodzenia;;techniczna;;
+/kalkulatory/ogrodzenia-betonowe;kalkulator;Kalkulator ogrodzeń betonowych;;techniczna;;
+/kalkulatory/ogrodzenia-palisadowe;kalkulator;Kalkulator ogrodzeń palisadowych;;techniczna;;
+/kalkulatory/ogrodzenia-panelowe;kalkulator;Kalkulator ogrodzeń panelowych;;techniczna;;
+/kalkulatory/panele-i-slupki;kalkulator;Kalkulator liczby paneli i słupków;;techniczna;;
+/konfigurator;informacyjna;Konfigurator ogrodzeń 3D;;techniczna;;
+/konfigurator/bramy;konfigurator;Konfigurator bram wjazdowych 3D;;techniczna;;
+/konfigurator/grzebieniowe;konfigurator;Konfigurator ogrodzeń grzebieniowych;;techniczna;;
+/konfigurator/joniec;konfigurator;Konfigurator ogrodzeń JONIEC;;techniczna;;
+/konfigurator/palisadowe;konfigurator;Konfigurator ogrodzeń palisadowych 3D;;techniczna;;
+/konfigurator/panelowe;konfigurator;Konfigurator ogrodzeń panelowych 3D;;techniczna;;
+/kontakt;informacyjna;Kontakt i zamówienie pomiaru;;techniczna;;
+/kontrola-wjazdu;usługa;Szlabany, wideodomofony i monitoring wejścia;Szlabany, Wideodomofony, Monitoring;usługowa;;kontrola-wjazdu
+/miejscowosci/biala-piska;miejscowość;Ogrodzenia Biała Piska;Produkcja ogrodzeń stalowych na wymiar, dojazd na pomiar Biała Piska;lokalna;Biała Piska;produkcja-ogrodzen
+/miejscowosci/bialystok;miejscowość;Ogrodzenia Białystok;Montaż ogrodzeń, bram i furtek, dojazd na pomiar Białystok;lokalna;Białystok;montaz-ogrodzen
+/miejscowosci/bialystok/automatyka-bramowa;miasto + usługa;Automatyka bramowa w Białymstoku;Automatyka bramowa i napędy do bram, dojazd na pomiar Białystok;lokalno-usługowa;Białystok;automatyka-bramowa
+/miejscowosci/ciechanowiec;miejscowość;Ogrodzenia Ciechanowiec;Produkcja ogrodzeń stalowych na wymiar, dojazd na pomiar Ciechanowiec;lokalna;Ciechanowiec;produkcja-ogrodzen
+/miejscowosci/czyzew;miejscowość;Ogrodzenia Czyżew;Automatyka bramowa i napędy do bram, dojazd na pomiar Czyżew;lokalna;Czyżew;automatyka-bramowa
+/miejscowosci/elk;miejscowość;Ogrodzenia Ełk;Produkcja ogrodzeń stalowych na wymiar, dojazd na pomiar Ełk;lokalna;Ełk;produkcja-ogrodzen
+/miejscowosci/goniadz;miejscowość;Ogrodzenia Goniądz;Ogrodzenia betonowe i pełne wypełnienia, dojazd na pomiar Goniądz;lokalna;Goniądz;ogrodzenia-betonowe
+/miejscowosci/grajewo;miejscowość;Ogrodzenia Grajewo;Ogrodzenia przemysłowe dla firm, dojazd na pomiar Grajewo;lokalna;Grajewo;ogrodzenia-przemyslowe
+/miejscowosci/grajewo/bramy-przesuwne;miasto + usługa;Bramy przesuwne w Grajewie;Bramy przesuwne na wymiar, dojazd na pomiar Grajewo;lokalno-usługowa;Grajewo;bramy-przesuwne
+/miejscowosci/jedwabne;miejscowość;Ogrodzenia Jedwabne;Montaż ogrodzeń, bram i furtek, dojazd na pomiar Jedwabne;lokalna;Jedwabne;montaz-ogrodzen
+/miejscowosci/kolno;miejscowość;Ogrodzenia Kolno;Ogrodzenia frontowe z bramą i furtką, dojazd na pomiar Kolno;lokalna;Kolno;ogrodzenia-frontowe
+/miejscowosci/kolno/ogrodzenia-joniec;miasto + usługa;Ogrodzenia JONIEC w Kolnie;Ogrodzenia modułowe JONIEC, dojazd na pomiar Kolno;lokalno-usługowa;Kolno;ogrodzenia-joniec
+/miejscowosci/lapy;miejscowość;Ogrodzenia Łapy;Ogrodzenia palisadowe na wymiar, dojazd na pomiar Łapy;lokalna;Łapy;ogrodzenia-palisadowe
+/miejscowosci/lomza;miejscowość;Pomiar ogrodzenia Łomża;Montaż ogrodzeń, bram i furtek, dojazd na pomiar Łomża;lokalna;Łomża;montaz-ogrodzen
+/miejscowosci/lomza/wideodomofony;miasto + usługa;Wideodomofony w Łomży;Wideodomofony do furtek i wejść, dojazd na pomiar Łomża;lokalno-usługowa;Łomża;wideodomofony
+/miejscowosci/makow-mazowiecki;miejscowość;Ogrodzenia Maków Mazowiecki;Fundamenty i podmurówki pod ogrodzenia, dojazd na pomiar Maków Mazowiecki;lokalna;Maków Mazowiecki;fundamenty-pod-ogrodzenia
+/miejscowosci/miastkowo;miejscowość;Ogrodzenia Miastkowo;Ogrodzenia panelowe 2D i 3D, dojazd na pomiar Miastkowo;lokalna;Miastkowo;ogrodzenia-panelowe
+/miejscowosci/monki;miejscowość;Ogrodzenia Mońki;Szlabany, wideodomofony i monitoring wejścia, dojazd na pomiar Mońki;lokalna;Mońki;kontrola-wjazdu
+/miejscowosci/myszyniec;miejscowość;Ogrodzenia Myszyniec;Ogrodzenia frontowe z bramą i furtką, dojazd na pomiar Myszyniec;lokalna;Myszyniec;ogrodzenia-frontowe
+/miejscowosci/nowogrod;miejscowość;Ogrodzenia Nowogród;Ogrodzenia modułowe JONIEC, dojazd na pomiar Nowogród;lokalna;Nowogród;ogrodzenia-joniec
+/miejscowosci/ostroleka;miejscowość;Ogrodzenia Ostrołęka;Bramy przesuwne na wymiar, dojazd na pomiar Ostrołęka;lokalna;Ostrołęka;bramy-przesuwne
+/miejscowosci/ostroleka/monitoring;miasto + usługa;Monitoring w Ostrołęce;Monitoring posesji i wjazdu, dojazd na pomiar Ostrołęka;lokalno-usługowa;Ostrołęka;monitoring
+/miejscowosci/ostroleka/ogrodzenia-panelowe;miasto + usługa;Ogrodzenia panelowe w Ostrołęce;Ogrodzenia panelowe 2D i 3D, dojazd na pomiar Ostrołęka;lokalno-usługowa;Ostrołęka;ogrodzenia-panelowe
+/miejscowosci/ostrow-mazowiecka;miejscowość;Ogrodzenia Ostrów Mazowiecka;Bramy dwuskrzydłowe na wymiar, dojazd na pomiar Ostrów Mazowiecka;lokalna;Ostrów Mazowiecka;bramy-dwuskrzydlowe
+/miejscowosci/piatnica;miejscowość;Ogrodzenia Piątnica;Furtki na wymiar do ogrodzeń i bram, dojazd na pomiar Piątnica;lokalna;Piątnica;furtki-na-wymiar
+/miejscowosci/pisz;miejscowość;Ogrodzenia Pisz;Ogrodzenia żaluzjowe i bramy z lamelami, dojazd na pomiar Pisz;lokalna;Pisz;ogrodzenia-zaluzjowe
+/miejscowosci/rozan;miejscowość;Ogrodzenia Różan;Bramy dwuskrzydłowe na wymiar, dojazd na pomiar Różan;lokalna;Różan;bramy-dwuskrzydlowe
+/miejscowosci/rutki-kossaki;miejscowość;Ogrodzenia Rutki-Kossaki;Ogrodzenia panelowe 2D i 3D, dojazd na pomiar Rutki-Kossaki;lokalna;Rutki-Kossaki;ogrodzenia-panelowe
+/miejscowosci/sniadowo;miejscowość;Ogrodzenia Śniadowo;Bramy przesuwne na wymiar, dojazd na pomiar Śniadowo;lokalna;Śniadowo;bramy-przesuwne
+/miejscowosci/stawiski;miejscowość;Ogrodzenia Stawiski;Furtki na wymiar do ogrodzeń i bram, dojazd na pomiar Stawiski;lokalna;Stawiski;furtki-na-wymiar
+/miejscowosci/szczuczyn;miejscowość;Ogrodzenia Szczuczyn;Ogrodzenia panelowe 2D i 3D, dojazd na pomiar Szczuczyn;lokalna;Szczuczyn;ogrodzenia-panelowe
+/miejscowosci/szczytno;miejscowość;Ogrodzenia Szczytno;Ogrodzenia panelowe 2D i 3D, dojazd na pomiar Szczytno;lokalna;Szczytno;ogrodzenia-panelowe
+/miejscowosci/tykocin;miejscowość;Ogrodzenia Tykocin;Ogrodzenia frontowe z bramą i furtką, dojazd na pomiar Tykocin;lokalna;Tykocin;ogrodzenia-frontowe
+/miejscowosci/wizna;miejscowość;Ogrodzenia Wizna;Fundamenty i podmurówki pod ogrodzenia, dojazd na pomiar Wizna;lokalna;Wizna;fundamenty-pod-ogrodzenia
+/miejscowosci/wysokie-mazowieckie;miejscowość;Ogrodzenia Wysokie Mazowieckie;Fundamenty i podmurówki pod ogrodzenia, dojazd na pomiar Wysokie Mazowieckie;lokalna;Wysokie Mazowieckie;fundamenty-pod-ogrodzenia
+/miejscowosci/wyszkow;miejscowość;Ogrodzenia Wyszków;Montaż ogrodzeń, bram i furtek, dojazd na pomiar Wyszków;lokalna;Wyszków;montaz-ogrodzen
+/miejscowosci/zambrow;miejscowość;Ogrodzenia Zambrów;Ogrodzenia panelowe 2D i 3D, dojazd na pomiar Zambrów;lokalna;Zambrów;ogrodzenia-panelowe
+/miejscowosci/zambrow/ogrodzenia-palisadowe;miasto + usługa;Ogrodzenia palisadowe w Zambrowie;Ogrodzenia palisadowe na wymiar, dojazd na pomiar Zambrów;lokalno-usługowa;Zambrów;ogrodzenia-palisadowe
+/miejscowosci/zambrow/ogrodzenia-panelowe;miasto + usługa;Ogrodzenia panelowe w Zambrowie;Ogrodzenia panelowe 2D i 3D, dojazd na pomiar Zambrów;lokalno-usługowa;Zambrów;ogrodzenia-panelowe
+/monitoring;usługa;Monitoring posesji i wjazdu;Kadry w dzień i nocą, Zapis lokalny, Strefy prywatności;usługowa;;monitoring
+/monitoring-bcs;usługa;Monitoring BCS · kamery i stanowisko odczytu;Odczyt zapisu, Kadr i oświetlenie, Zachowanie po przerwie zasilania;usługowa;;monitoring-bcs
+/monitoring-dahua;usługa;Monitoring Dahua · dobór rejestratora i składowanie nagrań;Katalog rejestratorów NVR, Zapis ciągły lub zdarzeniowy, Rozbudowa;usługowa;;monitoring-dahua
+/monitoring-hikvision;usługa;Monitoring Hikvision · lokalny zapis i zdalny dostęp;Stanowisko lokalne, Dostęp zdalny, Role i odzyskiwanie dostępu;usługowa;;monitoring-hikvision
+/montaz-ogrodzen;usługa;Montaż ogrodzeń, bram i furtek;Montaż od podstaw, Modernizacja istniejącej linii, Odbiór;usługowa;;montaz-ogrodzen
+/napedy-do-bram;usługa;Napędy do bram przesuwnych i skrzydłowych;Motoreduktor do przesuwnej, Siłownik do skrzydłowej, Elementy zestawu;usługowa;;napedy-do-bram
+/obszar-dzialania;informacyjna;Obszar działania i dojazd na pomiar;;techniczna;;
+/ogrodzenia-betonowe;usługa;Ogrodzenia betonowe i pełne wypełnienia;Płyty prefabrykowane, Bloczki modułowe, Podłoże i wysokość;usługowa;;ogrodzenia-betonowe
+/ogrodzenia-frontowe;usługa;Ogrodzenia frontowe z bramą i furtką;Palisada i grzebień, Żaluzja lub tło murowane, Wyposażenie wejścia;usługowa;;ogrodzenia-frontowe
+/ogrodzenia-grzebieniowe;usługa;Ogrodzenia grzebieniowe bez górnej poprzeczki;Dolna belka widoczna, Mocowanie ukryte, Stal i JONIEC;usługowa;;ogrodzenia-grzebieniowe
+/ogrodzenia-joniec;usługa;Ogrodzenia modułowe JONIEC;Słupki i daszki, Podmurówka i mur pełny, Wypełnienie;usługowa;;ogrodzenia-joniec
+/ogrodzenia-palisadowe;usługa;Ogrodzenia palisadowe na wymiar;Profile poziome, Profile pionowe, Kolor i podparcie;usługowa;;ogrodzenia-palisadowe
+/ogrodzenia-palisadowe-pionowe;usługa;Ogrodzenia palisadowe pionowe na wymiar;Styk z podporą, Wąskie przęsła, Narożnik;usługowa;;ogrodzenia-palisadowe-pionowe
+/ogrodzenia-palisadowe-poziome;usługa;Ogrodzenia palisadowe poziome na wymiar;Lico profilu, Górna linia, Połączenie z wjazdem;usługowa;;ogrodzenia-palisadowe-poziome
+/ogrodzenia-panelowe;usługa;Ogrodzenia panelowe 2D i 3D;Panele 3D, Panele 2D, Podmurówka;usługowa;;ogrodzenia-panelowe
+/ogrodzenia-panelowe-2d;usługa;Ogrodzenia panelowe 2D z podwójnym drutem;Dobór drutu, Podpory, Granice odcinka;usługowa;;ogrodzenia-panelowe-2d
+/ogrodzenia-panelowe-3d;usługa;Ogrodzenia panelowe 3D z przetłoczeniami;Wysokość panelu, Spadek działki, Strefa docinek;usługowa;;ogrodzenia-panelowe-3d
+/ogrodzenia-przemyslowe;usługa;Ogrodzenia przemysłowe dla firm;Panele i strefy wewnętrzne, Bramy i szlabany, Kontrola dostępu;usługowa;;ogrodzenia-przemyslowe
+/ogrodzenia-zaluzjowe;usługa;Ogrodzenia żaluzjowe i bramy z lamelami;Stopień osłony, Wjazd w tym samym układzie, Mocowania;usługowa;;ogrodzenia-zaluzjowe
+/planer-ogrodzenia;informacyjna;Planer ogrodzenia działki;;techniczna;;
+/poradniki;informacyjna;Poradniki o ogrodzeniach i bramach;;techniczna;;
+/poradniki/brama-przesuwna-czy-dwuskrzydlowa;poradnik;Brama przesuwna czy dwuskrzydłowa?;Zmierz światło przejazdu, Przesuwna potrzebuje miejsca obok wjazdu, Dwuskrzydłowa potrzebuje wolnego podjazdu;informacyjna;;
+/poradniki/co-sprawdzic-przy-odbiorze-ogrodzenia-i-automatyki;poradnik;Co sprawdzić przy odbiorze ogrodzenia i automatyki?;Porównaj stan ze szkicem i zakresem, Odbierz wjazd razem z instalatorem, Zapisz dane do późniejszego serwisu;informacyjna;;
+/poradniki/ile-kosztuje-ogrodzenie-dzialki;poradnik;Ile kosztuje ogrodzenie działki? Budżet od boków po wjazd;Najpierw zakres, potem stawka, Przykład działki 20 × 30 m, Porównaj zakres robót na tej samej podstawie;informacyjna;;
+/poradniki/jak-obliczyc-ilosc-betonu;poradnik;Jak obliczyć ilość betonu na ogrodzenie?;Zbierz wymiary gotowego przekroju, Przykład dwóch niezależnych objętości, Skąd wziąć dane o komorach;informacyjna;;
+/poradniki/jak-obliczyc-liczbe-bloczkow-joniec;poradnik;Jak obliczyć liczbę bloczków JONIEC?;Słupki licz warstwami, murek długością, Arytmetyka jednej warstwy, Dodaj zakończenia i odpad według rysunku;informacyjna;;
+/poradniki/jak-oszacowac-cykle-pracy-napedu-w-domu-i-firmie;poradnik;Jak dobrać napęd do bramy? Geometria, masa i cykle pracy;Dane napędu zależą od typu bramy, Policz cykle w realnej kolejności, Sprawdź wejścia sterujące i osprzęt;informacyjna;;
+/poradniki/jak-porownac-oferty-wykonawcow;poradnik;Jak porównać oferty wykonawców ogrodzenia?;Poproś o rozbicie zakresu, Przykład dwóch sum o innym zakresie, Ustal warunki odbioru i zmiany zakresu;informacyjna;;
+/poradniki/jak-przygotowac-fundament-ogrodzenia;poradnik;Przygotowanie fundamentu ogrodzenia i niezależnej podstawy bramy;Przekrój dopasuj do konstrukcji, Przenieś rzędne na plan robót, Odbierz dokumentację przed zalaniem;informacyjna;;
+/poradniki/jak-przygotowac-pomiar-przed-wykonaniem-fundamentow;poradnik;Jak przygotować pomiar przed wykonaniem fundamentów?;Ustal wspólny punkt odniesienia, Oddziel osie od światła, Umieść wyposażenie na planie;informacyjna;;
+/poradniki/jak-rozplanowac-ogrodzenie-calej-dzialki;poradnik;Jak rozplanować ogrodzenie całej działki?;Przenieś punkty z granicy do rzutu, Ustal wjazd, zanim policzysz przęsła, Sprawdź łączenia różnych systemów;informacyjna;;
+/poradniki/jak-rozplanowac-przeciwwage-przed-montazem-furtki;poradnik;Jak rozplanować przeciwwagę przed montażem furtki?;Narysuj oba położenia skrzydła, Zostaw niezależne przejście, Porównaj wynik przed zamówieniem;informacyjna;;
+/poradniki/jak-wybrac-wideodomofon;poradnik;Jak wybrać wideodomofon do furtki i bramy?;Wybierz zakres obsługi, zanim wskażesz model, Przykład wejścia z dwiema funkcjami, Przetestuj po zmroku;informacyjna;;
+/poradniki/jak-wybrac-wysokosc-ogrodzenia;poradnik;Jak wybrać wysokość ogrodzenia od ulicy i ogrodu?;Wysokość panelu i całej linii, Porównaj linię wzroku na szkicu, Uzgodnij wysokość z wjazdem;informacyjna;;
+/poradniki/jak-wyznaczyc-pole-obserwacji-wjazdu-na-planie-dzialki;poradnik;Monitoring posesji: jak rozplanować kamery przy wjeździe?;Przypisz zadanie do każdego kadru, Przykład dwóch punktów obserwacji, Ustal zapis i granice widoczności;informacyjna;;
+/poradniki/jak-zmierzyc-swiatlo-pol-pod-palisade-na-wymiar;poradnik;Jak zmierzyć światło pól pod ogrodzenie na wymiar?;Zacznij od oznaczeń, Dwa pomiary na jedno pole, Uzgodnij wymiary do produkcji;informacyjna;;
+/poradniki/koszt-ogrodzenia-panelowego-25-50-100-metrow;poradnik;Koszt 25, 50 i 100 m ogrodzenia panelowego;Przy porównaniu zachowaj tę samą geometrię, Podpory rosną inaczej niż liczba przęseł, Dlaczego 100 m nie wyniesie zawsze dwa razy tyle co 50 m?;informacyjna;;
+/poradniki/koszt-przygotowania-terenu-przy-istniejacym-ogrodzeniu;poradnik;Koszt przygotowania terenu przy istniejącym ogrodzeniu;Policz elementy według rodzaju, Przygotuj orientacyjny przedmiar, Porównaj taki sam zakres ofert;informacyjna;;
+/poradniki/ogrodzenie-grzebieniowe-rozstaw-i-podparcie;poradnik;Ogrodzenie grzebieniowe: rozstaw, podparcie i prześwit;Jak czytać prześwit, Grubość optyczna i usztywnienie, Co zamówić po pomiarze;informacyjna;;
+/poradniki/ogrodzenie-palisadowe-czy-panelowe;poradnik;Palisada czy panele? Dobór ogrodzenia do dwóch boków posesji;Porównaj role poszczególnych boków, Sprawdź przejście między technologiami, Co porównać w ofercie;informacyjna;;
+/poradniki/ogrodzenie-zaluzjowe-a-prywatnosc;poradnik;Ogrodzenie żaluzjowe a prywatność przy różnicy poziomów;Porównaj trzy kierunki obserwacji, Przykład tarasu powyżej chodnika, Utrzymanie i obciążenia;informacyjna;;
+/poradniki/panele-2d-i-3d-przy-dlugiej-granicy-dzialki;poradnik;Panele 2D i 3D przy długiej granicy działki;Porównaj całe pole, nie samą grubość drutu, Co zmieni jeden nietypowy narożnik, Próba układu przed zamówieniem;informacyjna;;
+/poradniki/panele-i-slupki;poradnik;Ile paneli i słupków zamówić?;Zacznij od linii słupków, Zaokrąglaj dla każdego odcinka, Sprawdź wymiary systemu;informacyjna;;
+/poradniki/prefabrykat-betonowy-i-murowany-cokol-pod-metalowe-przeslo;poradnik;Podmurówka czy ogrodzenie bez cokołu?;Zacznij od funkcji cokołu, Spadek zmienia decyzję w kilku miejscach, Kiedy potrzebna jest osobna konstrukcja;informacyjna;;
+/poradniki/przewody-do-elektrozaczepu-i-panelu-przed-murowaniem-slupka;poradnik;Przewody przy wjeździe: przygotowanie przed brukowaniem i murowaniem;Wypisz punkty przyłączeniowe, Przykład wspólnego przejścia pod podjazdem, Weryfikacja przed oddaniem robót;informacyjna;;
+/poradniki/przygotowanie-terenu;poradnik;Jak przygotować teren pod ogrodzenie?;Sprawdź granice i instalacje, Określ docelowy poziom gruntu, Zaplanuj dojazd i kolejność prac;informacyjna;;
+/poradniki/roma-horizon-przedmiar-frontu;poradnik;ROMA Horizon: przedmiar frontu 16 m z bramą i furtką;Zamroź światła otworów, Podziel elementy na grupy, Odczytaj geometrię przed zamówieniem;informacyjna;;
+/produkcja-ogrodzen;usługa;Produkcja ogrodzeń stalowych na wymiar;Dokumentacja wymiarów, Wykończenie, Wspólny rysunek wjazdu;usługowa;;produkcja-ogrodzen
+/realizacje;informacyjna;Realizacje ogrodzeń i bram;;techniczna;;
+/realizacje/brama-jasne-bloczki;realizacja;Ciemna brama żaluzjowa między jasnymi słupkami;;porównawcza;;brama
+/realizacje/brama-z-poziomych-profili;realizacja;Grafitowa brama o pełnym poziomym wypełnieniu;;porównawcza;;brama
+/realizacje/brama-z-przeciwwaga;realizacja;Brama przesuwna z widoczną przeciwwagą;;porównawcza;;brama
+/realizacje/ciemna-brama-furtka;realizacja;Brama i furtka w ogrodzeniu z fakturowanymi słupkami;;porównawcza;;brama
+/realizacje/front-podmurka-brazowa;realizacja;Przęsła poziome i bloczki przy froncie posesji;;porównawcza;;ogrodzenie
+/realizacje/furtka-murek-brazowy;realizacja;Grafitowa furtka wśród brązowych bloczków;;porównawcza;;furtka
+/realizacje/furtka-na-murku;realizacja;Furtka żaluzjowa w jasnej zabudowie;;porównawcza;;furtka
+/realizacje/furtka-przy-wykonczeniu-kamiennym;realizacja;Ciemna furtka przy jasnym słupku z domofonem;;porównawcza;;furtka
+/realizacje/mur-kamienny-i-brama;realizacja;Front z jasnych bloczków, ciemnym wjazdem i furtką;;porównawcza;;brama
+/realizacje/palisada-mur-grafitowy;realizacja;Antracytowa palisada z grafitowymi słupkami;;porównawcza;;ogrodzenie
+/realizacje/palisada-murek-jasny;realizacja;Palisada pozioma z jasnym murkiem;;porównawcza;;ogrodzenie
+/realizacje/palisada-od-ogrodu;realizacja;Ciemne przęsła palisadowe widziane od strony ogrodu;;porównawcza;;ogrodzenie
+/realizacje/palisada-przy-chodniku;realizacja;Palisadowa brama przy murku z bloczków;;porównawcza;;brama
+/realizacje/pionowe-profile-wjazdu;realizacja;Ciemna brama z pionowymi profilami;;porównawcza;;brama
+/realizacje/przesla-na-fakturowanej-podmurce;realizacja;Przęsła poziome na podmurówce z fakturą kamienia;;porównawcza;;ogrodzenie
+/realizacje/wideodomofon-w-slupku;realizacja;Wideodomofon osadzony w jasnym słupku;;porównawcza;;wideodomofon
+/realizacje/zaluzja-przy-podjezdzie;realizacja;Ciemne ogrodzenie żaluzjowe przy podjeździe;;porównawcza;;ogrodzenie
+/realizacje/zaluzja-slupki-szare;realizacja;Żaluzja między szarymi słupkami;;porównawcza;;ogrodzenie
+/serwis-bram;usługa;Serwis bram i automatyki;Mechanika, Automatyka, Bezpieczeństwo;usługowa;;serwis-bram
+/szlabany;usługa;Szlabany do parkingów i wjazdów firmowych;Przejazd i ramię, Tryby dostępu, Wykrywanie pojazdu;usługowa;;szlabany
+/uslugi;informacyjna;Usługi ogrodzeniowe i bramowe;;techniczna;;
+/wideodomofony;usługa;Wideodomofony do furtek i wejść;Jedna lub kilka stacji wewnętrznych, Montaż natynkowy lub wpuszczany, Otwarcie furtki i bramy;usługowa;;wideodomofony
+/wideodomofony-vidos;usługa;Wideodomofony Vidos · dobór stacji i sterowania;Połączenie stacji z monitorem, Obsługa zdalna, Sygnał otwierania;usługowa;;wideodomofony-vidos

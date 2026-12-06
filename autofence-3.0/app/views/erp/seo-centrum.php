@@ -1,7 +1,7 @@
 <?php
 $seoTabs = ['pulpit'=>'Pulpit SEO','strony'=>'Podstrony i meta tagi','uslugi'=>'Usługi','poradniki'=>'Poradniki','produkty'=>'Produkty',
     'miejscowosci'=>'Miejscowości','uslugi-lokalne'=>'Miasto + usługa','realizacje'=>'Realizacje','przekierowania'=>'Przekierowania',
-    'mapy'=>'Canonical, sitemap i schema','frazy'=>'Słowa kluczowe','audyt'=>'Linkowanie i błędy 404',
+    'jakosc'=>'Jakość treści','mapy'=>'Canonical, sitemap i schema','frazy'=>'Słowa kluczowe','audyt'=>'Linkowanie i błędy 404',
     'search-console'=>'Search Console','cennik'=>'Stawki publiczne','indeksowanie'=>'Indeksowanie'];
 if (in_array('1010.5',$versions,true)) $seoTabs['redakcja'] = 'Redakcja poradników';
 if (in_array('1008.5',$versions,true)) $seoTabs['analityka'] = 'Analityka i źródła';
@@ -13,6 +13,7 @@ if (!isset($seoTabs[$seoTab])) $seoTab = 'pulpit';
     <?php foreach ($seoTabs as $key=>$label): ?><a class="af-quiet" href="<?= e(salesUrl('seo-centrum',['sekcja'=>$key])) ?>" <?= $key===$seoTab?'aria-current="page"':'' ?>><?= e($label) ?></a><?php endforeach; ?>
 </nav>
 <?php
+if ($seoTab === 'jakosc') { require __DIR__.'/seo-quality.php'; return; }
 if ($seoTab === 'redakcja') { require __DIR__.'/seo-articles.php'; return; }
 if ($seoTab === 'uslugi-lokalne' && in_array('1008.3',$versions,true)) { require __DIR__.'/seo-local-services.php'; return; }
 if ($seoTab === 'miejscowosci' && in_array('1008.3',$versions,true)) { require __DIR__.'/seo-locations.php'; return; }

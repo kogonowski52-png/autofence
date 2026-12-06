@@ -1,0 +1,19 @@
+Źródło albo przypadek testowy;Cel;HTTP w kopii QA;Cel HTTP w kopii QA;Liczba przejść;Odczyt domeny przed wydaniem
+/ogrodzenia-lomza;https://autofence.pl/;301;200;1;404
+/ogrodzenia-panelowe-ogrodzenia-lomza;https://autofence.pl/ogrodzenia-panelowe;301;200;1;404
+/ogrodzenia-joniec-ogrodzenia-lomza;https://autofence.pl/ogrodzenia-joniec;301;200;1;404
+/wideodomofony-ogrodzenia-lomza;https://autofence.pl/miejscowosci/lomza/wideodomofony;301;200;1;404
+/ogrodzenia-wizna;https://autofence.pl/miejscowosci/wizna;301;200;1;404
+/oferta;https://autofence.pl/uslugi;301;200;1;404
+/index.php;https://autofence.pl/;301;200;1;
+/katalog/;https://autofence.pl/katalog;301;200;1;
+/robots.txt/;https://autofence.pl/robots.txt;301;200;1;
+/sitemap.xml/;https://autofence.pl/sitemap.xml;301;200;1;
+/sitemap-uslugi.xml/;https://autofence.pl/sitemap-uslugi.xml;301;200;1;
+/sitemap-poradniki.xml/;https://autofence.pl/sitemap-poradniki.xml;301;200;1;
+/sitemap-produkty.xml/;https://autofence.pl/sitemap-produkty.xml;301;200;1;
+/sitemap-realizacje.xml/;https://autofence.pl/sitemap-realizacje.xml;301;200;1;
+/sitemap-miejscowosci.xml/;https://autofence.pl/sitemap-miejscowosci.xml;301;200;1;
+/sitemap-uslugi-lokalne.xml/;https://autofence.pl/sitemap-uslugi-lokalne.xml;301;200;1;
+https://www.autofence.pl/monitoring;https://autofence.pl/monitoring;301;200;1;
+http://autofence.pl/monitoring;https://autofence.pl/monitoring;301;200;1;

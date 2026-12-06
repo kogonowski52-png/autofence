@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SEO_PAGE_LIMITS = ['title'=>140,'description'=>300,'heading'=>140,'lead'=>600,'body'=>4200,'related_label'=>120];
+const SEO_PAGE_LIMITS = ['title'=>140,'description'=>300,'heading'=>140,'lead'=>600,'body'=>4200,'related_label'=>120,'keyword'=>120,'secondary'=>320];
 
 function seoManagedPages(?CatalogStore $catalog): array
 {
@@ -58,6 +58,11 @@ function seoSavePage(PDO $db, array $config, int $actor, array $post, bool $rest
             $content = [];
             foreach (SEO_PAGE_LIMITS as $field=>$limit) $content[$field] = seoEditorialText($post,$field,$limit);
             foreach (['canonical','related'] as $field) $content[$field] = catalogText($post,$field,240);
+            $intent = catalogText($post,'intent',35);
+            if ($intent !== '' && !in_array($intent,['zakupowa','usługowa','lokalna','lokalno-usługowa','informacyjna','porównawcza','techniczna'],true)) {
+                throw new DomainException('Wybierz prawidłową intencję wyszukiwania.');
+            }
+            $content['intent'] = $intent;
             $content['noindex'] = ($post['noindex'] ?? '') === '1';
             $content = array_filter($content, static fn($value): bool => $value !== '' && $value !== false);
         }
@@ -72,6 +77,16 @@ function seoSavePage(PDO $db, array $config, int $actor, array $post, bool $rest
         }
         if ($path === '/' && !empty($content['canonical'])) throw new DomainException('Strona główna używa kanonicznego adresu domeny.');
         if ($content === $existing) return $path;
+        if (empty($content['canonical']) && empty($content['noindex']) && isset($config['seo_quality_corpus'])) {
+            $candidate = ($config['seo_quality_corpus'])()[$path] ?? null;
+            if ($candidate) {
+                foreach (['title','description','heading','keyword','secondary','intent'] as $name) {
+                    if (!empty($content[$name])) $candidate[$name] = $content[$name];
+                }
+                if (!empty($content['body'])) $candidate['sections']['Treść redakcyjna'] = $content['body'];
+                seoQualityAssert($config,$path,$candidate,false);
+            }
+        }
         if (!isset($rules[$path])) {
             salesQuery($db,'INSERT INTO af_seo_revisions(path,payload,changed_by) VALUES (?,?,?)',
                 [$path,json_encode([],JSON_THROW_ON_ERROR),$actor]);

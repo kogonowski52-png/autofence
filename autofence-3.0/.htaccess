@@ -1,6 +1,10 @@
 RewriteEngine On
 RewriteRule ^(?:app|config|database|storage|docs|tests)(?:/|$) - [F,NC]
 RewriteRule ^(?:README\.md|router\.php|\.) - [F,NC]
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteCond %{HTTP_HOST} ^(?:www\.)?autofence\.pl(?::80)?$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://autofence.pl%{REQUEST_URI} [R=301,L]
 RewriteRule ^index\.php$ - [L]
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^public/assets/[a-zA-Z0-9._-]+\.(?:css|js|svg|webp|woff2|ttf)$ - [L]

@@ -76,15 +76,29 @@ $automation = [
     'bft'=>['BFT', 'Modernizacja sterowania istniejącą bramą', 'Przy wymianie przygotuj zdjęcie tabliczki napędu, listę akcesoriów i opis wejść centrali używanych do sterowania. Zmierz wolne miejsce na montaż i serwis.', 'Czy można wymienić samą centralę?', 'Diagnostyka obejmuje silnik, czujniki i zabezpieczenia. Centralę dobiera się według zgodności z konkretnymi elementami i sposobem działania bramy.'],
     'elektrobim'=>['Elektrobim', 'Komplet napędu i akcesoriów do bramy posesyjnej', 'Jeżeli rozważasz gotowy komplet, sprawdź elementy mocujące, zasilanie i możliwość obsługi awaryjnej przy zaniku prądu. Przekaż zdjęcia aktualnego wjazdu.', 'Co sprawdzić przed wyborem zestawu?', 'Porównaj zawartość zestawu z geometrią bramy oraz zaplanowanym sterowaniem i zabezpieczeniami. Osprzęt może wymagać osobnego zamówienia.'],
 ];
+$automationPreparation = [
+    'came'=>['Na schemacie wejścia rozdziel nadajniki mieszkańców i sterowanie gościnne. Jeśli instalacja ma kilka odbiorników, ustal, który obsługuje poszczególne polecenia.', 'W wycenie uwzględnij liczbę użytkowników i urządzeń, które mają zostać sparowane. Wymiana niezgodnego odbiornika zmienia zakres modernizacji.'],
+    'nice'=>['Przymierz miejsce uchwytów do istniejącej podpory, uwzględniając kierunek otwarcia. Przed zamówieniem sprawdź pozycję mocowań w instrukcji wybranego siłownika.', 'Podaj fotografie obu podpór i wymiary od zawiasów do krawędzi. Dostosowanie uchwytów i doprowadzenie przewodu są odrębnymi pozycjami wyceny.'],
+    'faac'=>['Sprawdź, czy skrzydło porusza się powtarzalnie i bez przycięć. Przy wjeździe dla kilku użytkowników uzgodnij sposób sprawdzenia działania w okresie największego ruchu.', 'Rozpiska powinna obejmować natężenie pracy i sposób awaryjnego dostępu. Przy wspólnym wjeździe podaj liczbę pilotów lub innych uprawnień.'],
+    'bft'=>['Przed wymianą udokumentuj obecne sterowanie oraz urządzenia zabezpieczające. Ustal, które funkcje muszą wrócić pierwszego dnia po uruchomieniu.', 'W kosztorysie oddziel diagnostykę od wymiany elementów. Przekaż, które wejścia sterujące są zajęte i jak użytkownicy otwierają bramę.'],
+    'elektrobim'=>['Przed zamówieniem kompletu porównaj zawartość z listą potrzebnych elementów. Potwierdź dostęp do awaryjnego zwolnienia, zwłaszcza gdy brama jest jedynym wejściem.', 'W wycenie oznacz oddzielnie brakujące zabezpieczenia i uchwyty. Podaj, czy doprowadzono już zasilanie i którędy można poprowadzić przewody sterujące.'],
+];
+$automationChecks = [
+    'came'=>'Po zaprogramowaniu przetestuj osobno każdy uzgodniony sposób otwierania i zachowanie w trybie awaryjnym.',
+    'nice'=>'Podczas odbioru porównaj końcowy kąt otwarcia i położenie stref ochronnych z projektem skrzydeł.',
+    'faac'=>'Próba odbiorowa powinna odwzorować kolejność przejazdów i sposób korzystania z wjazdu w godzinie szczytu.',
+    'bft'=>'Po modernizacji sprawdź osobno funkcje, które miały pozostać, w tym reakcję wjazdu na urządzenia ochronne.',
+    'elektrobim'=>'Przy odbiorze kompletnej instalacji zweryfikuj reakcję napędu na elementy ochronne przewidziane dla danego wjazdu.',
+];
 foreach ($automation as $brand=>[$name,$focus,$preparation,$question,$answer]) {
     $services['automatyka-bramowa-'.$brand] = [
         'Automatyka bramowa '.$name,
         $focus.' '.$name.'. Sprawdź dane potrzebne do montażu i wyceny.',
         $preparation,
         'real-brama-z-poziomych-profili', 'Przykładowy wjazd z bramą stalową',
-        [$focus=>$preparation, 'Bezpieczeństwo wjazdu'=>'Dopasuj urządzenia ochronne i uzgodnij próby odbiorowe po montażu.'],
-        'Przed montażem sprawdzamy płynność ruchu bramy, miejsca mocowań, zasilanie oraz dostęp do awaryjnego odblokowania.',
-        'Wyceniamy urządzenie, kompatybilny osprzęt, montaż i uruchomienie. Przekaż dane z pomiaru oraz listę elementów do zachowania.',
+        [$focus=>$preparation, 'Bezpieczeństwo wjazdu'=>$automationChecks[$brand]],
+        $automationPreparation[$brand][0],
+        $automationPreparation[$brand][1],
         $question, $answer, ['napedy'], [], '/konfigurator/bramy', '/kalkulatory/automatyka',
     ];
 }
