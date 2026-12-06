@@ -101,7 +101,7 @@ function seoPublicImage(mixed $value, ?CatalogStore $catalog): string
     return $extension && is_file(__DIR__.'/../../storage/catalog-media/'.substr($image, 7).'.'.$extension) ? $image : '';
 }
 
-function seoSitemapGroups(array $public, array $projects, ?CatalogStore $catalog, array $redirects, array $gone, array $cities = [], array $pages = [], array $local = []): array
+function seoSitemapGroups(array $public, array $projects, ?CatalogStore $catalog, array $redirects, array $gone, array $cities = [], array $pages = [], array $local = [], array $articleDates = []): array
 {
     $allowed = static fn(string $path): bool => seoPath($path) !== null && !seoProtected($path)
         && !array_key_exists($path, $redirects) && !in_array($path, $gone, true)
@@ -110,7 +110,7 @@ function seoSitemapGroups(array $public, array $projects, ?CatalogStore $catalog
     foreach ($public as $path) {
         if (!$allowed($path)) continue;
         $group = $path === '/poradniki' || str_starts_with($path,'/poradniki/') ? 'poradniki' : 'uslugi';
-        $groups[$group][$path] = null;
+        $groups[$group][$path] = $articleDates[$path] ?? null;
     }
     foreach ($catalog?->seoProducts() ?? [] as $path=>$product) {
         if (!$allowed($path)) continue;
@@ -200,8 +200,11 @@ function seoSchema(array $page, array $config, string $canonical, string $image)
         $schema[] = ['@type'=>'BreadcrumbList','@id'=>$canonical.'#nawigacja','itemListElement'=>$items];
     }
     if ($page['view'] === 'article') {
-        $schema[] = ['@type'=>'Article', '@id'=>$canonical.'#artykul', 'headline'=>$page['title'], 'description'=>$page['description'],
-            'image'=>[$image], 'author'=>['@id'=>$org], 'publisher'=>['@id'=>$org], 'mainEntityOfPage'=>['@id'=>$webPage['@id']]];
+        $record = ['@type'=>'Article', '@id'=>$canonical.'#artykul', 'headline'=>$page['title'], 'description'=>$page['description'],
+            'image'=>[$image], 'author'=>empty($page['article_author']) ? ['@id'=>$org] : ['@type'=>'Person','name'=>$page['article_author']],
+            'publisher'=>['@id'=>$org], 'mainEntityOfPage'=>['@id'=>$webPage['@id']]];
+        if (!empty($page['article_date'])) $record['dateModified'] = str_replace(' ','T',$page['article_date']).'+00:00';
+        $schema[] = $record;
     }
     if (!empty($page['service_schema'])) {
         $area = isset($page['service_area'])

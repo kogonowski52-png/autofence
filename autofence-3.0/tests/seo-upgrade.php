@@ -32,7 +32,7 @@ try {
     ]],salesSettings($db),1);
     salesStoreFile($db,['label'=>'zachowany.pdf','mime'=>'application/pdf','content'=>'%PDF- fixture'],$quote,1,'attachment');
     $versions = migrateDatabase($db);
-    upgradeCheck($versions===['1008','1008.2','1008.3','1008.4','1008.5','1008.6'], 'Build 1008 migration order changed.');
+    upgradeCheck($versions===['1008','1008.2','1008.3','1008.4','1008.5','1008.6','1010.5'], 'SEO migration order changed.');
     upgradeCheck(migrateDatabase($db)===[], 'The upgrade cannot be repeated safely.');
     upgradeCheck((int)$db->query('SELECT COUNT(*) FROM af_catalog_products')->fetchColumn()>=86, 'A catalog item was lost.');
     upgradeCheck(salesInquiry($db,$quote)['message']==='Dane zachowane w teście', 'The inquiry changed.');

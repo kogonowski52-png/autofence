@@ -31,6 +31,8 @@ require __DIR__ . '/app/seo/services.php';
 require __DIR__ . '/app/seo/prices.php';
 require __DIR__ . '/app/seo/locations.php';
 require __DIR__ . '/app/seo/local-services.php';
+require __DIR__ . '/app/seo/articles.php';
+require __DIR__ . '/app/seo/examples.php';
 require __DIR__ . '/app/seo/management.php';
 require __DIR__ . '/app/seo/search-console.php';
 require __DIR__ . '/app/seo/leads.php';
@@ -134,6 +136,12 @@ $towns = seoTowns($catalog);
 $townPaths = seoTownPaths($towns);
 $localRecords = seoLocalServiceRecords($catalogOptions);
 $localPages = seoLocalServicePages($localRecords,$towns);
+$articleRecords = seoArticleRecords($catalog,$articles);
+$articles = seoPublishedArticles($articleRecords,$articles);
+$articleDates = [];
+foreach ($articles as $slug=>$item) {
+    $articleDates['/poradniki/'.$slug] = max($item['updated_at'] ?? '',$item['publish_at'] ?? '') ?: null;
+}
 $config['seo_cities'] = array_column($towns,'name');
 $projectCategories=['palisadowe'=>'Palisadowe','zaluzjowe'=>'Żaluzjowe','murowane'=>'Murowane i mieszane'];
 $projectServices=['ogrodzenie'=>'Ogrodzenia','brama'=>'Bramy','furtka'=>'Furtki','wideodomofon'=>'Wideodomofony'];
@@ -174,7 +182,7 @@ foreach ($config['redirects'] as $source=>$unused) {
     if ($target !== null) $config['seo_redirects_active'][$source] = $target;
 }
 $config['seo_pages'] = seoManagedPages($catalog);
-$sitemap = static fn(array $pages = []): array => seoSitemapGroups($publicPaths,$projects,$catalog,$config['seo_redirects_active'],$config['gone'],$townPaths,$pages,$localPages);
+$sitemap = static fn(array $pages = []): array => seoSitemapGroups($publicPaths,$projects,$catalog,$config['seo_redirects_active'],$config['gone'],$townPaths,$pages,$localPages,$articleDates);
 if ($reading && $path === '/robots.txt') {
     header('Content-Type: text/plain; charset=UTF-8');
     echo seoRobots($config['seo_state']['index']);
@@ -338,7 +346,10 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
     $page = array_replace($page, ['view' => 'articles', 'title' => 'Poradniki o ogrodzeniach i bramach', 'description' => 'Sprawdź jak rozplanować przęsła, wybrać bramę i przygotować działkę do montażu.', 'crumbs' => [['Poradniki', $path]]]);
 } elseif (str_starts_with($path, '/poradniki/') && isset($articles[substr($path, 11)])) {
     $article = $articles[substr($path, 11)];
-    $page = array_replace($page, ['view' => 'article', 'title' => $article['title'], 'description' => $article['description'], 'image' => $article['image'] . '-640', 'crumbs' => [['Poradniki', '/poradniki'], [$article['title'], $path]]]);
+    $page = array_replace($page, ['view' => 'article', 'title' => $article['title'], 'description' => $article['description'], 'heading'=>($article['heading'] ?? '') ?: $article['title'],
+        'share_image'=>str_starts_with($article['image'],'/') ? $article['image'] : '/assets/'.$article['image'].'-640.webp',
+        'faqs'=>$article['faqs'] ?? [], 'article_author'=>$article['author'] ?? '',
+        'article_date'=>$articleDates[$path], 'crumbs' => [['Poradniki', '/poradniki'], [$article['title'], $path]]]);
 } elseif ($path === '/realizacje' || (str_starts_with($path,'/realizacje/') && isset($projects[substr($path,strlen('/realizacje/'))]))) {
     $project=$projects[substr($path,strlen('/realizacje/'))] ?? null;
     $name=$project ? $project['title'] : 'Realizacje ogrodzeń i bram';
@@ -379,6 +390,7 @@ if ($config['seo_state']['maintenance'] && !seoProtected($path)) {
                 if ($salesAdmin['responded']) return;
             } elseif ($salesEnabled&&(isset(SALES_MODULES[$module])||erpModuleReady($module,$admin['versions']))) {
                 if ($module === 'seo-centrum') {
+                    $config['seo_article_records'] = $articleRecords;
                     $config['seo_inventory'] = seoFlatInventory($sitemap());
                     $config['seo_index_inventory'] = seoFlatInventory($sitemap($config['seo_pages']));
                 }

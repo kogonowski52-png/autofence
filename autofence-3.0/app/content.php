@@ -72,7 +72,7 @@ $articles = [
         ],
         'link' => '/kalkulatory/montaz', 'action' => 'Oszacuj robociznę',
     ],
-] + (require __DIR__.'/seo/guides-1009.php');
+] + (require __DIR__.'/seo/guides-1009.php') + (require __DIR__.'/seo/guides-1010.php');
 
 $cards = [
     ['Ogrodzenia<br>panelowe', 'Ogrodzenia panelowe', 'mesh', 'panel', ['panelowe-2d', 'panelowe-3d']],

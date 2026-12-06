@@ -20,6 +20,8 @@
             <section class="tool-card"><h2>Przygotowanie i montaż</h2><p><?= e($service['installation']) ?></p><a class="text-link" href="/planer-ogrodzenia">Rozrysuj przebieg na działce <?= icon('arrow') ?></a></section>
             <section class="tool-card"><h2>Od czego zależy cena?</h2><p><?= e($service['pricing']) ?></p><a class="text-link" href="/cennik-ogrodzen">Sprawdź zakres i stawki <?= icon('arrow') ?></a></section>
         </div>
+        <?php if ($service['system']): require __DIR__.'/joniec-system-detail.php'; endif; ?>
+        <?php $examplesForContent = seoServiceExamples($service['slug']); require __DIR__.'/content-examples.php'; ?>
         <section class="tool-card">
             <h2>Dobierz rozwiązanie</h2>
             <?php $localOffers = array_filter($localPages, static fn(array $entry): bool => $entry['service'] === $service['slug']); ?>

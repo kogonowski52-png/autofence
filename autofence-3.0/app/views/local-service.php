@@ -19,6 +19,7 @@
                 <section class="tool-card"><h2><?= e($heading) ?></h2><p><?= e($text) ?></p></section>
             <?php endforeach; ?>
         </div>
+        <?php $examplesForContent = array_slice(seoServiceExamples($local['service']),0,1); require __DIR__.'/content-examples.php'; ?>
         <section class="tool-card">
             <h2>Dobór materiałów i konfiguracja</h2>
             <ul class="offer-link-list">

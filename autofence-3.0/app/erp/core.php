@@ -109,6 +109,13 @@ function erpDispatch(PDO $db, array $config, string $module, string $action, int
         } elseif ($action === 'erp-seo-rate' && erpMigrated($db, '1008.2')) {
             seoChangeRate($db, require __DIR__.'/../../config/pricing.php', $_POST, $actor);
             salesFlash('Zapisano ustawienie publikacji stawki.', salesUrl($module, ['sekcja'=>'cennik']));
+        } elseif ($action === 'erp-seo-article' && erpMigrated($db,'1010.5')) {
+            $slug = seoArticleSave($db,$config,$_POST,$actor,$config['seo_article_records']);
+            salesFlash('Zapisano poradnik.',salesUrl($module,['sekcja'=>'redakcja','tekst'=>$slug]).'#edytor-poradnika');
+        } elseif ($action === 'erp-seo-article-restore' && erpMigrated($db,'1010.5')) {
+            $slug = catalogRequireKey($_POST,'slug',90);
+            seoArticleRestore($db,$slug,salesId($_POST['revision']??null),$actor,$config['seo_article_records'][$slug] ?? []);
+            salesFlash('Przywrócono treść jako szkic.',salesUrl($module,['sekcja'=>'redakcja','tekst'=>$slug]).'#edytor-poradnika');
         } elseif ($action === 'erp-seo-local' && erpMigrated($db,'1008.3')) {
             $pair = salesAtomic($db,static fn(): string => seoLocalServiceSave($db,$config,$_POST));
             salesFlash('Zapisano usługę lokalną.',salesUrl($module,['sekcja'=>'uslugi-lokalne','para'=>$pair]).'#edycja-uslugi-lokalnej');

@@ -33,5 +33,5 @@
 </section>
 <section id="poradniki" class="home-section" aria-labelledby="articles-heading" data-reveal>
     <div class="section-heading"><div><h2 class="ruled" id="articles-heading">Najnowsze poradniki branżowe</h2><p>Praktyczne wskazówki przed wyborem ogrodzenia, zamówieniem materiałów i montażem.</p></div><a class="text-link" href="/poradniki">Wszystkie poradniki <?= icon('arrow') ?></a></div>
-    <?php require __DIR__ . '/article-cards.php'; ?>
+    <?php $listedArticles = array_slice(array_reverse($articles,true),0,3,true); require __DIR__ . '/article-cards.php'; unset($listedArticles); ?>
 </section>

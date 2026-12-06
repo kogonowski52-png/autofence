@@ -75,7 +75,8 @@ afAdminStart($module,CATALOG_ADMIN_MODULES[$module],$descriptions[$module]??'',$
             </nav><?php endif; ?>
             <?php if ($editing||isset($_GET['nowy'])):
                 $row=$editing??array_replace(catalogProductDefaults(),['category'=>$module==='zestawy'||$module==='uslugi'?$module:'panelowe-3d']);
-                $spec=$row['spec'];$details=[];
+                $spec=$row['spec'];$details=[];$productFaqs=[];
+                foreach ($spec['faqs']??[] as $question=>$answer) $productFaqs[]=$question.' | '.$answer;
                 foreach ($spec['details']??[] as $key=>$val) $details[]=$key.': '.$val;
                 $parts=array_map(static fn($entry)=>implode('; ',$entry),$spec['parts']??[]);
                 ?>
@@ -90,6 +91,8 @@ afAdminStart($module,CATALOG_ADMIN_MODULES[$module],$descriptions[$module]??'',$
                         adminSelect('Producent','brand',array_column($brands,'name','slug'),$row['brand']);
                         adminField('Krótki opis','intro',$row['intro'],'textarea',true,300);
                         adminField('Opis produktu','description',$row['description'],'textarea',false,12000);
+                        adminField('Montaż i ograniczenia konkretnego modelu','installation',$spec['installation']??'','textarea',false,2000);
+                        adminField('FAQ produktu · Pytanie | odpowiedź','product_faqs',implode("\n",$productFaqs),'textarea',false,3500);
                         adminField('Materiał','material',$row['material']);adminField('Zastosowanie','usage_text',$row['usage_text']);
                         adminSelect('Prywatność','privacy',[''=>'Nie dotyczy']+CATALOG_PRIVACY,$row['privacy']);
                         adminSelect('Jednostka ceny','unit',CATALOG_UNITS,$row['unit']);

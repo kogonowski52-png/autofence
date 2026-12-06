@@ -27,3 +27,13 @@ W rejestrze PRNG GUGiK zweryfikowano współrzędne i powiaty 31 miejscowości. 
 Gotowych jest osiem stron miasto + usługa z indywidualnymi przykładami i FAQ. Każda łączy miejscowość, ofertę i formularz z uzupełnionym miejscem inwestycji. Dalsze 97 kombinacji to tematy redakcyjne bez publicznych URL-i. W panelu można wybrać parę, zapisać szkic, przeglądać wpisy i opublikować kompletną stronę. Mapa `sitemap-uslugi-lokalne.xml` pojawia się w indeksie po publikacji kwalifikującego się wpisu w trybie produkcyjnym. [Plan lokalny](build-1010-plan-lokalny.csv)
 
 Test sprawdził 31 punktów mapy, osiem stron, canonical, automatyczny wybór miasta i usługi w wycenie oraz odrzucenie niekompletnej publikacji w panelu. Dotychczasowy test kwalifikacji sitemap przeszedł bez zmian konfiguracji indeksowania.
+
+## 1010.5 · Oferta, katalog i centrum wiedzy
+
+Oferta ma 43 strony, w tym odrębne układy palisady poziomej i pionowej, dobór napędu oraz strony Vidos, BCS, Hikvision i Dahua. Materiały CAME, NICE, FAAC, BFT, Vidos, BCS i Dahua sprawdzono w serwisach producentów. Dla Hikvision udostępniony był serwis Hik-Connect, a katalog kamer zwrócił HTTP 403. Serwis Elektrobim również zwrócił HTTP 403, więc zachowano jego dotychczasową stronę doboru bez dodawania specyfikacji modelowych. Żaden opis nie deklaruje dostępności magazynowej, autoryzacji ani gwarancji. Dziewięć źródeł JONIEC odpowiedziało HTTP 200, w tym instrukcja ROMA w PDF. Tabele bloczków, daszków i odcieni pochodzą ze wspólnego modelu parametrów. Classic jest oznaczony jako archiwalny.
+
+Centrum wiedzy zawiera 26 poradników w 15 kategoriach. Dodano 20 opracowań z przykładami i linkami do źródeł. Dotychczasowy plik 90 tematów pozostaje katalogiem redakcyjnym. Kalkulacje 25/50/100 m, frontu JONIEC, palisady, grzebienia, wjazdu i działki 20 × 30 m uruchamiają istniejący silnik. Brak zatwierdzonej ceny wyklucza pokazanie pozornej sumy. Wygenerowane rysunki 2D i schematy wejścia są oznaczone jako poglądowe.
+
+Migracja `1010.5` dodaje tabele artykułów i historii. Redakcja obsługuje kategorie, tagi, autorów, lokalne fotografie, odsyłacze do PDF i źródeł, porównania, FAQ, szablony, prywatny podgląd tekstu, harmonogram, terminy przeglądu i przywracanie treści jako szkicu. Dotychczasowe URL-e poradników działają. Edytor produktu przyjmuje indywidualne wskazówki montażowe i FAQ.
+
+Chromium sprawdził 43 strony usług, pięć konfiguratorów oraz zapis szkicu, podgląd, przyszłą publikację, jawne opublikowanie i przywrócenie treści w CMS-ie. Przeszło 11 scenariuszy JONIEC oraz testy katalogu i technicznego SEO. Crawl wydał 268 odpowiedzi HTTP 200 i nie wykazał uszkodzonych linków.

@@ -122,6 +122,15 @@ function catalogCheckedSpec(array $spec,array $pricing,bool $variant=false): arr
             if (is_string($key)&&is_string($value)&&strlen($key)<=100&&strlen($value)<=200) $out['details'][$key]=$value;
         }
     }
+    $installation = catalogText($spec,'installation',2000);
+    if ($installation !== '') $out['installation'] = $installation;
+    if (is_array($spec['faqs'] ?? null)) {
+        foreach (array_slice($spec['faqs'],0,8,true) as $question=>$answer) {
+            if (is_string($question) && strlen($question) <= 180 && is_string($answer) && strlen($answer) <= 1200) {
+                $out['faqs'][$question] = $answer;
+            }
+        }
+    }
     if (isset($spec['compatible'])) {
         if (!is_array($spec['compatible'])||count($spec['compatible'])>12) throw new DomainException('Przypisz do 12 powiązanych akcesoriów.');
         foreach ($spec['compatible'] as $sku) {
@@ -299,6 +308,13 @@ function catalogAdminSaveForm(CatalogStore $catalog,array $pricing,array $post,b
         $spec['compatible']=preg_split('/[\s,;]+/',trim(setupText($post,'compatible')),-1,PREG_SPLIT_NO_EMPTY);
         foreach ($spec['compatible'] as $accessory) if (!$catalog->product($accessory,true)) throw new DomainException('Nie znaleziono akcesorium '.$accessory.'.');
     } else unset($spec['compatible']);
+    $spec['installation'] = catalogText($post,'installation',2000);
+    $spec['faqs'] = [];
+    foreach (preg_split('/\R/u',catalogText($post,'product_faqs',3500),-1,PREG_SPLIT_NO_EMPTY) as $line) {
+        [$question,$answer] = array_pad(array_map('trim',explode('|',$line,2)),2,'');
+        if ($question === '' || $answer === '' || isset($spec['faqs'][$question])) throw new DomainException('Użyj formatu „Pytanie | odpowiedź”.');
+        $spec['faqs'][$question] = $answer;
+    }
     $spec['parts']=[];
     foreach (preg_split('/\R/u',setupText($post,'parts'),-1,PREG_SPLIT_NO_EMPTY) as $part) {
         $values=array_map('trim',explode(';',$part,2));

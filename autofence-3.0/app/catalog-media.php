@@ -74,7 +74,7 @@ function catalogServeMedia(?CatalogStore $store,string $path,string $method,arra
     $mime=['jpg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp'][$extension]??null;
     $file=__DIR__.'/../storage/catalog-media/'.$match[1].($mini?'-thumb':'').'.'.$extension;
     if (!$mime||!is_file($file)) { http_response_code(404); return; }
-    if (catalogMediaIsPublic($store,'/media/'.$match[1])) {
+    if (catalogMediaIsPublic($store,'/media/'.$match[1]) || seoArticleImagePublic($store,'/media/'.$match[1])) {
         header('Cache-Control: public, max-age=300, must-revalidate');
         header('X-Robots-Tag: noindex, nofollow');
     } else {

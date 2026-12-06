@@ -43,7 +43,10 @@ $mainSources = catalogResponsiveSet($images[0],true);
             </dl><?php if ($product['document_url']): ?><a class="text-link" href="<?= e($product['document_url']) ?>" rel="noopener noreferrer" target="_blank">Dokumentacja producenta <?= icon('arrow') ?></a><?php endif; ?></section>
             <section class="tool-card"><h2>Wymiary i montaż</h2>
                 <?php if (isset($page['technical_svg'])): ?><div class="product-technical-drawing"><?= $page['technical_svg'] ?></div><?php endif; ?>
-                <details open><summary><?= e($category['question']) ?></summary><p><?= e($category['answer']) ?></p></details>
+                <?php if (!empty($product['spec']['installation'])): ?><p><?= nl2br(e($product['spec']['installation'])) ?></p><?php endif; ?>
+                <?php foreach (($product['spec']['faqs'] ?? []) + [$category['question']=>$category['answer']] as $question=>$answer): ?>
+                    <?php if ($question !== '' && $answer !== ''): ?><details><summary><?= e($question) ?></summary><p><?= e($answer) ?></p></details><?php endif; ?>
+                <?php endforeach; ?>
                 <?php if ($studio): ?><a class="text-link" href="<?= e($studio) ?>">Zmień parametry w narzędziu <?= icon('arrow') ?></a><?php endif; ?>
             </section>
         </div>

@@ -67,18 +67,20 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
 <script type="module" src="/assets/erp.js?v=1010.2"></script>
 <?php endif; ?>
 <link rel="stylesheet" href="/assets/admin.css?v=1010.2">
-<script type="module" src="/assets/admin.js?v=1010.2"></script>
+<script type="module" src="/assets/admin.js?v=1010.5"></script>
 <script type="module" src="/assets/catalog-admin.js?v=1005"></script>
 <?php if (isset($salesAdmin)): ?><script type="module" src="/assets/sales-editor.js?v=1006"></script><?php endif; ?>
 <?php if (($salesAdmin['module'] ?? '')==='seo-centrum'): ?><script src="/assets/seo-panel.js?v=1008.4" defer></script><?php endif; ?>
 <?php endif; ?>
 <?php if (in_array($page['view'],['configurator','planner'],true)): ?><link rel="stylesheet" href="/assets/joniec.css?v=1005"><?php endif; ?>
-<?php if ($page['view'] === 'configurator'): ?>
+<?php if (in_array($page['view'],['configurator','article','service','local-service'],true)): ?>
 <link rel="stylesheet" href="/assets/fence-drawing.css?v=1004-drawing">
+<?php endif; ?>
+<?php if ($page['view'] === 'configurator'): ?>
 <script type="module" src="/assets/studio.js?v=1008.5"></script>
 <?php endif; ?>
 <?php if ($page['view'] === 'planner' && !$sharedError): ?><script type="module" src="/assets/planner.js?v=1008.5"></script><?php endif; ?>
-<?php if ($page['view'] !== 'admin'): ?><link rel="stylesheet" href="/assets/public.css?v=1010.3"><?php endif; ?>
+<?php if ($page['view'] !== 'admin'): ?><link rel="stylesheet" href="/assets/public.css?v=1010.5"><?php endif; ?>
 <?php if ($withConsent): ?><script src="/assets/consent.js?v=1010.3" defer></script><?php endif; ?>
 </head>
 <body class="page-<?= e($page['view']) ?>">

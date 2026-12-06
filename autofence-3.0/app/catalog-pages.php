@@ -154,6 +154,7 @@ function catalogPage(?CatalogStore $store,string $path,array $pricing,array $con
         $access=catalogAccessories($store,$product);
         $data=array_replace($data,['view'=>'catalog-product','title'=>$product['seo_title']?:$product['name'],
             'heading'=>$product['name'],'description'=>$product['seo_description']?:seoExcerpt($product['name'].'. '.$product['intro'],165),'crumbs'=>[...$data['crumbs'],[$product['name'],catalogUrl($product)]]]);
+        if (!empty($base['spec']['faqs'])) $data['faqs'] = $base['spec']['faqs'];
         if (!$data['no_schema']) {
             $schema=['@type'=>'Product','name'=>$product['name'],'description'=>$product['intro'],'sku'=>$product['sku'],
                 'brand'=>['@type'=>'Brand','name'=>$product['brand_name']]];
