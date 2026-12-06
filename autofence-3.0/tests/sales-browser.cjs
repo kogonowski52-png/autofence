@@ -290,6 +290,7 @@ async function full() {
         await by(page,'document').selectOption('premium');
         await click(page,'Wyślij e-mail');
         await page.getByText('Wiadomość została wysłana.',{exact:true}).waitFor();
+        page.once('dialog',dialog=>dialog.accept());
         await page.getByRole('button',{name:'Unieważnij',exact:true}).last().click();
         assert.equal((await citizen.request.get(base+share)).status(),404);
         await goto(page,admin('cenniki'));

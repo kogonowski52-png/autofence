@@ -343,6 +343,7 @@ async function aftercare(page,browser,fixture) {
         await fs.writeFile(path.join(output,'karta-serwisowa.pdf'),await pdf.body());
         await shot(page,'22-serwis');
         await go(page,admin('zlecenia',{id:job}));
+        page.once('dialog',dialog=>dialog.accept());
         await submit(page,'Unieważnij');
         assert.equal((await visitor.request.get(new URL(customerUrl,base).href)).status(),404);
     } finally { await visitor.close(); }

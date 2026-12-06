@@ -75,7 +75,7 @@ async function main() {
     await page.locator('#quote-message').fill('Zgłoszenie testowe do testu prywatności i zapisu w CRM.')
     await page.locator('#lead-length').fill('22')
     await page.locator('input[name=privacy]').check()
-    await page.getByRole('button', { name: 'Wyślij zapytanie' }).click()
+    await page.getByRole('button', { name: 'Zamów pomiar' }).click()
     await page.waitForURL(/wycena\?wyslano=1/)
     await page.getByRole('heading', { name: 'Zapytanie zostało zapisane' }).waitFor()
     const reference = await page.locator('.confirmation strong').innerText()

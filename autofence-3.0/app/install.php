@@ -53,8 +53,11 @@ function migrateDatabase(PDO $db, ?array $files=null): array
 
 function setupSession(array $config): void
 {
+    $localInstaller = empty($config['install_finalized']) && PHP_SAPI === 'cli-server'
+        && preg_match('/\A(?:localhost|127\.0\.0\.1)(?::[0-9]{1,5})?\z/iD',$_SERVER['HTTP_HOST'] ?? '');
+    $secure = $config['secure_cookies'] ?? (!$localInstaller && parse_url($config['url'], PHP_URL_SCHEME)==='https');
     startPrivateSession('AFAdministration', [
-        'use_strict_mode'=>1,'use_only_cookies'=>1,'cookie_secure'=>$config['secure_cookies'] ?? (parse_url($config['url'], PHP_URL_SCHEME)==='https'),
+        'use_strict_mode'=>1,'use_only_cookies'=>1,'cookie_secure'=>$secure,
         'cookie_httponly'=>1,'cookie_samesite'=>'Strict','cookie_path'=>'/',
     ]);
     $_SESSION['setup_token'] ??= bin2hex(random_bytes(32));

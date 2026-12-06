@@ -89,7 +89,9 @@ function monitor(page){page.on('pageerror',error=>expectedClientErrors.push(erro
         const planRequest=project=>page.request.post(base+'/api/planer',{data:project});
         await go(page,'/');
         assert.equal(await page.locator('.planner-promo a').getAttribute('href'),planner);
-        assert.equal(await page.locator('.planner-promo-image img').evaluate(async image=>{await image.decode();return image.naturalWidth>0;}),true);
+        const promoImage = page.locator('.planner-promo-image img');
+        await promoImage.scrollIntoViewIfNeeded();
+        await page.waitForFunction(()=>document.querySelector('.planner-promo-image img')?.naturalWidth > 0);
         await page.locator('.planner-promo a').click();
         await ready(page,'600 m²');
         assert.equal(await page.locator('h1').innerText(),'AutoFence Smart Property Planner');

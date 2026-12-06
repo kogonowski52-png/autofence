@@ -12,9 +12,11 @@ function sessionStorageDirectory(): ?string
         @mkdir($directory, 0700);
         clearstatcache(true, $directory);
     }
-    if (is_link($directory) || !is_dir($directory) || !is_writable($directory) || !is_executable($directory)) return null;
+    if (is_link($directory) || !is_dir($directory) || !is_readable($directory)
+        || !is_writable($directory) || !is_executable($directory)) return null;
+    if (function_exists('posix_geteuid') && fileowner($directory) !== posix_geteuid()) return null;
     $mode = fileperms($directory);
-    return $mode !== false && ($mode & 0077) === 0 ? $directory : null;
+    return $mode !== false && ($mode & 0777) === 0700 ? $directory : null;
 }
 
 function startPrivateSession(string $name, array $options): void
@@ -26,6 +28,7 @@ function startPrivateSession(string $name, array $options): void
     }
     if (@ini_set('session.save_handler', 'files') === false
         || @ini_set('session.save_path', $directory) === false
+        || @ini_set('session.use_trans_sid', '0') === false
         || !session_name($name)
         || !@session_start($options + ['gc_probability'=>1,'gc_divisor'=>100])) {
         error_log('AutoFence: nie udało się otworzyć sesji w storage/sessions.');

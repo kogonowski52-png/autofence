@@ -23,9 +23,16 @@ const desktop = [
   ['15-planer','/planer-ogrodzenia'],
   ['16-galeria','/realizacje'],
   ['17-realizacja','/realizacje/brama-z-przeciwwaga'],
-  ['18-formularz-kontaktowy','/wycena?typ=contact'],
+  ['18-formularz-kontaktowy','/kontakt'],
   ['19-zamowienie-pomiaru','/wycena?typ=pomiar&miasto=lomza'],
   ['20-generalny-wykonawca','/wycena?typ=wykonawca'],
+  ['31-monitoring','/monitoring'],
+  ['32-wideodomofony','/wideodomofony-vidos'],
+  ['33-szlabany','/szlabany'],
+  ['34-joniec-horizon','/joniec-horizon'],
+  ['35-usluga-lokalna','/miejscowosci/zambrow/ogrodzenia-panelowe'],
+  ['36-centrum-wiedzy','/poradniki'],
+  ['37-kalkulatory','/kalkulatory'],
 ]
 const mobile = [
   ['21-telefon-strona-glowna','/'],
@@ -39,6 +46,19 @@ const admin = [
   ['27-miejscowosci','miejscowosci'],
   ['28-mapy-kanoniczne','mapy'],
   ['29-zrodla-i-analityka','analityka'],
+  ['38-cms-poradnikow','redakcja'],
+  ['39-audyt-jakosci','jakosc'],
+  ['40-search-console','search-console'],
+]
+const adminModules = [
+  ['41-pulpit','dashboard'],
+  ['42-produkty','produkty'],
+  ['43-kategorie','kategorie'],
+  ['44-producenci','producenci'],
+  ['45-media','galerie'],
+  ['46-crm','lejek'],
+  ['47-magazyn','magazyn'],
+  ['48-finanse','finanse'],
 ]
 
 async function settle(page) {
@@ -70,7 +90,7 @@ async function main() {
     executablePath: process.env.AF_CHROMIUM || '/usr/bin/chromium',
     args: ['--disable-dev-shm-usage', '--no-sandbox'],
   })
-  const index = ['# Zrzuty Build 1008', '', 'Zrzuty z działającego podglądu AutoFence na porcie 3000. Katalog i panel pokazują środowisko demonstracyjne.', '', '| Plik | Widok |', '| --- | --- |']
+  const index = ['# Zrzuty Build 1010', '', 'Zrzuty wykonano w Chromium na testowej instancji AutoFence. Katalog i panel pokazują dane demonstracyjne.', '', '| Plik | Widok |', '| --- | --- |']
   try {
     for (const [cases, options] of [[desktop, { viewport: { width: 1440, height: 1080 } }],
       [mobile, { viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 1, hasTouch: true }]]) {
@@ -100,6 +120,13 @@ async function main() {
           await capture(page, file)
           index.push('| ' + file + '.jpg | ' + route + ' |')
         }
+        for (const [file, module] of adminModules) {
+          const route = '/administracja?modul=' + module
+          assert.equal((await page.goto(base + route)).status(), 200, route)
+          await page.locator('.af-nav').waitFor()
+          await capture(page, file)
+          index.push('| ' + file + '.jpg | ' + route + ' |')
+        }
       }
       await context.close()
     }
@@ -109,7 +136,7 @@ async function main() {
     await consent.getByRole('dialog', { name: 'Ustawienia plików cookie' }).waitFor()
     await capture(consent, '30-ustawienia-zgod')
     index.push('| 30-ustawienia-zgod.jpg | Panel zgód na stronie głównej |')
-    assert.ok(index.length >= 26)
+    assert.ok(index.length - 6 >= 30)
     await fs.writeFile(path.join(out, 'Zrzuty.md'), index.join('\n') + '\n')
     console.log('Zapisano ' + (index.length - 6) + ' zrzutów')
   } finally {
