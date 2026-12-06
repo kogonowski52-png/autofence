@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__.'/catalog-import.php';
+require_once __DIR__.'/publication.php';
 
 const CATALOG_ADMIN_MODULES=['dashboard'=>'Pulpit','produkty'=>'Produkty','kategorie'=>'Kategorie','producenci'=>'Producenci',
     'warianty'=>'Warianty','ceny'=>'Ceny i historia','galerie'=>'Galerie i media','realizacje'=>'Realizacje','zestawy'=>'Zestawy',
@@ -204,6 +205,34 @@ function catalogSaveVariant(CatalogStore $catalog,array $raw,array $pricing): ar
     return $row;
 }
 
+function catalogProductPublication(array $row, CatalogStore $catalog): bool
+{
+    if (!in_array($row['status'], ['draft','published'], true) || ($row['status'] === 'published' && (int)$row['approved'])) return false;
+    $row['spec'] = catalogData($row['spec']);
+    $row['gallery'] = catalogData($row['gallery']);
+    return seoProductEligible(array_replace($row,['status'=>'published','approved'=>1]), $catalog);
+}
+
+function catalogPublishBatch(CatalogStore $catalog, array $post): string
+{
+    $selected = publicationBatch($post['publish'] ?? null);
+    $db = $catalog->db;
+    foreach ($selected as $sku=>$proof) {
+        $row = salesOne($db,'SELECT * FROM af_catalog_products WHERE sku=? FOR UPDATE',[$sku]);
+        if (!$row || !hash_equals(publicationSelection('product',(string)$sku,$row),$proof) || !catalogProductPublication($row,$catalog)) {
+            throw new DomainException('Produkt '.$sku.' zmienił się lub wymaga uzupełnienia. Sprawdź bieżący podgląd.');
+        }
+        $prices = [
+            'price_net'=>$row['price_net'] === null ? null : (int)$row['price_net'],
+            'labor_net'=>$row['labor_net'] === null ? null : (int)$row['labor_net'],
+        ];
+        salesQuery($db,"UPDATE af_catalog_products SET status='published',approved=1 WHERE sku=?",[$sku]);
+        catalogPriceHistory($db,(string)$sku,$prices+['approved'=>(int)$row['approved']],$prices+['approved'=>1]);
+        catalogAudit($db,'Zbiorcza publikacja produktu',(string)$sku);
+    }
+    return 'Opublikowano produkty: '.count($selected).'.';
+}
+
 function catalogAdminWrite(CatalogStore $catalog,array $pricing,array $post,array $files,array $projects): string
 {
     $db=$catalog->db;
@@ -224,6 +253,7 @@ function catalogAdminWrite(CatalogStore $catalog,array $pricing,array $post,arra
     $db->beginTransaction();
     try {
         $message=match($action) {
+            'product-publish-batch'=>catalogPublishBatch($catalog,$post),
             'product-save'=>catalogAdminSaveForm($catalog,$pricing,$post,false),
             'variant-save'=>catalogAdminSaveForm($catalog,$pricing,$post,true),
             'category-save'=>catalogAdminCategory($db,$pricing,$post),

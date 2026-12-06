@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__.'/../publication.php';
+
 const SEO_TOWN_STATUSES = ['draft'=>'Szkic','review'=>'Do weryfikacji','published'=>'Opublikowana','archived'=>'Archiwalna'];
 const SEO_REGIONS = ['podlaskie'=>'Podlaskie','mazowieckie'=>'Mazowieckie','warminsko-mazurskie'=>'Warmińsko-mazurskie'];
 
@@ -93,6 +95,29 @@ function seoTownSave(PDO $db, int $actor, array $post): string
         ON DUPLICATE KEY UPDATE status=VALUES(status),payload=VALUES(payload),approved_by=VALUES(approved_by)',
         [$slug,$status,json_encode($town,JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),$approval]);
     return $slug;
+}
+
+function seoTownPublication(array $entry): array
+{
+    return array_replace(seoTownDefaults()[$entry['slug']] ?? [], catalogData($entry['payload']), [
+        'slug'=>$entry['slug'], 'status'=>'published','approved'=>'1',
+    ]);
+}
+
+function seoTownPublishBatch(PDO $db, int $actor, array $post): int
+{
+    $selected = publicationBatch($post['publish'] ?? null);
+    return salesAtomic($db, static function() use ($db,$actor,$selected): int {
+        foreach ($selected as $slug=>$proof) {
+            $row = salesOne($db,'SELECT * FROM af_seo_towns WHERE slug=? FOR UPDATE',[$slug]);
+            if (!$row || !in_array($row['status'],['draft','review'],true)
+                || !hash_equals(publicationSelection('town',(string)$slug,$row),$proof)) {
+                throw new DomainException('Miejscowość '.$slug.' zmieniła się. Sprawdź bieżący podgląd.');
+            }
+            seoTownSave($db,$actor,seoTownPublication($row));
+        }
+        return count($selected);
+    });
 }
 
 function seoTownSearch(array $towns, mixed $raw): array

@@ -34,9 +34,35 @@ $filter=catalogKey($_GET['edytuj']??'');
                 <label>Status <select name="status"><?php optionList([''=>'Wszystkie']+CATALOG_STATUSES,$_GET['status']??''); ?></select></label>
                 <button class="studio-button" type="submit">Szukaj</button> <a class="button" href="<?= e($self.'&nowy=1') ?>#edytor">Dodaj pozycję</a>
             </form>
-            <div class="table-scroll"><table><thead><tr><th>SKU</th><th>Nazwa</th><th>Kategoria</th><th>Status</th><th>Cena netto</th><th>Edycja</th></tr></thead><tbody>
-                <?php foreach ($rows['rows'] as $p): ?><tr><td><?= e($p['sku']) ?></td><td><?= e($p['name']) ?></td><td><?= e($categories[$p['category']]['label']??$p['category']) ?></td><td><?= e(CATALOG_STATUSES[$p['status']]) ?></td><td><?= $p['price_net']!==null?e(money((int)$p['price_net'])):'—' ?></td><td><a href="<?= e($self.'&edytuj='.$p['sku']) ?>#edytor">Edytuj</a> · <a href="/administracja?modul=warianty&amp;produkt=<?= e($p['sku']) ?>">Warianty</a></td></tr><?php endforeach; ?>
-            </tbody></table></div>
+            <form method="post" action="<?= e($self.'&'.http_build_query(['q'=>$rows['q'],'status'=>catalogKey($_GET['status']??''),'strona'=>$rows['page']])) ?>">
+                <?php adminToken('product-publish-batch'); ?>
+                <div class="table-scroll"><table><thead><tr><th scope="col">Publikuj</th><th>SKU</th><th>Nazwa</th><th>Kategoria</th><th>Status</th><th>Cena netto</th><th>Edycja</th></tr></thead><tbody>
+                <?php $ready = false; foreach ($rows['rows'] as $p): $publish = catalogProductPublication($p,$store); $ready = $ready || $publish; ?>
+                    <tr><td><?php if ($publish): ?><input type="checkbox" name="publish[]" aria-label="<?= e('Opublikuj '.$p['name']) ?>" value="<?= e(publicationSelection('product',$p['sku'],$p)) ?>"><?php endif; ?></td>
+                        <td><?= e($p['sku']) ?></td>
+                        <td><?= e($p['name']) ?>
+                            <?php if ($publish): ?><details><summary>Podgląd przed publikacją</summary>
+                                <p><?= e($p['intro']) ?></p><p><?= nl2br(e($p['description'])) ?></p>
+                                <p>Producent <?= e($brands[$p['brand']]['name'] ?? $p['brand']) ?></p>
+                                <?php $image = catalogImage(catalogData($p['gallery'])[0] ?? null); if ($image): ?>
+                                    <img src="<?= e($image) ?>" alt="" width="120" loading="lazy">
+                                <?php endif; ?>
+                                <p>Robocizna netto <?= $p['labor_net']===null?'według wyceny':e(money((int)$p['labor_net'])) ?></p>
+                                <?php foreach (catalogData($p['spec'])['details'] ?? [] as $label=>$value): ?>
+                                    <p><?= e($label) ?> · <?= e($value) ?></p>
+                                <?php endforeach; ?>
+                            </details><?php endif; ?>
+                        </td>
+                        <td><?= e($categories[$p['category']]['label']??$p['category']) ?></td>
+                        <td><?= e(CATALOG_STATUSES[$p['status']]) ?></td>
+                        <td><?= $p['price_net']!==null?e(money((int)$p['price_net'])):'—' ?></td>
+                        <td><a href="<?= e($self.'&edytuj='.$p['sku']) ?>#edytor">Edytuj</a> · <a href="/administracja?modul=warianty&amp;produkt=<?= e($p['sku']) ?>">Warianty</a></td></tr>
+                <?php endforeach; ?>
+                </tbody></table></div>
+                <?php if ($ready): ?><p>Sprawdź dane w podglądzie. Publikacja zatwierdza również zapisane ceny pozycji.</p>
+                    <button class="button" type="submit">Zatwierdź i opublikuj zaznaczone produkty</button>
+                <?php endif; ?>
+            </form>
             <?php if ($rows['pages']>1): ?><nav class="catalog-pages" aria-label="Strony panelu">
                 <?php foreach (range(max(1,$rows['page']-2),min($rows['pages'],$rows['page']+2)) as $i): ?>
                     <a href="<?= e($self.'&'.http_build_query(['strona'=>$i,'q'=>$rows['q'],'status'=>catalogKey($_GET['status']??'')])) ?>" <?= $i===$rows['page']?'aria-current="page"':'' ?>><?= $i ?></a>

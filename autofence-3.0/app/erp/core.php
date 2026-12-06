@@ -109,6 +109,9 @@ function erpDispatch(PDO $db, array $config, string $module, string $action, int
         } elseif ($action === 'erp-seo-rate' && erpMigrated($db, '1008.2')) {
             seoChangeRate($db, require __DIR__.'/../../config/pricing.php', $_POST, $actor);
             salesFlash('Zapisano ustawienie publikacji stawki.', salesUrl($module, ['sekcja'=>'cennik']));
+        } elseif ($action === 'erp-seo-town-batch' && erpMigrated($db, '1008.3')) {
+            $count = seoTownPublishBatch($db, $actor, $_POST);
+            salesFlash('Opublikowano miejscowości: '.$count.'.', salesUrl($module, ['sekcja'=>'miejscowosci']));
         } elseif ($action === 'erp-seo-town' && erpMigrated($db, '1008.3')) {
             $slug = seoTownSave($db, $actor, $_POST);
             salesFlash('Zapisano miejscowość.', salesUrl($module, ['sekcja'=>'miejscowosci','miasto'=>$slug]).'#edycja-miasta');

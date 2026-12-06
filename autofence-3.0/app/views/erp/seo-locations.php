@@ -1,5 +1,7 @@
 <?php
 $townEntries = seoTowns($catalog, true);
+$storedTowns = array_column($catalog->db->query("SELECT * FROM af_seo_towns WHERE status IN ('draft','review')")
+    ->fetchAll(PDO::FETCH_ASSOC),null,'slug');
 $townSlug = catalogKey($_GET['miasto'] ?? '');
 $editTown = $townEntries[$townSlug] ?? [];
 $townData = $editTown;
@@ -14,14 +16,29 @@ if ($salesAdmin['error'] && ($_POST['action'] ?? '') === 'erp-seo-town') {
     <h2>Miejscowości i dojazd</h2>
     <p>Publikacja wymaga zgody właściciela, treści dla klienta, współrzędnych centrum i sprawdzonej trasy drogowej. Łomża jest punktem odniesienia.</p>
     <div class="af-actions"><a class="af-quiet" href="<?= e(salesUrl('seo-centrum',['sekcja'=>'miejscowosci'])) ?>#miejscowosci">Dodaj miejscowość</a><a class="af-quiet" href="/obszar-dzialania">Sprawdź stronę obszaru działania</a></div>
+    <form method="post" action="<?= e(salesUrl('seo-centrum',['sekcja'=>'miejscowosci'])) ?>#miejscowosci">
+    <?php adminToken('erp-seo-town-batch'); ?>
     <div class="table-scroll"><table class="af-table">
-        <thead><tr><th scope="col">Miejscowość</th><th scope="col">Województwo</th><th scope="col">Status</th><th scope="col">Odległość drogowa</th></tr></thead>
-        <tbody><?php foreach ($townEntries as $entry): ?>
-            <tr><th scope="row"><a href="<?= e(salesUrl('seo-centrum',['sekcja'=>'miejscowosci','miasto'=>$entry['slug']])) ?>#edycja-miasta"><?= e($entry['name']) ?></a></th>
+        <thead><tr><th scope="col">Publikuj</th><th scope="col">Miejscowość</th><th scope="col">Województwo</th><th scope="col">Status</th><th scope="col">Odległość drogowa</th></tr></thead>
+        <tbody><?php $ready = false; foreach ($townEntries as $entry):
+            $row = $storedTowns[$entry['slug']] ?? null;
+            $publish = $row && seoTownEligible(seoTownPublication($row));
+            $ready = $ready || $publish; ?>
+            <tr><td><?php if ($publish): ?><input type="checkbox" name="publish[]" aria-label="<?= e('Opublikuj '.$entry['name']) ?>" value="<?= e(publicationSelection('town',$entry['slug'],$row)) ?>"><?php endif; ?></td><th scope="row"><a href="<?= e(salesUrl('seo-centrum',['sekcja'=>'miejscowosci','miasto'=>$entry['slug']])) ?>#edycja-miasta"><?= e($entry['name']) ?></a>
+                <?php if ($publish): ?><details><summary>Podgląd przed publikacją</summary>
+                    <strong><?= e($entry['title']) ?></strong>
+                    <p><?= e($entry['intro']) ?></p><p><?= e($entry['site']) ?></p><p><?= e($entry['transport']) ?></p>
+                    <p>Centrum <?= e($entry['lat'].', '.$entry['lon']) ?> · <?= e($entry['verified_on']) ?></p>
+                    <?php if ($entry['source']): ?><a href="<?= e($entry['source']) ?>">Źródło trasy</a><?php endif; ?>
+                </details><?php endif; ?></th>
                 <td><?= e(SEO_REGIONS[$entry['region']] ?? '') ?></td><td><?= e(SEO_TOWN_STATUSES[$entry['status']] ?? '') ?></td>
                 <td><?= e($entry['distance'] === '' ? 'Do sprawdzenia' : $entry['distance'].' km') ?></td></tr>
         <?php endforeach; ?></tbody>
     </table></div>
+    <?php if ($ready): ?><p>Potwierdź dane i zgodę właściciela dla każdej zaznaczonej miejscowości. Jednorazowo możesz wybrać do 20 pozycji.</p>
+        <button class="button" type="submit">Zatwierdź i opublikuj zaznaczone miejscowości</button>
+    <?php endif; ?>
+    </form>
 </section>
 <section class="af-panel" id="edycja-miasta">
     <h2><?= e($editTown['name'] ?? 'Nowa miejscowość') ?></h2>
