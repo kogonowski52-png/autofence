@@ -101,7 +101,7 @@ $verification = $config['seo_settings']['google_verification'] ?? $config['searc
             <a href="/planer-ogrodzenia" <?= $page['view'] === 'planner' ? 'aria-current="page"' : '' ?>>Planer działki</a>
             <a href="/kalkulatory" <?= in_array($page['view'], ['calculator', 'calculators'], true) ? 'aria-current="page"' : '' ?>>Kalkulatory</a>
         </nav>
-        <a class="button header-cta" href="/wycena">Darmowa wycena <?= icon('arrow') ?></a>
+        <?php if ($page['view'] !== 'admin'): ?><a class="button header-cta" href="/wycena">Darmowa wycena <?= icon('arrow') ?></a><?php endif; ?>
     </div>
 </header>
 <?php require __DIR__ . '/' . ($page['view']==='project'?'projects':$page['view']) . '.php'; ?>
